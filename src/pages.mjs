@@ -118,9 +118,9 @@ function shell(c, title, main, { script, cache, kind, here, heading = true, fram
     (url ? '<meta property="og:url" content="' + esc(url) + '">' : '') +
     '<meta name="theme-color" content="#f7f5fd" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#100e18" media="(prefers-color-scheme: dark)">' +
     '<link rel="icon" href="/favicon.svg" type="image/svg+xml">';
-  const flinks = [['/privacy', 'Privacy'], ['/security', 'Security'], ['/guidelines', 'Guidelines'], ['/transparency', 'Transparency'], ['/api-docs', 'API']]
+  const flinks = [['/privacy', 'Privacy'], ['/security', 'Security'], ['/guidelines', 'Guidelines'], ['/transparency', 'Transparency'], ['/stats', 'Stats'], ['/status', 'Status'], ['/api-docs', 'API']]
     .map(([h, n]) => '<a href="' + h + '">' + n + '</a>');
-  if (fundingUrl(env)) flinks.splice(5, 0, '<a href="/sponsor">Sponsor</a>');
+  if (fundingUrl(env)) flinks.splice(7, 0, '<a href="/sponsor">Sponsor</a>');
   flinks.push('<a class="gh-link" href="' + esc(sourceOf(env)) + '" rel="noopener noreferrer" aria-label="GuardianSupportBlock on GitHub">' + githubMark('gh') + '<span>GitHub</span></a>');
   flinks.push('<a href="mailto:' + esc(reachOf(env)) + '">Contact</a>');
   const foot = '<p class="foot-tag">GuardianSupportBlock is a community-driven block-list service that apps can use.</p>' +

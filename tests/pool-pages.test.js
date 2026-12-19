@@ -113,10 +113,10 @@ test('the footer is short: the tagline, one row of links with the GitHub mark, t
     assert.doesNotMatch(foot, /GuardianTube/, path + ' footer does not mention GuardianTube');
     assert.doesNotMatch(foot, /Source code|foot-cols|<h2/, path);
     assert.match(foot, /<a class="gh-link" href="https:\/\/github\.com\/neil-bh\/guardiansupportblock"[^>]*aria-label="GuardianSupportBlock on GitHub"><svg[^>]*><path d="[^"]+"\/><\/svg><span>GitHub<\/span><\/a>/, path + ' GitHub link with the mark');
-    for (const name of ['Privacy', 'Security', 'Guidelines', 'Transparency', 'API', 'Contact']) assert.ok(foot.includes('>' + name + '</a>'), path + ' ' + name);
+    for (const name of ['Privacy', 'Security', 'Guidelines', 'Transparency', 'Stats', 'Status', 'API', 'Contact']) assert.ok(foot.includes('>' + name + '</a>'), path + ' ' + name);
     assert.doesNotMatch(foot, new RegExp('Version ' + APP_VERSION.replace(/\./g, '\\.')), path);
     assert.ok(foot.includes('Not affiliated with YouTube or Google.'), path);
-    assert.ok(foot.replace(/<[^>]+>/g, '').length < 330, path + ' footer is short');
+    assert.ok(foot.replace(/<[^>]+>/g, '').length < 400, path + ' footer is short');
   }
 });
 

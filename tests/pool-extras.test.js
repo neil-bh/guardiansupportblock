@@ -75,7 +75,7 @@ test('/sponsor shows the button and the footer link only for a valid https FUNDI
   assert.match(body, /<a class="btn" href="https:\/\/github\.com\/sponsors\/neil-bh" rel="noopener noreferrer">Support on github\.com<\/a>/);
   assert.match(foot(body), /<a href="\/sponsor">Sponsor<\/a>/);
   assert.match(foot(await text(good, '/')), /<a href="\/sponsor">Sponsor<\/a>/);
-  assert.ok(plain(foot(body)).length < 330);
+  assert.ok(plain(foot(body)).length < 400);
   assert.doesNotMatch(body, /<form|<iframe|<script[^>]*src="https?:/);
   for (const bad of ['http://github.com/sponsors/x', 'javascript:alert(1)', 'https://user:pw@github.com/x', 'https://github.com/"x', 'https://github.com/a b', 'github.com/sponsors', 'https://localhost/x', '//evil.test']) {
     const e = env({ FUNDING_URL: bad });
