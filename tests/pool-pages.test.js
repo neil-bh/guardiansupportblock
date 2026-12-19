@@ -104,8 +104,9 @@ test('the footer is short: the tagline, one row of links with the GitHub mark, t
   assert.equal(APP_VERSION, fs.readFileSync(__dirname + '/../APP_VERSION', 'utf8').trim(), 'bump APP_VERSION in src/pages.mjs and the APP_VERSION file when the GuardianTube version changes');
   const e = env();
   const home = await (await get(e, '/')).text();
-  assert.match(home, /GuardianSupportBlock is a community-driven block-list service that apps can use\. GuardianTube is a separate project/);
-  assert.match(home, /Android phones, tablets and TVs, Fire TV, Roku and others are planned/);
+  assert.doesNotMatch(home, /Two projects|class="naming"|class="callout"/, 'the home page has no two-projects callout');
+  assert.ok(!home.includes('guardiantube-site.webmaster-2a1.workers.dev'), 'the home page does not link to the GuardianTube site');
+  assert.ok((await (await get(e, '/api-docs')).text()).includes('guardiantube-site.webmaster-2a1.workers.dev'), 'the For developers page links to the GuardianTube site once');
   for (const path of PUBLIC_PATHS) {
     const foot = (await (await get(e, path)).text()).match(/<footer class="bottom">[\s\S]*<\/footer>/)[0];
     assert.ok(foot.includes('GuardianSupportBlock is a community-driven block-list service that apps can use.'), path);
@@ -131,7 +132,7 @@ test('what the pages promise is what the software does', async () => {
   for (const path of ['/', '/how-it-works', '/faq', '/about']) {
     const body = await page(path);
     assert.doesNotMatch(body, /Apps2Samsung|Up, Up, Down, Down|Lock now|developer mode|sideload|tvbox/i, path + ' carries no app set-up text');
-    assert.ok(body.includes('guardiantube-site.webmaster-2a1.workers.dev'), path + ' points to the GuardianTube site');
+    if (path !== '/') assert.ok(body.includes('guardiantube-site.webmaster-2a1.workers.dev'), path + ' points to the GuardianTube site');
   }
   const privacy = await page('/privacy');
   for (const say of ['about every 15 minutes', 'install code', 'one-way hash', 'salted hash of the network address', '13 months', '90 days', '60 days', 'id="applications"', 'id="reviewers"', 'id="backups"', 'id="check"']) assert.ok(privacy.includes(say), say);
@@ -302,7 +303,7 @@ test('accessibility in the stylesheet: borders reach 3:1 in both themes, nothing
   const lum = (hex) => { const v = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4));
     return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
   const ratio = (a, b) => { const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05); };
-  const themes = [...css.matchAll(/--bg: (#[0-9a-f]{6}); --surface: (#[0-9a-f]{6}); --raised: (#[0-9a-f]{6});\s*--ink: #[0-9a-f]{6}; --muted: #[0-9a-f]{6}; --line: #[0-9a-f]{6}; --edge: (#[0-9a-f]{6});/g)];
+  const themes = [...css.matchAll(/--bg: (#[0-9a-f]{6}); --surface: (#[0-9a-f]{6}); --raised: (#[0-9a-f]{6});\s*--text: #[0-9a-f]{6}; --muted: #[0-9a-f]{6}; --border: #[0-9a-f]{6}; --edge: (#[0-9a-f]{6});/g)];
   assert.equal(themes.length, 2, 'light and dark');
   for (const [, bg, surface, raised, edge] of themes) for (const under of [bg, surface, raised]) assert.ok(ratio(edge, under) >= 3, edge + ' on ' + under + ' is ' + ratio(edge, under).toFixed(2));
   for (const rule of [/(^|\n)input, select, textarea \{[^}]*border: 1px solid var\(--edge\)/, /(^|\n)\.card \{[^}]*border: 1px solid var\(--edge\)/, /(^|\n)\.panel \{[^}]*border: 1px solid var\(--edge\)/]) assert.match(css, rule);
@@ -310,11 +311,38 @@ test('accessibility in the stylesheet: borders reach 3:1 in both themes, nothing
   assert.doesNotMatch(own.slice(0, own.length), /animation:[^;}]*infinite/, 'no endless animation in the public rules');
   assert.match(css, /prefers-reduced-motion: reduce\) \{ \.step \.step-ico \{ animation: none/);
   assert.match(css, /header\.top nav a \{[^}]*min-height: 2\.75rem/); assert.match(css, /footer\.bottom \.foot-links a \{[^}]*min-height: 2\.75rem/);
-  assert.match(css, /:focus-visible \{ outline: 3px solid var\(--accent\)/);
+  assert.match(css, /:focus-visible \{ outline: 2px solid var\(--accent\)/);
   // A wide table scrolls inside its own box; position: relative keeps its screen-reader-only header text from widening the page.
   assert.match(css, /(^|\n)\.scroll \{ position: relative; overflow-x: auto; min-width: 0; max-width: 100%; \}/);
   const js = await (await get(e, '/assets/site.js')).text();
   new vm.Script(js);
   assert.match(js, /aria-expanded/); assert.match(js, /Escape/);
   assert.doesNotMatch(js, /innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\(|\.style\b|localStorage|sessionStorage/);
+});
+
+// ---------- the base shared with the GuardianTube website ----------
+const BASE_RE = /\/\* ONE-DEV-BASE START \*\/\n([\s\S]*?)\/\* ONE-DEV-BASE END \*\//;
+test('the stylesheet carries the shared One Development base, marked, with only the accent set on top', async () => {
+  const css = await (await get(env(), '/assets/style.css')).text();
+  const m = css.match(BASE_RE);
+  assert.ok(m, 'the base block is marked');
+  assert.ok(m[1].startsWith('/* Shared base: the same in both One Development sites. Only the accent variables and the mark differ. Keep the two copies identical. */'));
+  for (const say of ['--container: 72rem', '--prose: 44rem', 'font-size: 17px', 'min-height: 64px', 'max-width: 56.25rem', 'outline: 2px solid var(--accent)', 'border-radius: var(--radius-card)']) assert.ok(m[1].includes(say), say);
+  assert.doesNotMatch(m[1], /#[0-9a-f]{6}/i, 'the base holds no colour values: they live in the accent set');
+  assert.match(css, /--accent: #5b3fd1/);
+});
+
+test('the base is byte-identical to the one in the GuardianTube repository (skipped when that checkout is not next to this one)', async (t) => {
+  const other = require('node:path').join(__dirname, '..', '..', 'yt-guardian', 'site', 'src', 'style.css');
+  if (!fs.existsSync(other)) return t.skip('no ../yt-guardian checkout');
+  const css = await (await get(env(), '/assets/style.css')).text();
+  const mine = css.match(BASE_RE), theirs = fs.readFileSync(other, 'utf8').match(BASE_RE);
+  assert.ok(mine && theirs, 'both carry the marked block');
+  assert.strictEqual(mine[1], theirs[1], 'the two copies of the shared base differ: edit both and keep them identical');
+});
+
+test('the signed-out Sign in link is plain text: no pill, no background, on any page', async () => {
+  const css = await (await get(env(), '/assets/style.css')).text();
+  assert.match(css, /header\.top \.acct a, header\.top \.acct a:hover, header\.top \.acct a\[aria-current="page"\] \{ background: none; \}/);
+  assert.match(await (await get(env(), '/moderate')).text(), /<div class="acct" id="acct"><a class="signin" id="signin" href="\/moderate"/);
 });

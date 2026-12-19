@@ -156,13 +156,12 @@ async function home(c) {
   const n = await counts(c);
   return html(c, 'GuardianSupportBlock', '<div class="hero"><div class="hero-text"><h1>A shared block list for YouTube apps, built by people</h1>' +
   '<p class="lead">GuardianSupportBlock is a free, community-driven service: parents report channels and videos that are not right for young children, volunteer reviewers check each report against public guidelines, and any app can use the resulting list.</p>' +
-  '<p class="naming"><strong>Two projects.</strong> ' + TWO_NAMES + ' ' + gtLink('/', 'Visit the GuardianTube site') + '.</p>' +
   '<p><a class="btn" href="/how-it-works">How it works</a><a class="btn ghost" href="/api-docs">For developers</a><a class="btn ghost" href="/apply">Become a reviewer</a></p></div>' + blocks() + '</div>' +
   '<h2>The short answers</h2>' +
   '<div class="grid"><div class="card"><h3>What is it?</h3><p>A small web service and an open list of YouTube channel and video IDs, each with a category. Apps download the list and hide what is on it, if their user wants that.</p></div>' +
   '<div class="card"><h3>Who decides?</h3><p>A person. Reports only join a queue. Nothing is listed until a volunteer reviewer has checked it against the <a href="/guidelines">guidelines</a>, and the <a href="/transparency">transparency page</a> shows what they did.</p></div>' +
   '<div class="card"><h3>What does it cost?</h3><p>Nothing. No charge, no adverts, no analytics, and no account for families. The list is open data under CC BY-SA 4.0.</p></div>' +
-  '<div class="card"><h3>Which apps use it?</h3><p>GuardianTube today. The <a href="/api-docs">API</a> is open, so any other app can use the list: ' + gtLink('/', 'see GuardianTube') + '.</p></div></div>' +
+  '<div class="card"><h3>Which apps use it?</h3><p>GuardianTube today. The <a href="/api-docs">API</a> is open, so any other app can use the list.</p></div></div>' +
   '<h2>How a block gets onto the list</h2><p>A parent blocks a channel in an app and, only if they choose, shares that block. A reviewer checks it. If it fits a category it joins the list, and apps that use the list hide it. <a href="/how-it-works">The four steps in pictures</a>.</p>' +
   '<h2>A growing community</h2><p class="early">The list grows with the families who share and the reviewers who check. ' + sizeLine(n) + ' ' +
   'Your input helps everyone get the most from it: <a href="/apply">become a reviewer</a>, build an app on the <a href="/api-docs">API</a>, or tell us what would help. <a href="/transparency">See what the reviewers have done</a>.</p>' +
@@ -170,7 +169,7 @@ async function home(c) {
   '<li><a href="/apply">Become a reviewer</a>, or read the <a href="/moderators/handbook">reviewer handbook</a> first.</li>' +
   '<li><a href="/api-docs">For developers</a>: the open API, the <a href="/data">list as open data</a> and how to help.</li>' +
   '<li><a href="/about">About</a>: why this exists and who runs it.</li>' +
-  '<li>A parent looking for the app? ' + gtLink('/for-parents', 'GuardianTube for parents') + ' and the ' + gtLink('/set-up', 'set-up guide') + ' are on the GuardianTube site.</li></ul>',
+  '</ul>',
   { here: '/', heading: false, head: 'A community-driven block list for YouTube apps',
     desc: 'GuardianSupportBlock is a free, community-driven service: a shared list of YouTube channels and videos that volunteer reviewers have checked, which apps such as GuardianTube can use.' });
 }
@@ -484,7 +483,7 @@ call('backup/delete', {'id': backup_id})`);
     '<p>Sending an appeal can also answer <code>409 {"error":"already open"}</code> (' + L.openPerEntry + ' appeals about that entry are already waiting) or <code>409 {"error":"recently decided","reopens":"2027-01-17T10:00:00.000Z","retryAfterDays":12}</code>. After a dismissal one further appeal about the same entry is accepted; after two dismissals in 30 days this answer says when the entry reopens for appeals (<code>reopens</code>, a time) and how many days that is (<code>retryAfterDays</code>). A dismissal with the reason <code>not_an_appeal</code> does not count.</p>' +
     '<p><code>400 bad subject</code>, <code>400 bad grounds</code>, <code>400 bad contact</code>, <code>404 not listed</code>, <code>429 slow down</code>. The page for people is <a href="/appeal">Contest a listing</a>.</p>') +
   ep('GET', '/api/v1/transparency', '<p>Counts of what the reviewers did in the last 90 days: decisions by kind, by category and by reason, appeals, active reviewers and the queue. No IDs and no names. <code>decisions</code> has <code>blocked</code> (new listings), <code>notBlocked</code>, <code>removed</code>, <code>restored</code>, <code>recategorised</code> and <code>reverted</code>. <code>reasons</code> counts every reason together; <code>reasonsNotListed</code> and <code>reasonsKept</code> split them into why something is not on the list and why an appealed entry stayed. <code>oldestAppealDays</code> and <code>oldestApplicationDays</code> are whole days, or <code>null</code> when nothing is waiting. The page for people is <a href="/transparency">Transparency</a>.</p>') +
-  '<h2 id="client">Writing another client</h2><p>GuardianTube is the first app to use the service, not the only possible one. A browser extension, a phone app or a home network filter can use the same list. A good client:</p><ul>' +
+  '<h2 id="client">Writing another client</h2><p>GuardianTube (' + gtLink('/', 'its website') + ') is the first app to use the service, not the only possible one. A browser extension, a phone app or a home network filter can use the same list. A good client:</p><ul>' +
   '<li>downloads the manifest, then the file, checks the SHA-256, and keeps its last good copy when anything fails;</li>' +
   '<li>asks no more often than every 10 minutes (GuardianTube asks about every 15), and sends <code>If-None-Match</code>;</li>' +
   '<li>treats an entry that has gone from the file as removed;</li>' +
