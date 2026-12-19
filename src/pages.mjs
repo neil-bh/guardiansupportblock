@@ -885,7 +885,7 @@ const conduct = (c) => html(c, 'Code of conduct', '<p class="lead">For everyone 
 
 const sponsorPage = (c) => html(c, 'Sponsor', sponsorMain({ env: c.env, esc, out, sourceUrl: sourceOf(c.env) }) +
   next([['/about', 'About'], ['/transparency', 'Transparency']]),
-  { here: '/sponsor', desc: 'How to support GuardianSupportBlock: what it costs to run, what giving does and does not do, and other ways to help.' });
+  { here: '/sponsor', heading: false, desc: 'How to support GuardianSupportBlock: what it costs to run, what giving does and does not do, and other ways to help.' });
 
 const NOINDEX = 'A page for reviewers of the GuardianSupportBlock shared list.';
 const moderatePage = (c) => html(c, 'Reviewing', moderateMain(c.me), { heading: false, script: '/assets/moderate.js', cache: 'no-store', kind: 'mod', here: '/moderate', frames: true, noindex: true, desc: NOINDEX });

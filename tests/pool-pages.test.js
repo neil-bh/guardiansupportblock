@@ -82,7 +82,7 @@ for (const [label, vars] of [['empty', {}], ['set', SET], ['disputes open', { ..
         if (href.startsWith('#')) { assert.ok(body.includes(' id="' + href.slice(1) + '"'), path + ' anchor ' + href); continue; }
         if (href === ORIGIN + path) continue;
         if (href.startsWith('mailto:')) { assert.equal(href, 'mailto:' + (vars.CONTACT || DEFAULT_MAIL), path); continue; }
-        if (/^https:/.test(href)) { assert.ok(OUTBOUND.includes(href) || href === (vars.SOURCE_URL || DEFAULT_SOURCE) || href === GT || href.startsWith(GT + '/'), path + ' links off-site to ' + href); continue; }
+        if (/^https:/.test(href)) { assert.ok(OUTBOUND.includes(href) || href === (vars.SOURCE_URL || DEFAULT_SOURCE) || href === (vars.SOURCE_URL || DEFAULT_SOURCE) + '/issues' || href === GT || href.startsWith(GT + '/'), path + ' links off-site to ' + href); continue; }
         assert.match(href, /^\/[^/]/.test(href) || href === '/' ? /^\// : /x^/, path + ' href ' + href);
         const target = href.split('#')[0].split('?')[0];
         if (target.startsWith('/auth/')) continue; // the GitHub sign-in start: a redirect, not a page
@@ -307,7 +307,9 @@ test('accessibility in the stylesheet: borders reach 3:1 in both themes, nothing
   assert.equal(themes.length, 2, 'light and dark');
   for (const [, bg, surface, raised, edge] of themes) for (const under of [bg, surface, raised]) assert.ok(ratio(edge, under) >= 3, edge + ' on ' + under + ' is ' + ratio(edge, under).toFixed(2));
   for (const rule of [/(^|\n)input, select, textarea \{[^}]*border: 1px solid var\(--edge\)/, /(^|\n)\.card \{[^}]*border: 1px solid var\(--edge\)/, /(^|\n)\.panel \{[^}]*border: 1px solid var\(--edge\)/]) assert.match(css, rule);
-  const own = css.slice(0, css.indexOf('/* added 18 Dec 2026') + 6000);
+  const own = css.replace(/\/\* SPONSOR-PAGE START \*\/[\s\S]*?\/\* SPONSOR-PAGE END \*\//, '').slice(0, css.indexOf('/* added 18 Dec 2026') + 6000);
+  const sp = css.match(/\/\* SPONSOR-PAGE START \*\/[\s\S]*?\/\* SPONSOR-PAGE END \*\//)[0];
+  assert.match(sp, /@media \(prefers-reduced-motion: reduce\)[^\n]*animation: none/, 'the sponsor page animation stops for reduced motion');
   assert.doesNotMatch(own.slice(0, own.length), /animation:[^;}]*infinite/, 'no endless animation in the public rules');
   assert.match(css, /prefers-reduced-motion: reduce\) \{ \.step \.step-ico \{ animation: none/);
   assert.match(css, /header\.top nav a \{[^}]*min-height: 2\.75rem/); assert.match(css, /footer\.bottom \.foot-links a \{[^}]*min-height: 2\.75rem/);

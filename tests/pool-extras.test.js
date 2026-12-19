@@ -69,10 +69,22 @@ test('/sponsor with no funding address says there is nothing to give yet, shows 
   assert.equal((await call(e, 'OPTIONS', '/sponsor')).status, 204);
 });
 
+test('/sponsor design: classes, no script, decorative art hidden, motion respected', async () => {
+  const body = await text(env({ FUNDING_URL: 'https://github.com/sponsors/neil-bh' }), '/sponsor');
+  for (const c of ['sp-hero', 'sp-art', 'sp-cards', 'sp-card', 'sp-know', 'sp-eyebrow']) assert.match(body, new RegExp('class="[^"]*' + c), c);
+  assert.doesNotMatch(body.slice(body.indexOf('<main'), body.indexOf('</main>')), /<script/i, 'no script in the page body');
+  assert.doesNotMatch(body, /<script(?![^>]*src="\/assets\/)/i, 'only our own site script');
+  assert.match(body, /<svg class="sp-art"[^>]*aria-hidden="true"/);
+  assert.equal((body.match(/<h1[ >]/g) || []).length, 1);
+  assert.match(plain(body), /Sponsor on GitHub/);
+  const css = await text(env(), '/assets/style.css');
+  assert.match(css, /SPONSOR-PAGE START[\s\S]*prefers-reduced-motion: reduce[\s\S]*SPONSOR-PAGE END/);
+});
+
 test('/sponsor shows the button and the footer link only for a valid https FUNDING_URL', async () => {
   const good = env({ FUNDING_URL: 'https://github.com/sponsors/neil-bh' });
   const body = await text(good, '/sponsor');
-  assert.match(body, /<a class="btn" href="https:\/\/github\.com\/sponsors\/neil-bh" rel="noopener noreferrer">Support on github\.com<\/a>/);
+  assert.match(body, /<a class="btn" href="https:\/\/github\.com\/sponsors\/neil-bh" rel="noopener noreferrer"><svg[^>]*aria-hidden="true"[^>]*>.*?<span>Sponsor on GitHub<\/span>.*?<\/a>/s);
   assert.match(foot(body), /<a href="\/sponsor">Sponsor<\/a>/);
   assert.match(foot(await text(good, '/')), /<a href="\/sponsor">Sponsor<\/a>/);
   assert.ok(plain(foot(body)).length < 400);
