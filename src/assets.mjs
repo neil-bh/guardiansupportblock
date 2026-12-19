@@ -55,11 +55,12 @@ main > p, main > ul, main > ol:not(.flow), main > dl, main > pre, main > noscrip
 .lead { font-size: 1.15rem; color: var(--muted); }
 footer.bottom { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); font-size: .9rem; color: var(--muted); }
 footer.bottom a { color: var(--muted); }
-footer.bottom .foot-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem 1.5rem; }
-footer.bottom h2 { font-size: .8rem; margin: .4rem 0 .2rem; text-transform: uppercase; letter-spacing: .05em; color: var(--ink); }
-footer.bottom ul { list-style: none; margin: 0; padding: 0; }
-footer.bottom li a { display: inline-flex; align-items: center; min-height: 2rem; padding: .1rem 0; }
-footer.bottom p { max-width: none; margin: .7rem 0; }
+footer.bottom { text-align: center; }
+footer.bottom p { max-width: none; margin: .4rem 0; }
+footer.bottom .foot-small { font-size: .82rem; }
+footer.bottom .foot-links { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 .2rem; margin: .4rem 0; }
+footer.bottom .foot-links a { display: inline-flex; align-items: center; gap: .35rem; min-height: 2.75rem; padding: 0 .35rem; }
+footer.bottom .gh { width: 1rem; height: 1rem; fill: currentColor; }
 pre { overflow-x: auto; background: var(--raised); padding: .8rem 1rem; border-radius: 10px; white-space: pre-wrap; font-size: .9rem; }
 code { background: var(--raised); padding: .05rem .35rem; border-radius: 5px; font-size: .9em; }
 pre code { background: none; padding: 0; }
@@ -98,9 +99,10 @@ dt { margin-top: .8rem; } dd { margin-left: 0; color: var(--muted); }
 
 /* account control in the header: a distinct button */
 header.top .acct { display: flex; gap: .4rem; align-items: center; margin-left: .4rem; }
-header.top .acct a, header.top .acct button { min-height: 2.5rem; margin: 0; padding: .35rem 1rem; border: 1px solid var(--accent); border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: .92rem; font-weight: 650; text-decoration: none; display: inline-flex; align-items: center; }
-header.top .acct a:hover { background: var(--accent); color: var(--on-accent); filter: brightness(1.1); }
-header.top .acct a[aria-current="page"] { background: var(--accent); color: var(--on-accent); }
+header.top .acct a { min-height: 2.5rem; margin: 0; padding: .35rem .5rem; color: var(--ink); font-size: .95rem; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; }
+header.top .acct a:hover { text-decoration: underline; }
+header.top .acct a[aria-current="page"] { color: var(--accent); }
+header.top .acct button { min-height: 2.5rem; margin: 0; padding: .35rem 1rem; border: 1px solid var(--line); border-radius: 999px; font-size: .92rem; font-weight: 650; display: inline-flex; align-items: center; }
 header.top .acct button { background: var(--surface); color: var(--ink); border-color: var(--line); font-weight: 600; }
 header.top .acct button:hover { background: var(--raised); }
 /* signed-in end of the header: a bell and a round avatar button that opens the account menu (src/header.mjs, behaviour in site.js) */
@@ -220,13 +222,11 @@ header.top .hdr-end .mi-n { margin-left: auto; min-width: 1.4rem; padding: 0 .4r
   html.js button.nav-open { display: grid; }
   header.top nav { display: none; flex-basis: 100%; flex-direction: column; align-items: stretch; gap: .5rem; padding-top: .4rem; }
   .nav-toggle:checked ~ nav, header.top nav.open { display: flex; }
-  footer.bottom .foot-cols { grid-template-columns: 1fr 1fr; }
-  footer.bottom li a { min-height: 2.75rem; }
   header.top .nav-l, header.top .nav-r { flex-direction: column; align-items: stretch; }
   header.top .nav-r { margin: 0; padding: .5rem 0 0; border-left: 0; border-top: 1px solid var(--line); }
   header.top nav a { display: flex; padding: .6rem .7rem; }
   header.top .acct { margin: .3rem 0 0; }
-  header.top .acct a, header.top .acct button { justify-content: center; flex: 1; }
+  header.top .acct a, header.top .acct button { justify-content: center; }
   header.top .hdr-end { margin-left: auto; order: 1; }
   .nav-btn, button.nav-open { order: 2; }
   .hdr-end ~ .nav-btn, .hdr-end ~ button.nav-open { margin-left: .2rem; }
@@ -383,7 +383,7 @@ label + .fhint { margin-top: -.5rem; }
 .ref { font-size: 1.3rem; font-weight: 750; letter-spacing: .08em; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
 @media (max-width: 52rem) { .rules { grid-template-columns: 1fr; } .toc ol, .toc ul { columns: 1; } .kv { grid-template-columns: 1fr; } .kv dd { border-top: 0; padding-top: 0; } }
 @media (max-width: 40rem) { .todo > li { padding: .8rem .8rem .8rem 2.8rem; } .todo > li::before { left: .8rem; } .endpoint { padding: .8rem; } pre { font-size: .8rem; padding: .7rem; } }
-@media print { header.top nav, .nav-btn, .nav-open, .skip, footer.bottom .foot-cols { display: none !important; } body { max-width: none; } .todo > li::before { border-color: #000; } }
+@media print { header.top nav, .nav-btn, .nav-open, .skip, footer.bottom .foot-links { display: none !important; } body { max-width: none; } .todo > li::before { border-color: #000; } }
 `;
 
 // The appeal form (/appeal, when disputes are open): send an appeal, show its reference code, look one up later.

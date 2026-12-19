@@ -86,14 +86,15 @@ test('the landing page shows the account menu in its very first answer, for the 
       assert.match(html, /<button type="button" class="avbtn" id="avbtn"[^>]*aria-expanded="false"/, path + ': the avatar button is in the first answer');
       assert.ok(html.includes('<strong class="avname">' + login + '</strong>'), path + ' names the GitHub login');
       assert.match(html, new RegExp('class="avrole (owner|rev)">' + role + '<'), path + ' role chip');
-      assert.doesNotMatch(html, /id="signin"/, path + ': no "Reviewer sign in" link once signed in');
+      assert.doesNotMatch(html, /id="signin"/, path + ': no "Sign in" link once signed in');
       assert.match(res.headers.get('cache-control'), /no-store/, path + ': a personal page is never shared-cached');
     }
   }
   // Signed out: the sign-in link, no menu, and a public page stays cacheable.
   const anon = await page(e, '/');
   const html = await anon.text();
-  assert.match(html, /id="signin"[^>]*>Reviewer sign in</);
+  assert.match(html, /id="signin"[^>]*>Sign in</);
+  assert.doesNotMatch(html, /Reviewer sign/i, 'the header link is plain "Sign in"');
   assert.doesNotMatch(html, /avbtn|class="bell"/);
   assert.match(anon.headers.get('cache-control'), /public/);
   // A bearer token is not a browser session: the header does not show a menu for it.
@@ -276,7 +277,7 @@ test('posting is rate-limited and capped at twenty live announcements', async ()
 // ---------- 8. the page, the migration, an old database ----------
 test('the notifications page: signed out asks to sign in; signed in lists items with actions; an empty list says so', async () => {
   const e = env();
-  assert.match(await (await page(e, '/moderate/notifications')).text(), /Sign in with GitHub/);
+  assert.match(await (await page(e, '/moderate/notifications')).text(), /Sign in with GitHub|Continue with GitHub/);
   const rv = await reviewer(e);
   const empty = await (await page(e, '/moderate/notifications', rv.cookie)).text();
   assert.match(empty, /<h1>Notifications<\/h1>/); assert.match(empty, /You are all caught up/);
@@ -306,4 +307,16 @@ test('the wording: reviewers sign in with GitHub everywhere, and no page talks o
   }
   for (const path of ['/moderate', '/apply', '/moderators/handbook', '/faq']) assert.match(await (await page(e, path)).text(), /GitHub/, path);
   assert.match(await (await page(e, '/faq')).text(), /sign in with their GitHub account/);
+});
+
+test('signed out, /moderate is a GitHub-style sign-in card', async () => {
+  const html = await (await page(env(), '/moderate')).text();
+  const main = html.match(/<main[\s\S]*<\/main>/)[0];
+  assert.match(main, /Sign in to GuardianSupportBlock/);
+  assert.match(main, /Reviewers sign in with their GitHub account\./);
+  assert.match(main, /<a id="github-login" class="ghbtn" href="\/auth\/github"><svg[\s\S]*<span>Continue with GitHub<\/span><\/a>/);
+  assert.match(main, /We only read your GitHub username\. No access to your code or email\./);
+  assert.match(main, /Want to help review\? <a href="\/apply">Apply to become a reviewer<\/a>/);
+  assert.doesNotMatch(html, /Reviewer sign-in|Reviewer sign in/i);
+  assert.equal((html.match(/<h1[\s>]/g) || []).length, 1);
 });

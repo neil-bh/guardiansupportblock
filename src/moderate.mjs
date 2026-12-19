@@ -7,6 +7,7 @@ import { CATEGORIES, CATEGORY_NAMES } from './common.mjs';
 import { MAX_LINKS } from './links.mjs';
 import { PAGE_SIZES, CHANNEL_EVIDENCE, CHANNEL_NOTE_MIN } from './admin.mjs';
 import { REASONS, REASONS_FOR, NOTE_MIN } from './public.mjs';
+import { mark, githubMark } from './art.mjs';
 
 // Our own line icons, 24 x 24, drawn with a stroke. One path each.
 const ICONS = {
@@ -39,11 +40,15 @@ const svg = (name) => '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" f
 const viewButton = (view, name) => '<button type="button" role="tab" data-view="' + view + '"><span>' + name + '</span><span class="count"></span></button>';
 const kindButton = (kind, name) => '<button type="button" role="tab" data-kind="' + kind + '"><span>' + name + '</span><span class="count"></span></button>';
 
-export const MODERATE_MAIN =
+// Signed out, the page is only the sign-in card, so its heading is hidden until the browser script shows the queue.
+export const moderateMain = (me) => '<h1 id="mod-h1"' + (me ? '' : ' hidden') + '>Reviewing</h1>' + MODERATE_MAIN;
+const MODERATE_MAIN =
   '<noscript><p class="card warn">The reviewer page needs JavaScript.</p></noscript>' +
-  '<section id="signin-card" class="card login" hidden><h2>Reviewer sign-in</h2>' +
-  '<p id="login-note">For the approved volunteers who review reports, and the owner. Sign in with your GitHub account: there are no passwords here.</p>' +
-  '<p><a id="github-login" class="btn primary wide" href="/auth/github">Sign in with GitHub</a></p>' +
+  '<section id="signin-card" class="card login" aria-labelledby="signin-title" hidden>' +
+  '<div class="login-mark" aria-hidden="true">' + mark() + '</div><h2 id="signin-title">Sign in to GuardianSupportBlock</h2>' +
+  '<p id="login-note" class="login-note">Reviewers sign in with their GitHub account.</p>' +
+  '<p><a id="github-login" class="ghbtn" href="/auth/github">' + githubMark('gh') + '<span>Continue with GitHub</span></a></p>' +
+  '<p class="login-fine">We only read your GitHub username. No access to your code or email.</p>' +
   '<p id="status" role="status"></p>' +
   '<details id="token-box" hidden><summary>Owner break-glass sign-in</summary>' +
   '<p class="note" id="fallback-note">GitHub sign-in is not set up on this service yet, or the owner switched the fallback on. Use the owner password or token.</p>' +
@@ -51,7 +56,8 @@ export const MODERATE_MAIN =
   '<button type="submit" class="wide">Sign in with password</button></form>' +
   '<form id="token-login"><label>Token <input id="token" type="password" autocomplete="off" required></label>' +
   '<button type="submit" class="wide">Sign in with token</button></form></details>' +
-  '<p class="note apply-note">Not a reviewer yet? <a href="/apply">Apply to help</a> (you will sign in with GitHub).</p></section>' +
+  '</section>' +
+  '<p id="apply-line" class="apply-line" hidden>Want to help review? <a href="/apply">Apply to become a reviewer</a></p>' +
   '<div id="app" hidden>' +
   '<p id="alerts" class="card warn" role="status" hidden></p>' +
   '<div id="notestrip" class="notestrip" role="status" hidden>' + svg('bell') + '<p><strong id="ns-title"></strong> <span id="ns-text"></span> <a id="ns-link" href="/moderate/notifications">All notifications</a></p>' +
@@ -100,8 +106,18 @@ body.mod { padding-bottom: 7rem; }
 .mod textarea { padding: .6rem .75rem; min-height: 8rem; }
 .mod [aria-invalid="true"] { border-color: var(--block); outline: 2px solid var(--block); }
 
-.mod .login { max-width: 24rem; margin: 2.5rem auto; padding: 1.4rem; box-shadow: var(--shadow); }
-.mod .login h2 { margin: 0 0 .4rem; font-size: 1.25rem; }
+.mod .login { max-width: 21rem; margin: 2.5rem auto 1rem; padding: 1.6rem 1.4rem; box-shadow: var(--shadow); text-align: center; }
+.mod .login h2 { margin: 0 0 .5rem; font-size: 1.3rem; }
+.mod .login-mark svg { width: 2.6rem; height: 2.6rem; fill: var(--accent); margin-bottom: .6rem; }
+.mod .login-note { margin: 0 0 1rem; }
+.mod .login-fine { margin: .8rem 0 0; font-size: .82rem; color: var(--muted); }
+.mod .ghbtn { display: flex; align-items: center; justify-content: center; gap: .6rem; width: 100%; min-height: 2.9rem; padding: .5rem 1rem; border-radius: 8px; border: 1px solid #1f2328; background: #1f2328; color: #fff; font-weight: 650; text-decoration: none; }
+.mod .ghbtn:hover { background: #32383f; }
+.mod .ghbtn[aria-disabled="true"] { opacity: .6; pointer-events: none; }
+.mod .ghbtn svg { width: 1.25rem; height: 1.25rem; fill: currentColor; }
+@media (prefers-color-scheme: dark) { .mod .ghbtn { background: #f0f3f6; border-color: #f0f3f6; color: #1f2328; } .mod .ghbtn:hover { background: #fff; } }
+.mod .apply-line { text-align: center; font-size: .92rem; color: var(--muted); margin: 0 auto 2rem; }
+.mod .login details { text-align: left; }
 .mod .login details { margin-top: 1rem; border-top: 1px solid var(--line); padding-top: .6rem; }
 .mod .login summary { cursor: pointer; color: var(--muted); font-size: .92rem; padding: .3rem 0; }
 .mod #status { margin: .8rem 0 0; min-height: 1.2rem; color: var(--block); }
@@ -443,11 +459,11 @@ const SCRIPT = String.raw`
 
   // ---- sign in and out ----
   function showLogin(message) {
-    $('app').hidden = true; $('signin-card').hidden = false;
+    $('app').hidden = true; $('signin-card').hidden = false; $('apply-line').hidden = false; $('mod-h1').hidden = true; document.body.classList.add('signedout');
     $('status').textContent = message || '';
   }
   function showApp() {
-    $('signin-card').hidden = true; $('app').hidden = false; $('status').textContent = '';
+    $('signin-card').hidden = true; $('apply-line').hidden = true; $('mod-h1').hidden = false; document.body.classList.remove('signedout'); $('app').hidden = false; $('status').textContent = '';
     welcome();
     // A link such as /moderate#history opens that tab.
     if (location.hash === '#history') { view = 'history'; hgroup = 'decisions'; } else if (location.hash === '#disputes') view = 'disputes';
@@ -498,7 +514,7 @@ const SCRIPT = String.raw`
   function start() {
     fetch('/admin/session', { headers: { 'x-gsb': '1' } }).then(function (r) { return r.json(); }).then(function (s) {
       if (s.signedIn) { showApp(); return; }
-      $('signin-card').hidden = false;
+      $('signin-card').hidden = false; $('apply-line').hidden = false; $('mod-h1').hidden = true; document.body.classList.add('signedout');
       // GitHub is the way in. The owner's password / token form is shown only while it is switched on (GitHub not set up, or the fallback allowed).
       $('token-box').hidden = !s.passwordFallback;
       $('login').hidden = !s.passwordSetUp; $('token-login').hidden = !s.tokenSignIn;
@@ -509,9 +525,9 @@ const SCRIPT = String.raw`
         history.replaceState(null, '', location.pathname);
       }
       $('github-login').focus();
-    }, function () { $('signin-card').hidden = false; $('status').textContent = 'Could not reach the service.'; });
+    }, function () { $('signin-card').hidden = false; $('apply-line').hidden = false; $('mod-h1').hidden = true; document.body.classList.add('signedout'); $('status').textContent = 'Could not reach the service.'; });
   }
-  var SIGNIN = { not_reviewer: 'That GitHub account is not a reviewer. If you would like to help, use Apply to help below.', paused: 'This account is paused. Contact the owner.',
+  var SIGNIN = { not_reviewer: 'That GitHub account is not a reviewer. If you would like to help, use the apply link below.', paused: 'This account is paused. Contact the owner.',
     expired: 'That sign-in took too long or was already used. Please try again.', cancelled: 'GitHub sign-in was cancelled.', github_error: 'GitHub could not be reached. Please try again in a minute.',
     busy: 'Too many tries. Please wait a while and try again.', not_configured: 'GitHub sign-in is not set up on this service yet.', unavailable: 'The service is not fully set up yet.' };
   function signIn(body, field) {

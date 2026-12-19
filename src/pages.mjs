@@ -7,9 +7,9 @@
 import { cachedList } from './list.mjs';
 import { CATEGORIES, CATEGORY_NAMES, CORS, adminBudgets, budgets, json, num, remember, remembered } from './common.mjs';
 import { STYLE, DISPUTE_JS, SITE_JS, CONTINUE_JS } from './assets.mjs';
-import { MODERATE_JS, MODERATE_STYLE, MODERATE_MAIN } from './moderate.mjs';
+import { MODERATE_JS, MODERATE_STYLE, moderateMain } from './moderate.mjs';
 import { CHANNEL_EVIDENCE, CHANNEL_NOTE_MIN, MOD_LIMITS } from './admin.mjs';
-import { mark, blocks, flow, promises, listCard } from './art.mjs';
+import { mark, githubMark, blocks, flow, promises, listCard } from './art.mjs';
 import { cachedExtras, rounded } from './stats.mjs';
 import { LIMITS as REPORT_LIMITS, MAX_REPORT_BYTES, MAX_DISPUTE_BYTES } from './report.mjs';
 import { BACKUP_LIMITS } from './backup.mjs';
@@ -94,12 +94,6 @@ const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
 // Our own mark: a violet shield with three linked nodes. Drawn here, so no image file and nothing from another site.
 const MARK = mark();
 
-const FOOT = [
-  ['The list', [['/how-it-works', 'How it works'], ['/guidelines', 'Guidelines'], ['/appeal', 'Contest a listing'], ['/transparency', 'Transparency'], ['/stats', 'Stats'], ['/data', 'Open data']]],
-  ['Community', [['/about', 'About'], ['/faq', 'Questions'], ['/apply', 'Become a reviewer'], ['/moderators/handbook', 'Reviewer handbook'], ['/code-of-conduct', 'Code of conduct']]],
-  ['Developers', [['/api-docs', 'API and developers'], ['/status', 'Service status'], ['/privacy', 'Privacy'], ['/security', 'Report a security problem']]]
-];
-
 // The one layout every page uses (public pages, the reviewer page and its sign-in): the same header, menu and footer.
 // `c` carries the request's env and origin. `here` is the path, so the menu can show where you are and the page can
 // name its canonical address. `desc` is the one-sentence description search engines and link previews show.
@@ -120,17 +114,14 @@ function shell(c, title, main, { script, cache, kind, here, heading = true, fram
     (url ? '<meta property="og:url" content="' + esc(url) + '">' : '') +
     '<meta name="theme-color" content="#f7f5fd" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#100e18" media="(prefers-color-scheme: dark)">' +
     '<link rel="icon" href="/favicon.svg" type="image/svg+xml">';
-  const source = sourceOf(env);
-  const foot = '<div class="foot-cols">' + FOOT.map(([t, links], i) => '<div><h2>' + t + '</h2><ul>' +
-    links.map(([h, n]) => '<li><a href="' + h + '">' + n + '</a></li>').join('') +
-    (i === 2 && source ? '<li>' + out(source, 'Source code') + '</li>' : '') + '</ul></div>').join('') +
-    '<div><h2>GuardianTube</h2><ul><li>' + gtLink('/', 'The GuardianTube app and its website') + '</li><li>' + gtLink('/set-up', 'Set it up') + '</li><li>' + gtLink('/guide', 'User guide') + '</li></ul></div></div>' +
-    '<p><strong>GuardianSupportBlock</strong> is a community-driven block-list service that apps can use. <strong>GuardianTube</strong> is a separate project, an app that uses it, with its own website and repository. ' +
-    'Free: no charge, no adverts, no analytics. Families have no accounts; only reviewers sign in.</p>' +
-    '<p>An independent project: not made by, endorsed by or affiliated with YouTube, Google or Samsung. YouTube is a trademark of Google LLC. ' +
-    operatorLine(env) + ' ' + contactLine(env) + '</p>' +
-    '<p>' + sourceLine(env) + ' The shared list is licensed CC BY-SA 4.0.</p>' +
-    '<p>Last updated ' + UPDATED + ' · GuardianTube ' + APP_VERSION + (serviceVersion ? ' · service ' + esc(serviceVersion) : '') + ' · API v1</p>';
+  const flinks = [['/privacy', 'Privacy'], ['/security', 'Security'], ['/guidelines', 'Guidelines'], ['/transparency', 'Transparency'], ['/api-docs', 'API']]
+    .map(([h, n]) => '<a href="' + h + '">' + n + '</a>');
+  flinks.push('<a class="gh-link" href="' + esc(sourceOf(env)) + '" rel="noopener noreferrer" aria-label="GuardianSupportBlock on GitHub">' + githubMark('gh') + '<span>GitHub</span></a>');
+  flinks.push('<a href="mailto:' + esc(reachOf(env)) + '">Contact</a>');
+  const foot = '<p class="foot-tag">GuardianSupportBlock is a community-driven block-list service that apps can use.</p>' +
+    '<nav class="foot-links" aria-label="Footer">' + flinks.join('<span aria-hidden="true"> · </span>') + '</nav>' +
+    '<p class="foot-small">&copy; ' + esc(operatorOf(env)) + '' + (serviceVersion ? ' · Version ' + esc(serviceVersion) : '') +
+    ' · Last updated ' + UPDATED + ' · Not affiliated with YouTube or Google.</p>';
   return text('<!doctype html><html lang="en-GB"><head><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width, initial-scale=1">' +
     '<title>' + esc(full) + '</title>' + meta + '<link rel="stylesheet" href="/assets/style.css">' +
@@ -140,7 +131,7 @@ function shell(c, title, main, { script, cache, kind, here, heading = true, fram
     '<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Menu"><label for="nav-toggle" class="nav-btn" aria-hidden="true"></label>' +
     '<button type="button" class="nav-open" id="nav-open" aria-expanded="false" aria-controls="nav" hidden><span class="sr">Menu</span></button>' +
     '<nav id="nav" aria-label="Main"><div class="nav-l">' + left.map(link).join('') + '</div><div class="nav-r">' + right.map(link).join('') +
-    (me ? '' : '<div class="acct" id="acct"><a class="signin" id="signin" href="/moderate"' + (here === '/moderate' ? ' aria-current="page"' : '') + '>Reviewer sign in</a></div>') + '</div></nav></header>' +
+    (me ? '' : '<div class="acct" id="acct"><a class="signin" id="signin" href="/moderate"' + (here === '/moderate' ? ' aria-current="page"' : '') + '>Sign in</a></div>') + '</div></nav></header>' +
     '<main id="main">' + (heading ? '<h1>' + esc(title) + '</h1>' : '') + main + '</main>' +
     '<footer class="bottom">' + foot + '</footer>' +
     '<script src="/assets/site.js"></script>' + (script ? '<script src="' + script + '"></script>' : '') + '</body></html>', 'text/html', me ? 'private, no-store' : cache,
@@ -196,7 +187,7 @@ const howItWorks = (c) => html(c, 'How it works', '<p class="lead">From one pare
 
 const QA = (c, n) => [
   ['What is the difference between GuardianTube and GuardianSupportBlock?', TWO_NAMES + ' ' + gtLink('/faq', 'The GuardianTube FAQ') + ' answers questions about the app.'],
-  ['Do I need an account?', 'No. Families have no accounts and there is no sign-up. An app makes a random install code for itself, and the service keeps only a one-way hash of it, and only once you share something. The "Reviewer sign in" at the top is for the volunteers who review reports; they sign in with their GitHub account.'],
+  ['Do I need an account?', 'No. Families have no accounts and there is no sign-up. An app makes a random install code for itself, and the service keeps only a one-way hash of it, and only once you share something. The "Sign in" link at the top is for the volunteers who review reports; they sign in with their GitHub account.'],
   ['Is it free?', 'Yes. No charge, no adverts and no paid version. It is a volunteer project that costs very little to host.'],
   ['Who decides what is on the list?', 'A person. Reports from parents only go into a queue. A volunteer reviewer looks at each one and decides, following the <a href="/guidelines">guidelines</a>. Nothing is listed automatically.'],
   ['Will it block everything unsuitable?', 'No. ' + sizeLine(n) + ' New channels and videos appear all the time, and the list does not judge videos by itself. It helps, but it is not a lock.'],
@@ -836,7 +827,7 @@ const conduct = (c) => html(c, 'Code of conduct', '<p class="lead">For everyone 
   { here: '/code-of-conduct', desc: 'The GuardianSupportBlock code of conduct for reviewers, contributors and everyone who takes part.' });
 
 const NOINDEX = 'A page for reviewers of the GuardianSupportBlock shared list.';
-const moderatePage = (c) => html(c, 'Reviewing', MODERATE_MAIN, { script: '/assets/moderate.js', cache: 'no-store', kind: 'mod', here: '/moderate', frames: true, noindex: true, desc: NOINDEX });
+const moderatePage = (c) => html(c, 'Reviewing', moderateMain(c.me), { heading: false, script: '/assets/moderate.js', cache: 'no-store', kind: 'mod', here: '/moderate', frames: true, noindex: true, desc: NOINDEX });
 const applyPage = (c) => html(c, 'Become a reviewer', APPLY_MAIN, { script: '/assets/accounts.js', kind: 'mod', here: '/apply',
   desc: 'Apply to become a volunteer reviewer of the GuardianSupportBlock shared list: what a reviewer does, the code of conduct and the request form.' });
 const accountPage = (c) => html(c, 'My account', ACCOUNT_MAIN, { script: '/assets/accounts.js', kind: 'mod', cache: 'no-store', here: '/moderate/account', noindex: true, desc: NOINDEX });

@@ -90,7 +90,7 @@ for (const [label, vars] of [['empty', {}], ['set', SET], ['disputes open', { ..
       }
       // Names who runs it, gives one contact address and the source link, never a postal address, never "not published".
       const who = vars.OPERATOR ? 'Example Operator' : 'One Development';
-      assert.ok(body.includes('Author: ' + who + '.'), path);
+      assert.ok(body.includes('&copy; ' + who + ' '), path);
       assert.ok(body.includes('mailto:' + (vars.CONTACT || DEFAULT_MAIL)), path);
       assert.ok(body.includes('href="' + (vars.SOURCE_URL || DEFAULT_SOURCE) + '"'), path);
       assert.doesNotMatch(visible, /not published yet|not public yet|operator's name|No contact address|not ready|cannot be installed|Two names, one project/i, path);
@@ -99,7 +99,7 @@ for (const [label, vars] of [['empty', {}], ['set', SET], ['disputes open', { ..
   });
 }
 
-test('the two-projects sentence is on the home page and in every footer, and the app version is the one in APP_VERSION', async () => {
+test('the footer is short: the tagline, one row of links with the GitHub mark, the version, and nothing about GuardianTube', async () => {
   const { APP_VERSION, PUBLIC_PATHS } = await pagesModule();
   assert.equal(APP_VERSION, fs.readFileSync(__dirname + '/../APP_VERSION', 'utf8').trim(), 'bump APP_VERSION in src/pages.mjs and the APP_VERSION file when the GuardianTube version changes');
   const e = env();
@@ -108,9 +108,14 @@ test('the two-projects sentence is on the home page and in every footer, and the
   assert.match(home, /Android phones, tablets and TVs, Fire TV, Roku and others are planned/);
   for (const path of PUBLIC_PATHS) {
     const foot = (await (await get(e, path)).text()).match(/<footer class="bottom">[\s\S]*<\/footer>/)[0];
-    assert.match(foot, /<strong>GuardianSupportBlock<\/strong> is a community-driven block-list service that apps can use\. <strong>GuardianTube<\/strong> is a separate project/, path);
-    assert.match(foot, /not made by, endorsed by or affiliated with YouTube, Google or Samsung/, path);
-    assert.ok(foot.includes('GuardianTube ' + APP_VERSION), path);
+    assert.ok(foot.includes('GuardianSupportBlock is a community-driven block-list service that apps can use.'), path);
+    assert.doesNotMatch(foot, /GuardianTube/, path + ' footer does not mention GuardianTube');
+    assert.doesNotMatch(foot, /Source code|foot-cols|<h2/, path);
+    assert.match(foot, /<a class="gh-link" href="https:\/\/github\.com\/neil-bh\/guardiansupportblock"[^>]*aria-label="GuardianSupportBlock on GitHub"><svg[^>]*><path d="[^"]+"\/><\/svg><span>GitHub<\/span><\/a>/, path + ' GitHub link with the mark');
+    for (const name of ['Privacy', 'Security', 'Guidelines', 'Transparency', 'API', 'Contact']) assert.ok(foot.includes('>' + name + '</a>'), path + ' ' + name);
+    assert.doesNotMatch(foot, new RegExp('Version ' + APP_VERSION.replace(/\./g, '\\.')), path);
+    assert.ok(foot.includes('Not affiliated with YouTube or Google.'), path);
+    assert.ok(foot.replace(/<[^>]+>/g, '').length < 330, path + ' footer is short');
   }
 });
 
@@ -304,7 +309,7 @@ test('accessibility in the stylesheet: borders reach 3:1 in both themes, nothing
   const own = css.slice(0, css.indexOf('/* added 18 Dec 2026') + 6000);
   assert.doesNotMatch(own.slice(0, own.length), /animation:[^;}]*infinite/, 'no endless animation in the public rules');
   assert.match(css, /prefers-reduced-motion: reduce\) \{ \.step \.step-ico \{ animation: none/);
-  assert.match(css, /header\.top nav a \{[^}]*min-height: 2\.75rem/); assert.match(css, /footer\.bottom li a \{ min-height: 2\.75rem; \}/);
+  assert.match(css, /header\.top nav a \{[^}]*min-height: 2\.75rem/); assert.match(css, /footer\.bottom \.foot-links a \{[^}]*min-height: 2\.75rem/);
   assert.match(css, /:focus-visible \{ outline: 3px solid var\(--accent\)/);
   // A wide table scrolls inside its own box; position: relative keeps its screen-reader-only header text from widening the page.
   assert.match(css, /(^|\n)\.scroll \{ position: relative; overflow-x: auto; min-width: 0; max-width: 100%; \}/);
