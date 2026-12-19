@@ -9,6 +9,7 @@ import { resolve } from './links.mjs';
 import { who, sameSite, login, logout, status, passwordSetUp } from './session.mjs';
 import { ownerAction, overview } from './moderators.mjs';
 import { notificationsRoute } from './notifications.mjs';
+import { incidentsRoute, INCIDENT_POSTS } from './status.mjs';
 
 const PRIVATE = { 'cache-control': 'no-store' };
 const reply = (data, status = 200) => json(data, status, PRIVATE);
@@ -617,7 +618,7 @@ const OWNER_ROUTES = ['/admin/moderators/create', '/admin/moderators/status', '/
 const GETS = ['/admin/session', '/admin/pending', '/admin/labels', '/admin/disputes', '/admin/rejected', '/admin/log', '/admin/moderators', '/admin/notifications'];
 const NOTIFY_POSTS = ['/admin/notifications/read', '/admin/notifications/dismiss', '/admin/notifications/post', '/admin/notifications/remove'];
 const POSTS = ['/admin/login', '/admin/logout', '/admin/skip', '/admin/decide', '/admin/dispute',
-  '/admin/resolve', ...OWNER_ROUTES, ...NOTIFY_POSTS];
+  '/admin/resolve', ...OWNER_ROUTES, ...NOTIFY_POSTS, ...INCIDENT_POSTS];
 export const adminAllow = (path) => (GETS.includes(path) ? 'GET, HEAD, OPTIONS' : POSTS.includes(path) ? 'POST, OPTIONS' : null);
 
 export async function admin(request, env, path, now) {
@@ -636,6 +637,7 @@ export async function admin(request, env, path, now) {
   // A cookie is sent by the browser on its own, so a change made with one must come from our own page.
   if (w.kind === 'session' && request.method !== 'GET' && !sameSite(request)) return reply({ error: 'not from this site' }, 403);
   if (path === '/admin/notifications' || NOTIFY_POSTS.includes(path)) return notificationsRoute(request, env, path, now, w);
+  if (INCIDENT_POSTS.includes(path)) return incidentsRoute(request, env, path, now, w);
   if (request.method === 'GET') {
     if (path === '/admin/pending') return pending(env, now, url.searchParams, w);
     if (path === '/admin/labels') return labels(env, now, url.searchParams);

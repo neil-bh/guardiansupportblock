@@ -347,7 +347,7 @@ test('the daily run deletes old counters and year-old reports only', async () =>
   e.DB.raw.prepare("INSERT INTO rate VALUES ('2000-01-01', 'u:x', 1)").run();
   const before = count(e, 'rate');
   let waited;
-  await (await load()).default.scheduled({}, e, { waitUntil: (p) => { waited = p; } });
+  await (await load()).default.scheduled({ cron: '17 3 * * *' }, e, { waitUntil: (p) => { waited = p; } });
   await waited;
   assert.equal(count(e, 'concerns'), 1);
   assert.equal(count(e, 'concern_videos'), 1);

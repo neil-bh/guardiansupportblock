@@ -8,7 +8,8 @@
 -- login_fails_net (net_hash, ts) and login_fails_name (name_hash, ts), which need 0005's columns and so cannot be made here);
 -- 0007_github.sql (GitHub sign-in: moderators/applications github_id and github_login, sessions login, reset_tokens github_login, and the
 -- tables owner_link, github_states and github_identities); 0008_notifications.sql (the tables announcements and notification_state);
--- 0009_owner_logins.sql (owner_logins, also made below; and every sign-in that began before GitHub-only sign-in is ended).
+-- 0009_owner_logins.sql (owner_logins, also made below; and every sign-in that began before GitHub-only sign-in is ended);
+-- 0010_status_stats.sql (probes, probe_days, incidents and daily_counts, also made below).
 CREATE TABLE IF NOT EXISTS migrations (name TEXT PRIMARY KEY, ts INTEGER NOT NULL);
 -- One row per (install, subject). A subject is a channel or a video.
 CREATE TABLE IF NOT EXISTS concerns (
@@ -161,3 +162,11 @@ CREATE INDEX IF NOT EXISTS mod_sessions_mod ON mod_sessions (moderator_id);
 CREATE INDEX IF NOT EXISTS audit_actor ON audit (actor, n);
 -- Every GitHub login the owner has signed in under (a rename adds one). These names are never a reviewer's name and never in the owner's second-look list.
 CREATE TABLE IF NOT EXISTS owner_logins (login TEXT PRIMARY KEY, seen INTEGER NOT NULL);
+-- Service health (probes every five minutes, rolled into days), the owner's incident notes, and daily figures. No personal data.
+CREATE TABLE IF NOT EXISTS probes (ts INTEGER NOT NULL, component TEXT NOT NULL, state TEXT NOT NULL, ms INTEGER, code INTEGER, PRIMARY KEY (component, ts));
+CREATE INDEX IF NOT EXISTS probes_ts ON probes (ts);
+CREATE TABLE IF NOT EXISTS probe_days (day TEXT NOT NULL, component TEXT NOT NULL, up INTEGER NOT NULL DEFAULT 0, degraded INTEGER NOT NULL DEFAULT 0, down INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, component));
+CREATE TABLE IF NOT EXISTS incidents (id INTEGER PRIMARY KEY AUTOINCREMENT, started INTEGER NOT NULL, ended INTEGER, updated INTEGER NOT NULL, component TEXT NOT NULL,
+  kind TEXT NOT NULL DEFAULT 'incident', state TEXT NOT NULL, title TEXT NOT NULL, body TEXT NOT NULL DEFAULT '', author TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS incidents_started ON incidents (started);
+CREATE TABLE IF NOT EXISTS daily_counts (day TEXT NOT NULL, metric TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, metric));

@@ -2,6 +2,17 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/). Dates are Europe/London. The API is `v1`, additive only (see docs/API.md).
 
+## [Unreleased]
+
+The API stays `v1` and additive: nothing was removed or changed in meaning.
+
+- A Sponsor page (`/sponsor`). Its link to a funding platform appears only when the operator sets `FUNDING_URL`.
+- Service status: checks every five minutes (a second cron), a 90-day history per component on `/status`, incident notes the owner writes by hand,
+  `GET /api/v1/status/history` and an Atom feed at `/status.atom`. New migration `0010_status_stats.sql`.
+- `GET /api/v1/status` also carries `software`, `openRegistrations` and `updatedAt`.
+- Docs: a reference rendered from the OpenAPI description (`/api-docs/reference`), a Types page, a changelog page and a guide to running your own copy.
+- Stats: the last 52 weeks, reports handled, time to a decision and the share of appeals upheld, as counts only, with a "data last updated" line.
+
 ## [1.0.0] - first release
 
 GuardianSupportBlock is a community-reviewed shared block list for GuardianTube and any other app that wants it.

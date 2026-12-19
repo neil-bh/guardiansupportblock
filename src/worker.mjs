@@ -4,7 +4,7 @@
 // video ID with a category; nothing is published until a reviewer has approved it (AUTO_PUBLISH is off).
 // The published list is the format the TV already downloads (manifest.json + rules-v1.json, SHA-256 checked).
 // Design: open code and an open API, but every entry is decided by a person.
-import { CATEGORIES, CORS, SAFE, DAY_MS, json, day, configured, sourceOf, remembered, remember } from './common.mjs';
+import { CATEGORIES, CORS, SAFE, DAY_MS, json, day, configured, sourceOf, remembered, remember, githubOn } from './common.mjs';
 import { report, dispute, disputeStatus } from './report.mjs';
 import { admin } from './admin.mjs';
 import { cachedList, exportJson, exportCsv } from './list.mjs';
@@ -12,7 +12,9 @@ import * as pages from './pages.mjs';
 import { backup, pruneBackups } from './backup.mjs';
 import { tidy } from './session.mjs';
 import { tidyNotifications } from './notifications.mjs';
-import { apply } from './moderators.mjs';
+import { tidyStatus, runProbes, cachedStatus, historyJson, atomFeed } from './status.mjs';
+import { snapshotDay, tidyCounts } from './stats.mjs';
+import { apply, MAX_PENDING_APPLICATIONS } from './moderators.mjs';
 import { start as githubStart, callback as githubCallback } from './github.mjs';
 import { transparency, openapi, securityTxt, robotsTxt, sitemapXml, FAVICON_SVG, REASONS, VERSION_INFO } from './public.mjs';
 
@@ -20,8 +22,11 @@ export { CATEGORIES, sha256 } from './common.mjs';
 export { tally, published } from './list.mjs';
 
 // How long things are kept (the privacy page states these; change them here and there together).
+export const STATUS_CRON = '*/5 * * * *';
+export const DAILY_CRON = '17 3 * * *';
 export const KEEP = { reportsDays: 365, wordHitsDays: 365, decidedDisputesDays: 365, disputeContactDays: 30, titlesDays: 30, decidedApplicationsDays: 90,
-  waitingApplicationsDays: 60, resetLinksDays: 1, signInLogDays: 90, suspendedContactDays: 90, countersDays: 2, backupsUnusedDays: 397 };
+  waitingApplicationsDays: 60, resetLinksDays: 1, signInLogDays: 90, suspendedContactDays: 90, countersDays: 2, backupsUnusedDays: 397,
+  healthDays: 90, healthDetailDays: 7, dailyCountsDays: 400 };
 
 const STALE_CONTACT = "status = 'suspended' AND contact IS NOT NULL AND COALESCE((SELECT MAX(a.ts) FROM audit a WHERE a.action = 'moderator suspended' AND a.type = 'moderator' AND a.id = moderators.username), 0) < ?";
 // Daily tidy-up: what is no longer needed is not kept.
@@ -54,11 +59,16 @@ export async function prune(env, now) {
     ...await tidy(env, now),
     ...tidyNotifications(env, now)
   ]);
+  // Service health and the daily figures live in tables that a copy one migration behind may not have yet: a failure here
+  // must not stop the rest of the tidy-up, so each has its own try.
+  for (const more of [() => env.DB.batch(tidyStatus(env, now)), () => snapshotDay(env, now), () => env.DB.batch(tidyCounts(env, now))]) {
+    try { await more(); } catch (e) { console.error(e && e.stack || e); }
+  }
 }
 
 const POSTS = ['/api/v1/report', '/api/v1/apply', '/api/v1/backup', '/api/v1/backup/get', '/api/v1/backup/delete'];
 const GETS = ['/list/manifest.json', '/list/rules-v1.json', '/list/export.json', '/list/export.csv', '/api/v1/status', '/api/v1/transparency', '/openapi.json',
-  '/api/v1/openapi.json', '/.well-known/security.txt', '/robots.txt', '/sitemap.xml', '/favicon.svg', '/favicon.ico'];
+  '/api/v1/openapi.json', '/api/v1/status/history', '/status.atom', '/.well-known/security.txt', '/robots.txt', '/sitemap.xml', '/favicon.svg', '/favicon.ico'];
 const LOOPBACK = ['localhost', '127.0.0.1', '[::1]'];
 const edge = () => (typeof caches !== 'undefined' ? caches.default : null);
 const file = (body, type, extra = {}) => new Response(body, { headers: { 'content-type': type, 'cache-control': 'public, max-age=600', ...SAFE, ...CORS, ...extra } });
@@ -83,6 +93,12 @@ async function cachedTransparency(env, origin, now, ctx) {
   return built;
 }
 
+// Are reviewer applications being taken: GitHub sign-in is set up, and the waiting ones have not reached the limit.
+async function registrationsOpen(env) {
+  if (!githubOn(env)) return false;
+  try { return (await env.DB.prepare("SELECT COUNT(*) AS n FROM applications WHERE status = 'pending'").first()).n < MAX_PENDING_APPLICATIONS; } catch (e) { return false; }
+}
+
 async function publicGet(request, env, ctx, url, path, now) {
   const origin = url.origin;
   if (path.startsWith('/list/')) {
@@ -104,7 +120,13 @@ async function publicGet(request, env, ctx, url, path, now) {
   }
   if (path === '/api/v1/status') {
     const built = await cachedList(env, origin, now, ctx);
-    return json({ ok: true, list: built.counts, ...VERSION_INFO, time: new Date(now).toISOString(), source: sourceOf(env) || null }, 200, { 'cache-control': 'no-store' });
+    return json({ ok: true, list: built.counts, ...VERSION_INFO, time: new Date(now).toISOString(), source: sourceOf(env) || null,
+      software: 'GuardianSupportBlock', openRegistrations: await registrationsOpen(env), updatedAt: new Date(JSON.parse(built.manifest).updated).toISOString() }, 200, { 'cache-control': 'no-store' });
+  }
+  if (path === '/api/v1/status/history' || path === '/status.atom') {
+    const data = await cachedStatus(env, origin, now, ctx);
+    if (path === '/status.atom') return file(atomFeed(data, origin), 'application/atom+xml; charset=utf-8', { 'cache-control': 'public, max-age=60' });
+    return json(historyJson(data), 200, { 'cache-control': 'public, max-age=60' });
   }
   if (path === '/api/v1/transparency') return json(await cachedTransparency(env, origin, now, ctx), 200, { 'cache-control': 'public, max-age=600' });
   if (path === '/openapi.json' || path === '/api/v1/openapi.json') return json(openapi(origin, env), 200, { 'cache-control': 'public, max-age=600' });
@@ -171,7 +193,11 @@ function finish(res, request, path) {
   return request.method === 'HEAD' ? new Response(null, { status: out.status, headers: out.headers }) : out;
 }
 
-export default {
+// The address the status checks put on their requests. They are answered inside this Worker, so it is only a name:
+// the operator's SITE_URL when there is one (so the edge cache is shared with real visitors), else a reserved one.
+const probeOrigin = (env) => { try { const u = new URL(String(env.SITE_URL || '')); if (u.protocol === 'https:') return u.origin; } catch (e) { /* not set */ } return 'https://probe.invalid'; };
+
+const worker = {
   async fetch(request, env, ctx) {
     const now = Date.now();
     const url = new URL(request.url);
@@ -194,7 +220,12 @@ export default {
       return finish((wantsPage(request, path) && await htmlError(pages.errorPage, env, 500, request)) || json({ error: 'server error' }, 500), request, path);
     }
   },
+  // Two schedules: every five minutes the service checks itself; once a day it tidies up.
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(prune(env, Date.now()));
+    const cron = event && typeof event.cron === 'string' ? event.cron : '';
+    if (cron.startsWith('*/5')) ctx.waitUntil(runProbes(env, Date.now(), (req) => worker.fetch(req, env, ctx), probeOrigin(env)).catch((e) => console.error(e && e.stack || e)));
+    else if (cron === DAILY_CRON) ctx.waitUntil(prune(env, Date.now()));
+    else console.error('scheduled(): unknown cron "' + cron.slice(0, 40) + '", nothing run');
   }
 };
+export default worker;

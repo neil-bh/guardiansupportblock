@@ -49,7 +49,7 @@ export function headerEnd(me, here) {
     row('/moderate', 'Review queue', 'queue') +
     row('/moderate/account', 'My reviewer profile', 'user') +
     row('/moderate/notifications', 'Notifications', 'bell', '<span class="mi-n" data-unread' + (n ? '' : ' hidden') + '>' + (n ? countText(n) : '') + '</span>') +
-    (me.role === 'owner' ? row('/moderate/moderators', 'Reviewers', 'people') : '') +
+    (me.role === 'owner' ? row('/moderate/moderators', 'Reviewers', 'people') + row('/moderate/incidents', 'Status notes', 'history') : '') +
     row('/moderate#history', 'History', 'history') +
     row('/moderators/handbook', 'Help and handbook', 'help') +
     '<hr class="avsep">' +

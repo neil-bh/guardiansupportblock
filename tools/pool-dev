@@ -42,7 +42,7 @@ function fresh(schema) {
   // The main database also takes the migrations, in numbered order, 0003 included.
   // (tools/pool-deploy applies 0003 last, from migrations/after/, after the Worker goes out; on a fresh database that makes no difference.)
   if (schema === 'schema.sql') {
-    for (const m of ['migrations/0002_subjects.sql', 'migrations/after/0003_drop_v1.sql', 'migrations/0004_review.sql', 'migrations/0005_round2.sql', 'migrations/0006_round3.sql', 'migrations/0007_github.sql', 'migrations/0008_notifications.sql', 'migrations/0009_owner_logins.sql']) {
+    for (const m of ['migrations/0002_subjects.sql', 'migrations/after/0003_drop_v1.sql', 'migrations/0004_review.sql', 'migrations/0005_round2.sql', 'migrations/0006_round3.sql', 'migrations/0007_github.sql', 'migrations/0008_notifications.sql', 'migrations/0009_owner_logins.sql', 'migrations/0010_status_stats.sql']) {
       db.exec(fs.readFileSync(path.join(pool, m), 'utf8'));
     }
   }

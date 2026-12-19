@@ -98,8 +98,26 @@ log shows what is missing.
 A cron trigger (`17 3 * * *` UTC) runs `scheduled()`: it deletes counters older than two days, reports and word hits
 after a year, settled disputes after a year, old meta, applications 90 days after a decision, expired invite
 links, sign-in, failed sign-in, skip and limit rows in History after 90 days (the log of
-decisions is kept), and a dispute's contact detail 30 days after the decision. Nothing needs doing. If the database grows, check the cron ran in the Cloudflare
+decisions is kept), and a dispute's contact detail 30 days after the decision. It also saves the day's figures (`daily_counts`, kept 400 days), rolls week-old status checks into daily counts and deletes status data older than 90 days. Nothing needs doing. If the database grows, check the cron ran in the Cloudflare
 dashboard (Workers, Triggers).
+
+## Status checks, incident notes and an outside monitor
+
+A second cron trigger (`*/5 * * * *`, kept exactly as written in `wrangler.toml`) makes the service check itself: every five minutes it asks its own
+website, API, shared list and report-intake path whether they answer (in-process, nothing is written except one row per part in `probes`). `/status`
+draws the last 90 days from them, `GET /api/v1/status/history` and `/status.atom` carry the same. A missing check shows as "no data", never "up". Checks
+older than a week are rolled into one count per day by the daily job, and anything older than 90 days is deleted. Set `SITE_URL` so the checks share the
+edge cache with real visitors; without it they use a reserved name.
+
+If you copied `wrangler.example.toml` before this schedule existed, add `"*/5 * * * *"` to `crons` in your `wrangler.toml`. `tools/pool-deploy` warns, naming the missing cron string, whenever your `wrangler.toml` lacks a cron that the example has. `scheduled()` runs the checks for any schedule starting `*/5` and the daily tidy only for exactly `17 3 * * *`; any other schedule is logged and does nothing.
+
+Incident notes are written by hand: sign in as the owner, open the account menu, "Status notes". They are plain text, owner-only, limited to 10 an hour and
+40 a day, and every change is in the log.
+
+**Set up an outside monitor** (a step for the owner). A Worker cannot report that Cloudflare or the Worker itself is down. UptimeRobot's free plan is enough:
+an HTTP monitor on `https://<service>/api/v1/status` every 5 minutes (keyword `"ok":true`), alerts to the owner's email, and a public status page if wanted.
+Its limits: the free plan is for personal and non-commercial use, checks run every 5 minutes at best, and its public page is hosted by UptimeRobot (it is
+sent nothing but requests to public addresses). Put that page's address in `EXTERNAL_STATUS_URL` and `/status` links to it as "Independent status page".
 
 ## Rotating secrets
 

@@ -67,7 +67,7 @@ for (const [label, vars] of [['empty', {}], ['set', SET], ['disputes open', { ..
       assert.ok(!body.includes('og:image'), path);
       assert.equal((body.match(/<meta name="theme-color"/g) || []).length, 2, path);
       assert.ok(body.includes('<link rel="icon" href="/favicon.svg"'), path);
-      assert.ok(body.includes('Last updated 18 Dec 2026'), path + ' footer date');
+      assert.ok(body.includes('Last updated 19 Dec 2026'), path + ' footer date');
       assert.match(body, /<button type="button" class="nav-open" id="nav-open" aria-expanded="false" aria-controls="nav" hidden>/, path);
       assert.doesNotMatch(body, /<script(?![^>]*\ssrc="\/assets\/)|\son[a-z]+="|\sstyle=|<iframe|<video|@import|url\(/i, path + ' has nothing inline');
       const visible = body.replace(/<[^>]+>/g, ' ');

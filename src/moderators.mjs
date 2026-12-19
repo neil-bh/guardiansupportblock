@@ -10,7 +10,7 @@ const reply = (data, status = 200) => json(data, status, PRIVATE);
 const bad = (why, status = 400) => reply({ error: why }, status);
 export const USERNAME = GITHUB_LOGIN;
 export const INVITE_MS = 3 * 86400000;
-const MAX_PENDING_APPLICATIONS = 200;
+export const MAX_PENDING_APPLICATIONS = 200;
 
 const clean = (v, max) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max) : '');
 const randomToken = () => [...crypto.getRandomValues(new Uint8Array(32))].map((b) => b.toString(16).padStart(2, '0')).join('');

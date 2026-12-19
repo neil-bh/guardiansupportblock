@@ -12,7 +12,7 @@ If this page and the served spec disagree, the spec wins; please report the diff
 ## Base address
 
 Use the address of the service you are targeting (the public one is shown on the project's website; a self-hosted
-copy has its own). `GET /api/v1/status` answers `{ ok, list: {version, channels, videos}, api, service, time, source }`
+copy has its own). `GET /api/v1/status` answers `{ ok, list: {version, channels, videos}, api, service, time, source, software, openRegistrations, updatedAt }` (the last three are additive; `GET /api/v1/status/history` gives 90 days of health per part, and `/status.atom` the incident notes)
 and is safe to poll sparingly. `source` is where the running copy's source can be read.
 
 ## Versioning and deprecation policy

@@ -10,11 +10,15 @@ import { STYLE, DISPUTE_JS, SITE_JS, CONTINUE_JS } from './assets.mjs';
 import { MODERATE_JS, MODERATE_STYLE, moderateMain } from './moderate.mjs';
 import { CHANNEL_EVIDENCE, CHANNEL_NOTE_MIN, MOD_LIMITS } from './admin.mjs';
 import { mark, githubMark, blocks, flow, promises, listCard } from './art.mjs';
-import { cachedExtras, rounded } from './stats.mjs';
+import { cachedExtras, rounded, YEAR_WEEKS, MIN_DECIDERS } from './stats.mjs';
 import { LIMITS as REPORT_LIMITS, MAX_REPORT_BYTES, MAX_DISPUTE_BYTES } from './report.mjs';
 import { BACKUP_LIMITS } from './backup.mjs';
 import { AUTHOR, CONTACT_EMAIL, SOURCE_URL as DEFAULT_SOURCE, GT_SITE_URL, GT_REPO_URL, ACCENT } from './site.mjs';
 import { headerEnd } from './header.mjs';
+import { fundingUrl, sponsorMain } from './sponsor.mjs';
+import { cachedStatus, incidentRows, statusSections, incidentsMain, INCIDENTS_SIGNED_OUT, INCIDENTS_JS, STATUS_STYLE } from './status.mjs';
+import { httpsUrl } from './sponsor.mjs';
+import { docsNav, DOCS_STYLE, referenceMain, typesMain, changelogMain, selfHostMain } from './docs.mjs';
 import { headerMe, feed, identity, notesMain, NOTES_SIGNED_OUT, NOTES_STYLE, NOTES_JS } from './notifications.mjs';
 import { who } from './session.mjs';
 import { APPLY_MAIN, ACCOUNT_MAIN, MODERATORS_MAIN, ACCOUNTS_STYLE, ACCOUNTS_JS } from './accounts.mjs';
@@ -22,7 +26,7 @@ import { APPLY_MAIN, ACCOUNT_MAIN, MODERATORS_MAIN, ACCOUNTS_STYLE, ACCOUNTS_JS 
 // The TV app version these pages describe (tests/pool-pages.test.js keeps it equal to the VERSION file), and the
 // day the copy was last checked against the software.
 export const APP_VERSION = '0.22.6';
-export const UPDATED = '18 Dec 2026';
+export const UPDATED = '19 Dec 2026';
 // The open-source app GuardianTube's TV version is built on, named on /privacy as its licence asks.
 const UPSTREAM = 'TizenTube';
 
@@ -38,7 +42,7 @@ export const DEFINITIONS = {
 // Every public page, in the order the sitemap lists them (the Service core reads this for /sitemap.xml).
 export const PUBLIC_PATHS = ['/', '/how-it-works', '/faq', '/about', '/guidelines',
   '/appeal', '/transparency', '/stats', '/data', '/privacy', '/security', '/status', '/api-docs', '/apply',
-  '/moderators/handbook', '/code-of-conduct'];
+  '/sponsor', '/api-docs/reference', '/api-docs/types', '/api-docs/self-host', '/api-docs/changelog', '/moderators/handbook', '/code-of-conduct'];
 
 export const esc = (v) => String(v === null || v === undefined ? '' : v)
   .replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -116,6 +120,7 @@ function shell(c, title, main, { script, cache, kind, here, heading = true, fram
     '<link rel="icon" href="/favicon.svg" type="image/svg+xml">';
   const flinks = [['/privacy', 'Privacy'], ['/security', 'Security'], ['/guidelines', 'Guidelines'], ['/transparency', 'Transparency'], ['/api-docs', 'API']]
     .map(([h, n]) => '<a href="' + h + '">' + n + '</a>');
+  if (fundingUrl(env)) flinks.splice(5, 0, '<a href="/sponsor">Sponsor</a>');
   flinks.push('<a class="gh-link" href="' + esc(sourceOf(env)) + '" rel="noopener noreferrer" aria-label="GuardianSupportBlock on GitHub">' + githubMark('gh') + '<span>GitHub</span></a>');
   flinks.push('<a href="mailto:' + esc(reachOf(env)) + '">Contact</a>');
   const foot = '<p class="foot-tag">GuardianSupportBlock is a community-driven block-list service that apps can use.</p>' +
@@ -210,6 +215,35 @@ async function faq(c) {
 const rungs = (n, most) => 'w' + Math.round(n / most * 20) * 5;
 const bar = (n, most) => '<span class="bar" aria-hidden="true"><span class="' + rungs(n, most) + '"></span></span>';
 
+// A chart of whole numbers, one bar per week, oldest on the left: inline SVG, no script.
+const weekBars = (vals, what) => {
+  const W = 520, H = 120, bw = W / Math.max(1, vals.length), peak = Math.max(1, ...vals);
+  return '<svg class="art chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(what) + ' in each of the last ' + vals.length + ' weeks, oldest first: ' + vals.join(', ') + '"><path class="axis" d="M0 110.5H' + W + '"/>' +
+    vals.map((v, i) => { const h = Math.max(v ? 3 : 1, Math.round(v / peak * 100)); return '<rect class="col" x="' + (i * bw + 1).toFixed(1) + '" y="' + (110 - h) + '" width="' + Math.max(1, bw - 2).toFixed(1) + '" height="' + h + '" rx="1.5"/>'; }).join('') + '</svg>';
+};
+const spanOf = (hours) => (hours < 48 ? plural(hours, 'hour', 'hours') : plural(Math.round(hours / 24), 'day', 'days'));
+// The last-year section of /stats. Counts only: no reviewer is named or counted on their own, and a figure made from
+// fewer than ten things is not shown as a number.
+const FEW_PEOPLE = 'Not shown while few people review, so no one person\'s activity can be read off.';
+function yearSection(y) {
+  if (!y) return '';
+  const sum = (a) => a.reduce((t, v) => t + v, 0);
+  const few52 = (y.deciders || 0) < MIN_DECIDERS, few90 = (y.deciders90 || 0) < MIN_DECIDERS;
+  const card = (v, label) => '<div class="card stat"><span class="stat-n small">' + v + '</span><p>' + label + '</p></div>';
+  const chart = (title, vals, what) => '<div class="panel"><h3>' + title + '</h3>' + (sum(vals) ? weekBars(vals, what) : '<p class="note">Nothing to chart yet.</p>') + '</div>';
+  const catRows = CATEGORIES.map((k) => '<tr><th scope="row">' + esc(CATEGORY_NAMES[k]) + '</th><td class="n">' + ((y.byCategory || {})[k] || 0) + '</td></tr>').join('');
+  return '<h2 id="year">The last ' + YEAR_WEEKS + ' weeks</h2><p>Counts for the whole service. There are no figures for any one reviewer, and no ranking of anyone.</p>' +
+    '<div class="grid">' + card(sum(y.weeks), 'entries added') + card(sum(y.reports), 'reports received') + card(sum(y.handled), 'decisions by reviewers') +
+    card(y.wait ? spanOf(y.wait.medianHours) : (few90 ? 'Not shown' : 'Too few to say'), 'the middle wait from report to decision, last 90 days') + '</div>' +
+    '<dl class="kv"><dt>Nine in ten decisions made within</dt><dd>' + (y.wait ? spanOf(y.wait.p90Hours) : few90 ? FEW_PEOPLE : 'Fewer than 10 decisions in the last 90 days, so no figure is shown') + '</dd>' +
+    '<dt>Appeals upheld, of those decided</dt><dd>' + (y.upheldShare === null ? 'Fewer than 10 appeals decided in the last ' + YEAR_WEEKS + ' weeks, so no figure is shown' : y.upheldShare + '%') + '</dd>' +
+    '<dt>Reviewers active in the last 30 days</dt><dd>' + esc(rounded(y.active || 0)) + '</dd></dl>' +
+    '<div class="grid">' + chart('Entries added each week', y.weeks, 'Entries added') + chart('Reports received each week', y.reports, 'Reports received') + (few52 ? '<div class="panel"><h3>Decisions each week</h3><p class="note">' + FEW_PEOPLE + '</p></div>' : chart('Decisions each week', y.handled, 'Decisions made')) + '</div>' +
+    '<div class="scroll"><table class="data"><caption>Entries added in the last ' + YEAR_WEEKS + ' weeks, by category</caption><thead><tr><th scope="col">Category</th><th scope="col" class="n">Entries</th></tr></thead><tbody>' + catRows + '</tbody></table></div>' +
+    '<p class="note">' + (y.updated ? 'Daily figures last updated ' + esc(y.updated) + ' (UTC). ' : 'The daily figures have not been written yet; the report charts fill in after the first daily run. ') +
+    'The list itself, under CC BY-SA 4.0, is on <a href="/data">Open data</a>.</p>';
+}
+
 async function stats(c) {
   const { env, origin, now, ctx } = c;
   const built = await cachedList(env, origin, now, ctx);
@@ -255,7 +289,7 @@ async function stats(c) {
     (enough ? '<div class="two"><div class="panel"><h2>Added each week</h2>' + growth + '<p class="note">Entries added in each of the last 12 weeks, oldest on the left.</p></div>' +
     '<div class="panel"><h2>Size of the list</h2>' + line + '<p class="note">The size of the list over the same 12 weeks.</p></div></div>'
       : '<p class="note">Weekly charts will appear here once the list has entries in at least four different weeks.</p>') +
-    '<h2>By category</h2><div class="scroll"><table class="data"><caption class="sr">Entries on the shared list by category</caption><thead><tr><th scope="col">Category</th><th scope="col" class="n">Channels</th><th scope="col" class="n">Videos</th></tr></thead><tbody>' + body + '</tbody></table></div>' +
+    yearSection(ex.year) + '<h2>By category</h2><div class="scroll"><table class="data"><caption class="sr">Entries on the shared list by category</caption><thead><tr><th scope="col">Category</th><th scope="col" class="n">Channels</th><th scope="col" class="n">Videos</th></tr></thead><tbody>' + body + '</tbody></table></div>' +
     '<p class="note">These counts come straight from the list that apps download. The list itself is on <a href="/data">Open data</a>.</p>',
   { here: '/stats', cache: 'public, max-age=300', desc: 'How many channels and videos are on the GuardianSupportBlock shared list today, by category. Counts only.' });
 }
@@ -283,6 +317,7 @@ const about = (c) => html(c, 'About this project', '<p class="lead">What Guardia
   '<h2 id="help">Ways to help today</h2><ul><li>Use an app that supports the list and switch on sharing, if you are happy with what it sends.</li>' +
   '<li><a href="/apply">Apply to review</a>, after reading the <a href="/moderators/handbook">handbook</a>.</li>' +
   '<li>Report a bug or suggest a change in the ' + out(sourceOf(c.env), 'repository') + '.</li>' +
+  '<li><a href="/sponsor">Support the project</a>.</li>' +
   '<li>Tell us about a security problem: <a href="/security">how to report one</a>.</li></ul>' +
   '<h2 id="not">What it is not</h2><p>An independent project: not made by, endorsed by or affiliated with YouTube, Google or Samsung. It is not a replacement for supervision, for a supervised Google account, or for talking with your child.</p>' +
   next([['/how-it-works', 'How it works'], ['/code-of-conduct', 'Code of conduct']]),
@@ -416,7 +451,12 @@ def call(path, body):
 call('backup', {'id': backup_id, 'data': ciphertext_b64})
 print(call('backup/get', {'id': backup_id})['updated'])
 call('backup/delete', {'id': backup_id})`);
-  return html(c, 'API and developers', '<p class="lead">A small JSON API over HTTPS. No key and no account are needed to read the list or to send a report.</p>' +
+  return html(c, 'API and developers', docsNav('/api-docs') + '<p class="lead">A small JSON API over HTTPS. No key and no account are needed to read the list or to send a report.</p>' +
+  '<h2 id="audiences">Who this is for</h2><ul class="audience"><li><strong>Families</strong>Start with the <a href="/faq">FAQ</a> and the <a href="/privacy">privacy page</a>.</li>' +
+  '<li><strong>Reviewers</strong>The <a href="/moderators/handbook">handbook</a>, then <a href="/apply">apply</a>.</li>' +
+  '<li><strong>App developers</strong>The <a href="#quick">quick start</a> below, the <a href="/api-docs/reference">reference</a> and the <a href="/api-docs/types">types</a>.</li>' +
+  '<li><strong>Running a copy</strong><a href="/api-docs/self-host">Run your own</a>, and the <a href="/status">status page</a> for what to watch.</li>' +
+  '<li><strong>Contributors</strong><a href="#contribute">Contributing</a> and the <a href="/api-docs/changelog">changelog</a>.</li></ul>' +
   toc([['quick', 'Quick start'], ['rules', 'Versioning and stability'], ['conventions', 'Conventions, CORS and errors'], ['limits', 'Rate limits'], ['endpoints', 'Endpoints'], ['client', 'Writing another client'], ['host', 'Running your own copy'], ['contribute', 'Contributing'], ['safe', 'How it is kept safe']]) +
   '<h2 id="quick">Quick start</h2><dl class="kv"><dt>Base URL</dt><dd><code>' + esc(o) + '</code></dd>' +
   '<dt>The list</dt><dd><code>/list/manifest.json</code> and <code>/list/rules-v1.json</code></dd>' +
@@ -457,8 +497,8 @@ call('backup/delete', {'id': backup_id})`);
   '<p>Request bodies are capped: ' + MAX_REPORT_BYTES.toLocaleString('en-GB') + ' bytes for a report, ' + MAX_DISPUTE_BYTES.toLocaleString('en-GB') + ' bytes for an appeal, about 28,200 bytes for a backup save (<code>413 {"error":"too large"}</code>). A batch counts as the number of reports in it. A copy of the service that has not been given its secret salt refuses every write with <code>503 {"error":"not configured"}</code>.</p>' +
   '<h2 id="endpoints">Endpoints</h2>' +
   ep('GET', '/api/v1/status', '<p>Is the service up, and what does the list stand at?</p>' +
-    pre('{"ok":true,"api":"v1","service":"1.0.0","time":"2026-12-18T08:16:58.149Z","source":null,\n "list":{"version":"pool-456c1c647854","channels":7,"videos":9}}', 'wrap') +
-    '<p><code>source</code> is the address of this copy\'s source code, or <code>null</code> when none is published. Not cached.</p>' + statusEx) +
+    pre('{"ok":true,"api":"v1","service":"1.0.0","time":"2026-12-18T08:16:58.149Z","source":null,\n "software":"GuardianSupportBlock","openRegistrations":true,"updatedAt":"2026-12-18T08:10:00.000Z",\n "list":{"version":"pool-456c1c647854","channels":7,"videos":9}}', 'wrap') +
+    '<p><code>source</code> is the address of this copy\'s source code, or <code>null</code> when none is published. <code>software</code> names what the service runs, <code>openRegistrations</code> says whether reviewer applications are being taken, and <code>updatedAt</code> is when the list was last built. Not cached. Past health is on <a href="/api-docs/reference#statusHistory"><code>GET /api/v1/status/history</code></a>.</p>' + statusEx) +
   ep('GET', '/list/manifest.json', '<p>The current list\'s version, file name, SHA-256, counts and build time. Cached for 10 minutes; sends an <code>ETag</code>, so <code>If-None-Match</code> gets <code>304</code>.</p>' +
     pre('{"version":"pool-456c1c647854","file":"rules-v1.json","sha256":"<64 hex>","channels":7,"videos":9,"updated":1797560828421,"changed":1797474428421,"licence":"CC BY-SA 4.0","attribution":"GuardianSupportBlock contributors"}', 'wrap')) +
   ep('GET', '/list/rules-v1.json', '<p>The list. The SHA-256 of the exact bytes equals the manifest\'s <code>sha256</code>. An entry that is no longer there has been removed, so drop it from your copy.</p>' +
@@ -502,9 +542,23 @@ call('backup/delete', {'id': backup_id})`);
   '<li>An install code is stored only as a one-way hash, and a network address only as a salted hash.</li>' +
   '<li>Reviewers sign in with their GitHub account: there are no reviewer passwords to steal or reset. Sessions are stored as hashes and end after 12 hours. Sign-in attempts are rate-limited. The owner has a break-glass password that works only when GitHub sign-in is switched off.</li>' +
   '<li>Nothing is listed without a person\'s decision, and every decision is logged.</li></ul>' +
-  next([['/data', 'Open data'], ['/status', 'Service status'], ['/security', 'Report a security problem']]),
+  next([['/api-docs/reference', 'Reference'], ['/data', 'Open data'], ['/status', 'Service status'], ['/security', 'Report a security problem']]),
   { here: '/api-docs', head: 'For developers', desc: 'The GuardianSupportBlock API: endpoints, examples in curl, JavaScript and Python, rate limits, CORS, the versioning promise and how to write another client.' });
 }
+
+const docsPage = (c, title, here, main, desc, head) => html(c, title, docsNav(here) + main, { here, head, desc });
+async function referencePage(c) {
+  const p = await pub();
+  const doc = p.openapi(c.origin, c.env);
+  return docsPage(c, 'API reference', '/api-docs/reference', referenceMain({ esc, out }, doc),
+    'Every public endpoint of the GuardianSupportBlock API with its parameters, bodies, answers and schemas, drawn from the OpenAPI description.');
+}
+const typesPage = (c) => docsPage(c, 'Types and codes', '/api-docs/types', typesMain({ esc }),
+  'The fixed values the GuardianSupportBlock API uses: identifier formats, categories, reason codes and states.');
+const changelogPage = (c) => docsPage(c, 'Changelog', '/api-docs/changelog', changelogMain({ esc, out, sourceUrl: sourceOf(c.env) }),
+  'What changed in the GuardianSupportBlock service and its API, release by release.');
+const selfHostPage = (c) => docsPage(c, 'Run your own copy', '/api-docs/self-host', selfHostMain({ esc, out, sourceUrl: sourceOf(c.env) }),
+  'How to run your own copy of the GuardianSupportBlock service on a free Cloudflare plan, and the rules a copy that other people use keeps.');
 
 function privacy(c) {
   const env = c.env;
@@ -512,7 +566,7 @@ function privacy(c) {
   '<div class="card"><h2>Who is responsible</h2><p>The service is run by ' + esc(operatorOf(env)) + ', who decides how the information below is used. ' +
   'For any question or request about your information, write to ' + contactHtml(env) + '. No postal address is published. ' +
   'The GuardianTube app has its own ' + gtLink('/privacy', 'privacy page') + ', which says what the app does on your TV. This notice has not had a legal review.</p></div>' +
-  toc([['leaves', 'What leaves the TV'], ['check', 'The list check and the install code'], ['reports', 'Reports'], ['words', 'Word-hidden videos'], ['backups', 'Backups'], ['appeals', 'Appeals'], ['applications', 'Applying to be a reviewer'], ['reviewers', 'Reviewer accounts'], ['others', 'Other services involved'], ['choices', 'Your choices']]) +
+  toc([['leaves', 'What leaves the TV'], ['check', 'The list check and the install code'], ['reports', 'Reports'], ['words', 'Word-hidden videos'], ['backups', 'Backups'], ['health', 'Service health checks'], ['appeals', 'Appeals'], ['applications', 'Applying to be a reviewer'], ['reviewers', 'Reviewer accounts'], ['others', 'Other services involved'], ['choices', 'Your choices']]) +
   '<h2 id="leaves">What leaves the TV, and when</h2>' +
   '<div class="scroll"><table class="data"><caption>Everything the GuardianTube app sends to this service</caption><thead><tr><th scope="col">What</th><th scope="col">When</th><th scope="col">What is sent</th><th scope="col">Kept for</th></tr></thead><tbody>' +
   '<tr><th scope="row">List check</th><td>Always: when the app starts and about every 15 minutes while it is on, even with all sharing off</td><td>A request for the list file. No install code, nothing about your family.</td><td>Not stored by us</td></tr>' +
@@ -534,6 +588,8 @@ function privacy(c) {
   '<p>We store the encrypted data, a one-way hash of an identifier derived from the code, and the time last saved. A salted hash of the network ' +
   'address is kept in daily limit counters for about 2 days. A backup is kept until you choose Delete backup on the TV, which removes it from ' +
   'the database, or until it has not been saved or restored for 13 months, when it is deleted. Cloudflare\'s database recovery history may hold the encrypted copy for up to 30 days after that.</p>' +
+  '<h2 id="health">Service health checks</h2><p>Every five minutes the service asks its own pages and its database whether they answer. It stores which part, the time, whether it answered and how long it took, and nothing about any visitor. ' +
+  'Each check is kept for 7 days, then only as a count per day, for 90 days in all. The service also keeps one number a day for each of a few counts (reports received, decisions made, appeals decided) for 400 days; none of them names a person. Incident notes the owner writes are plain text and are deleted 90 days after they end.</p>' +
   '<h2 id="appeals">Appeals against a listing</h2><p>' + (env.PUBLIC_DISPUTES === '1'
     ? 'When you <a href="/appeal">contest a listing</a> we store the channel or video ID, the reasons you type, and a contact detail if you choose to give one (it is optional). A reviewer reads the reasons; only the owner sees the contact detail. You get a reference code to look up the outcome. A closed appeal is deleted after 365 days.'
     : 'The appeal form is not open yet, so nothing is collected through it. When it opens, it will store the channel or video ID, the reasons typed, and a contact detail only if one is given; a closed appeal will be deleted after 365 days. <a href="/appeal">What exists today</a>.') + '</p>' +
@@ -622,8 +678,9 @@ async function statusPage(c) {
   try { built = await cachedList(c.env, c.origin, c.now, c.ctx); } catch (e) { built = null; }
   const info = (p && p.VERSION_INFO) || {};
   const m = built ? JSON.parse(built.manifest) : null;
-  return html(c, 'Service status', '<p class="lead">' + (built ? '<span class="ok-dot" aria-hidden="true"></span>The service is answering, and the shared list can be built.'
-    : '<span class="ok-dot bad" aria-hidden="true"></span>The service is answering, but the shared list could not be read just now. TVs keep the copy they already have.') + '</p>' +
+  const data = await cachedStatus(c.env, c.origin, c.now, c.ctx);
+  return html(c, 'Service status', statusSections({ esc, london, plural, out }, data, httpsUrl(c.env.EXTERNAL_STATUS_URL)) +
+  '<h2 id="facts">Right now</h2>' +
   '<dl class="kv"><dt>Checked</dt><dd>' + esc(london(c.now)) + '</dd>' +
   (built ? '<dt>List version</dt><dd><code>' + esc(built.counts.version) + '</code></dd>' +
     '<dt>On the list</dt><dd>' + plural(built.counts.channels, 'channel', 'channels') + ' and ' + plural(built.counts.videos, 'video', 'videos') + '</dd>' +
@@ -632,10 +689,11 @@ async function statusPage(c) {
   '<dt>Service version</dt><dd>' + (info.service ? esc(info.service) : 'Not reported by this copy') + '</dd>' +
   '<dt>GuardianTube version described here</dt><dd>' + APP_VERSION + '</dd>' +
   '<dt>Source code</dt><dd>' + out(sourceOf(c.env), sourceOf(c.env)) + '</dd></dl>' +
-  '<p>This page reads the same data as <a href="/api-docs#endpoints"><code>GET /api/v1/status</code></a>, which is the one to use from a script. There is no history of past incidents here: the service does not record any.</p>' +
+  (built ? '' : '<p class="note">The shared list could not be read just now. TVs keep the copy they already have.</p>') +
+  '<p>The same facts as data: <a href="/api-docs#endpoints"><code>GET /api/v1/status</code></a>, which is the one to use from a script.</p>' +
   '<p class="note">If your TV says the service is busy, it has been asked to slow down for a while and will try again by itself. Nothing is lost.</p>' +
   next([['/api-docs', 'API and developers'], ['/transparency', 'Transparency']]),
-  { here: '/status', cache: 'public, max-age=60', desc: 'Whether the GuardianSupportBlock service is up, the current shared list version and size, when it was last built, and the service version.' });
+  { here: '/status', cache: 'public, max-age=60', desc: 'Whether the GuardianSupportBlock service is up: a 90-day history for the website, the API, the shared list and report intake, incident notes, and the current list version.' });
 }
 
 const edge = () => (typeof caches !== 'undefined' ? caches.default : null);
@@ -825,6 +883,10 @@ const conduct = (c) => html(c, 'Code of conduct', '<p class="lead">For everyone 
   next([['/moderators/handbook', 'Reviewer handbook'], ['/about', 'About']]),
   { here: '/code-of-conduct', desc: 'The GuardianSupportBlock code of conduct for reviewers, contributors and everyone who takes part.' });
 
+const sponsorPage = (c) => html(c, 'Sponsor', sponsorMain({ env: c.env, esc, out, sourceUrl: sourceOf(c.env) }) +
+  next([['/about', 'About'], ['/transparency', 'Transparency']]),
+  { here: '/sponsor', desc: 'How to support GuardianSupportBlock: what it costs to run, what giving does and does not do, and other ways to help.' });
+
 const NOINDEX = 'A page for reviewers of the GuardianSupportBlock shared list.';
 const moderatePage = (c) => html(c, 'Reviewing', moderateMain(c.me), { heading: false, script: '/assets/moderate.js', cache: 'no-store', kind: 'mod', here: '/moderate', frames: true, noindex: true, desc: NOINDEX });
 const applyPage = (c) => html(c, 'Become a reviewer', APPLY_MAIN, { script: '/assets/accounts.js', kind: 'mod', here: '/apply',
@@ -836,6 +898,11 @@ async function notesPage(c) {
   const out = await feed(c.env, identity(w), c.now, { fresh: true });
   c.me.unread = out.unread;
   return html(c, 'Notifications', notesMain(out, c.me), { script: '/assets/notifications.js', kind: 'mod', cache: 'no-store', here: '/moderate/notifications', noindex: true, desc: NOINDEX });
+}
+async function incidentsPage(c) {
+  const kind = { kind: 'mod', cache: 'no-store', here: '/moderate/incidents', noindex: true, desc: NOINDEX };
+  if (!c.me || c.me.role !== 'owner') return html(c, 'Status notes', INCIDENTS_SIGNED_OUT, kind);
+  return html(c, 'Status notes', incidentsMain({ esc, london }, await incidentRows(c.env, 50)), { ...kind, script: '/assets/incidents.js' });
 }
 const moderatorsPage = (c) => html(c, 'Reviewers', MODERATORS_MAIN, { script: '/assets/accounts.js', kind: 'mod', cache: 'no-store', here: '/moderate/moderators', noindex: true, desc: NOINDEX });
 
@@ -873,11 +940,12 @@ async function dump(env, now) {
 }
 
 export async function page(env, path, now, origin, ctx, request) {
-  if (path === '/assets/style.css') return text(STYLE + MODERATE_STYLE + ACCOUNTS_STYLE + NOTES_STYLE, 'text/css', 'no-cache');
+  if (path === '/assets/style.css') return text(STYLE + MODERATE_STYLE + ACCOUNTS_STYLE + NOTES_STYLE + DOCS_STYLE + STATUS_STYLE, 'text/css', 'no-cache');
   if (path === '/assets/site.js') return text(SITE_JS, 'text/javascript');
   if (path === '/assets/accounts.js') return text(ACCOUNTS_JS, 'text/javascript', 'no-cache');
   if (path === '/assets/continue.js') return text(CONTINUE_JS, 'text/javascript');
   if (path === '/assets/notifications.js') return text(NOTES_JS, 'text/javascript', 'no-cache');
+  if (path === '/assets/incidents.js') return text(INCIDENTS_JS, 'text/javascript', 'no-cache');
   if (path === '/assets/dispute.js') return text(DISPUTE_JS, 'text/javascript');
   if (path === '/assets/moderate.js') return text(MODERATE_JS, 'text/javascript', 'no-cache');
   // The footer of every page names the service version, when the Service core's module reports one.
@@ -896,14 +964,20 @@ export async function page(env, path, now, origin, ctx, request) {
   if (path === '/data') return data(c);
   if (path === '/privacy') return privacy(c);
   if (path === '/security') return security(c);
+  if (path === '/sponsor') return sponsorPage(c);
   if (path === '/status') return statusPage(c);
   if (path === '/api-docs') return apiDocs(c);
+  if (path === '/api-docs/reference') return referencePage(c);
+  if (path === '/api-docs/types') return typesPage(c);
+  if (path === '/api-docs/changelog') return changelogPage(c);
+  if (path === '/api-docs/self-host') return selfHostPage(c);
   if (path === '/moderators/handbook') return handbook(c);
   if (path === '/code-of-conduct') return conduct(c);
   if (path === '/moderate') return moderatePage(c);
   if (path === '/apply') return applyPage(c);
   if (path === '/moderate/account') return accountPage(c);
   if (path === '/moderate/moderators') return moderatorsPage(c);
+  if (path === '/moderate/incidents') return incidentsPage(c);
   if (path === '/moderate/notifications') return notesPage(c);
   if (env.PUBLIC_BROWSE === '1') {
     if (path === '/browse') return browse(c);

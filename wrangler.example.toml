@@ -42,6 +42,8 @@ ADMIN_WRITE_BUDGET_DAILY = "5000" # billed rows a day for the routes that need n
 REREPORT_HOUSEHOLDS = "5"        # new households after a "Don't block" that bring an entry back to the queue
 SOURCE_URL = ""                  # where the source code is (a plain https:// address, else ignored): /api/v1/status, the list export, the pages, externalDocs in /openapi.json
 CONTACT = ""                     # contact (mailto:, a bare address or https://): /.well-known/security.txt and info.contact in /openapi.json
+FUNDING_URL = ""                 # where people can give (a plain https:// address, else ignored): /sponsor shows a button and the footer a Sponsor link only when it is set
+EXTERNAL_STATUS_URL = ""         # an outside monitor's public status page (https://, else ignored): /status links to it as "Independent status page"
 OPERATOR = ""                    # who runs this copy: the pages, and info.contact.name in /openapi.json
 # Sign in with GitHub (see README, "Sign-in"). The OAuth app's id and secret are SECRETS: set GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET with
 # `wrangler secret put` (never here). Until both are set the owner's password / token form is the only way in, and the sign-in page says so.
@@ -52,7 +54,7 @@ ALLOW_PASSWORD_FALLBACK = "0"    # "1" keeps the owner's password / token form o
 # GSB_ITERATIONS = "20000"       # PBKDF2 rounds for the owner's break-glass password made by tools/pool-set-password (10000 to 100000). Use the same number there.
 
 [triggers]
-crons = ["17 3 * * *"]   # daily 03:17 UTC: old counters, reports, titles and expired sign-in material are deleted
+crons = ["17 3 * * *", "*/5 * * * *"]   # daily 03:17 UTC: old counters, reports, titles and expired sign-in material are deleted, and the day's figures are saved; every five minutes: the service checks itself for /status (the second entry must stay exactly "*/5 * * * *")
 
 [[d1_databases]]
 binding = "DB"
