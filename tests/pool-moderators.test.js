@@ -386,6 +386,9 @@ test('the break-glass owner password and token: open only while GitHub sign-in i
   const off = plain({ ADMIN_PASSWORD_HASH });
   const s = await (await call(off, 'GET', '/admin/session')).json();
   assert.deepEqual([s.github, s.passwordFallback, s.passwordSetUp, s.tokenSignIn, s.ownerGithub], [false, true, true, true, '']);
+  // The form is in the page only while the fallback is open: with GitHub on, /moderate carries no password or token field at all.
+  assert.match(await (await call(off, 'GET', '/moderate')).text(), /type="password"/);
+  assert.doesNotMatch(await (await call(env(), 'GET', '/moderate')).text(), /type="password"|token-box|Owner password|Owner break-glass/);
   const start = await call(off, 'GET', '/auth/github');
   assert.equal(start.headers.get('location'), '/moderate?signin=not_configured');
   const res = await login(off, { password: PW });

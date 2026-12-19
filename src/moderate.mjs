@@ -41,7 +41,15 @@ const viewButton = (view, name) => '<button type="button" role="tab" data-view="
 const kindButton = (kind, name) => '<button type="button" role="tab" data-kind="' + kind + '"><span>' + name + '</span><span class="count"></span></button>';
 
 // Signed out, the page is only the sign-in card, so its heading is hidden until the browser script shows the queue.
-export const moderateMain = (me) => '<h1 id="mod-h1"' + (me ? '' : ' hidden') + '>Reviewing</h1>' + MODERATE_MAIN;
+// The owner's break-glass form is in the page only while the service allows it (fallback = fallbackOn(env)); otherwise GitHub is the only way in.
+export const moderateMain = (me, fallback) => '<h1 id="mod-h1"' + (me ? '' : ' hidden') + '>Reviewing</h1>' + MODERATE_MAIN.replace('<!--BREAK-GLASS-->', fallback ? BREAK_GLASS : '');
+const BREAK_GLASS =
+  '<details id="token-box" hidden><summary>Owner break-glass sign-in</summary>' +
+  '<p class="note" id="fallback-note">GitHub sign-in is not set up on this service yet, or the owner switched the fallback on. Use the owner password or token.</p>' +
+  '<form id="login"><label>Owner password <input id="password" type="password" autocomplete="current-password" required></label>' +
+  '<button type="submit" class="wide">Sign in with password</button></form>' +
+  '<form id="token-login"><label>Token <input id="token" type="password" autocomplete="off" required></label>' +
+  '<button type="submit" class="wide">Sign in with token</button></form></details>';
 const MODERATE_MAIN =
   '<noscript><p class="card warn">The reviewer page needs JavaScript.</p></noscript>' +
   '<section id="signin-card" class="card login" aria-labelledby="signin-title" hidden>' +
@@ -50,12 +58,7 @@ const MODERATE_MAIN =
   '<p><a id="github-login" class="ghbtn" href="/auth/github">' + githubMark('gh') + '<span>Continue with GitHub</span></a></p>' +
   '<p class="login-fine">We only read your GitHub username. No access to your code or email.</p>' +
   '<p id="status" role="status"></p>' +
-  '<details id="token-box" hidden><summary>Owner break-glass sign-in</summary>' +
-  '<p class="note" id="fallback-note">GitHub sign-in is not set up on this service yet, or the owner switched the fallback on. Use the owner password or token.</p>' +
-  '<form id="login"><label>Owner password <input id="password" type="password" autocomplete="current-password" required></label>' +
-  '<button type="submit" class="wide">Sign in with password</button></form>' +
-  '<form id="token-login"><label>Token <input id="token" type="password" autocomplete="off" required></label>' +
-  '<button type="submit" class="wide">Sign in with token</button></form></details>' +
+  '<!--BREAK-GLASS-->' +
   '</section>' +
   '<p id="apply-line" class="apply-line" hidden>Want to help review? <a href="/apply">Apply to become a reviewer</a></p>' +
   '<div id="app" hidden>' +
@@ -516,8 +519,7 @@ const SCRIPT = String.raw`
       if (s.signedIn) { showApp(); return; }
       $('signin-card').hidden = false; $('apply-line').hidden = false; $('mod-h1').hidden = true; document.body.classList.add('signedout');
       // GitHub is the way in. The owner's password / token form is shown only while it is switched on (GitHub not set up, or the fallback allowed).
-      $('token-box').hidden = !s.passwordFallback;
-      $('login').hidden = !s.passwordSetUp; $('token-login').hidden = !s.tokenSignIn;
+      if ($('token-box')) { $('token-box').hidden = !s.passwordFallback; $('login').hidden = !s.passwordSetUp; $('token-login').hidden = !s.tokenSignIn; }
       if (!s.github) { $('github-login').setAttribute('aria-disabled', 'true'); $('github-login').removeAttribute('href'); $('login-note').textContent = 'GitHub sign-in is not set up on this service yet, so only the owner can sign in, below.'; $('token-box').open = true; }
       var code = new URLSearchParams(location.search).get('signin');
       if (code) {
@@ -1119,8 +1121,8 @@ const SCRIPT = String.raw`
   }
 
   // ---- wiring ----
-  $('login').addEventListener('submit', function (ev) { ev.preventDefault(); signIn({ password: $('password').value }, $('password')); });
-  $('token-login').addEventListener('submit', function (ev) { ev.preventDefault(); signIn({ token: $('token').value }, $('token')); });
+  if ($('login')) $('login').addEventListener('submit', function (ev) { ev.preventDefault(); signIn({ password: $('password').value }, $('password')); });
+  if ($('token-login')) $('token-login').addEventListener('submit', function (ev) { ev.preventDefault(); signIn({ token: $('token').value }, $('token')); });
   var timer = null;
   function searchNow() {
     clearTimeout(timer);

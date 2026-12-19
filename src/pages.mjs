@@ -5,7 +5,7 @@
 // guide. The author, contact address and source link come from src/site.mjs, and a copy run by someone else overrides
 // them with env.OPERATOR, env.CONTACT and env.SOURCE_URL.
 import { cachedList } from './list.mjs';
-import { CATEGORIES, CATEGORY_NAMES, CORS, adminBudgets, budgets, json, num, remember, remembered } from './common.mjs';
+import { CATEGORIES, CATEGORY_NAMES, CORS, adminBudgets, budgets, fallbackOn, json, num, remember, remembered } from './common.mjs';
 import { STYLE, DISPUTE_JS, SITE_JS, CONTINUE_JS } from './assets.mjs';
 import { MODERATE_JS, MODERATE_STYLE, moderateMain } from './moderate.mjs';
 import { CHANNEL_EVIDENCE, CHANNEL_NOTE_MIN, MOD_LIMITS } from './admin.mjs';
@@ -888,7 +888,7 @@ const sponsorPage = (c) => html(c, 'Sponsor', sponsorMain({ env: c.env, esc, out
   { here: '/sponsor', heading: false, desc: 'How to support GuardianSupportBlock: what it costs to run, what giving does and does not do, and other ways to help.' });
 
 const NOINDEX = 'A page for reviewers of the GuardianSupportBlock shared list.';
-const moderatePage = (c) => html(c, 'Reviewing', moderateMain(c.me), { heading: false, script: '/assets/moderate.js', cache: 'no-store', kind: 'mod', here: '/moderate', frames: true, noindex: true, desc: NOINDEX });
+const moderatePage = (c) => html(c, 'Reviewing', moderateMain(c.me, fallbackOn(c.env)), { heading: false, script: '/assets/moderate.js', cache: 'no-store', kind: 'mod', here: '/moderate', frames: true, noindex: true, desc: NOINDEX });
 const applyPage = (c) => html(c, 'Become a reviewer', APPLY_MAIN, { script: '/assets/accounts.js', kind: 'mod', here: '/apply',
   desc: 'Apply to become a volunteer reviewer of the GuardianSupportBlock shared list: what a reviewer does, the code of conduct and the request form.' });
 const accountPage = (c) => html(c, 'My account', ACCOUNT_MAIN, { script: '/assets/accounts.js', kind: 'mod', cache: 'no-store', here: '/moderate/account', noindex: true, desc: NOINDEX });
