@@ -25,7 +25,7 @@ There is nothing to `npm install`; `package.json` has scripts and an engines lin
 
 `src/` the Worker modules (`worker.mjs` is the entry point named in `wrangler.toml`) · `schema.sql`, `backups-schema.sql`,
 `migrations/` the databases · `data/categories.json` the category definitions (a copy of the app repository's file; the
-test `pool-service` keeps the service's definitions equal to it) · `APP_VERSION` the GuardianTube version the pages describe
+test `pool-service` keeps the guidelines' wording equal to it) · `APP_VERSION` the GuardianTube version the pages describe
 · `tests/` · `tools/` · `docs/`.
 
 ## The app repository

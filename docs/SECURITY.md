@@ -36,8 +36,8 @@ renames itself shows again in lists (playback stays refused once its ID has been
 Summarised here; the fuller threat model, with what is closed, reduced or open, is [THREAT-MODEL.md](THREAT-MODEL.md).
 
 - Nothing is listed until a person approves it (`AUTO_PUBLISH` stays off). Per-install, per-network and per-allocation
-  (IPv6 /48, IPv4 /24) rate limits and a daily whole-service write budget bound abuse; installs and networks are stored
-  only as salted hashes. Reviewers have daily caps, need evidence to list a channel and give a reason code for every
+  (IPv6 /48, IPv4 /24) rate limits and a daily whole-service write budget bound abuse; installs are stored only as one-way
+  (SHA-256) hashes and networks only as salted hashes. Reviewers have daily caps, need evidence to list a channel and give a reason code for every
   decline or un-listing. What is closed, reduced or open is in [THREAT-MODEL.md](THREAT-MODEL.md).
 - Reviewers and the owner sign in with GitHub (there are no reviewer passwords; the owner's break-glass password is PBKDF2-SHA-256 and works only when GitHub sign-in is off); sessions are random, stored only as SHA-256, last
   12 hours, and travel in a `Secure; HttpOnly; SameSite=Strict` cookie. Anything that changes data from a page must

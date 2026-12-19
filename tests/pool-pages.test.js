@@ -348,3 +348,31 @@ test('the signed-out Sign in link is plain text: no pill, no background, on any 
   assert.match(css, /header\.top \.acct a, header\.top \.acct a:hover, header\.top \.acct a\[aria-current="page"\] \{ background: none; \}/);
   assert.match(await (await get(env(), '/moderate')).text(), /<div class="acct" id="acct"><a class="signin" id="signin" href="\/moderate"/);
 });
+
+test('the privacy wording is exact: the app version, hashes, budget, backups, appeals and retention', async () => {
+  const { APP_VERSION } = await pagesModule();
+  assert.equal(APP_VERSION, '0.22.7');
+  const e = env();
+  const privacy = await (await get(e, '/privacy')).text();
+  assert.doesNotMatch(privacy, /Never sent: a blocked word|never the PIN or allowed channels/);
+  assert.match(privacy, /A blocked word is never sent in readable form/);
+  assert.match(privacy, /never the PIN, the install ID or the restore code/);
+  assert.match(privacy, /deleted after 365 days/);
+  assert.match(privacy, /cleared 30 days after the decision/);
+  const apply = await (await get(e, '/apply')).text();
+  assert.match(apply, /deleted 90 days after the decision/);
+  assert.doesNotMatch(apply, /deleted with the decision/);
+  const faq = await (await get(e, '/faq')).text();
+  assert.doesNotMatch(faq, /and no passwords/);
+  assert.match(faq, /no reviewer passwords/);
+  const budget = fs.readFileSync(__dirname + '/../src/common.mjs', 'utf8').match(/WRITE_BUDGET = (\d+)/)[1];
+  assert.equal(budget, '30000');
+  for (const f of ['README.md', 'docs/SELF-HOSTING.md']) {
+    const doc = fs.readFileSync(__dirname + '/../' + f, 'utf8');
+    assert.doesNotMatch(doc, /40,000/, f);
+    assert.match(doc, /30,000 rows/, f);
+  }
+  for (const f of ['README.md', 'CHANGELOG.md', 'docs/ARCHITECTURE.md', 'docs/API.md']) {
+    assert.doesNotMatch(fs.readFileSync(__dirname + '/../' + f, 'utf8'), /salted hash of (the|its|an) install|only a salted hash (is kept|of)|keeps only a salted hash|stores only (its |a )?salted hash/, f);
+  }
+});

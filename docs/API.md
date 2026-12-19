@@ -53,7 +53,7 @@ CORS is open (`*`) for the read routes and `GET` status. `HEAD` works on every `
     { "user": "<32 lowercase hex>", "channel": "UC...", "video": "<11 chars>", "category": "<id>", "vote": 1,
       "client": "<your client name, <= 32>", "version": "<<= 16>" }
 
-- `user` is a random install ID your client generates once and keeps; the service stores only a salted hash.
+- `user` is a random install ID your client generates once and keeps; the service stores only a one-way (SHA-256) hash.
   Never derive it from anything personal.
 - At least one of `channel` / `video`. With both, the report is about the channel and the video is its evidence.
   `vote`: `1` (should be blocked), `-1`, or `0` (withdraw; names the same subject).
@@ -119,8 +119,8 @@ The key never leaves the client:
 - `data` = base64( 12-byte random IV || AES-GCM ciphertext-and-tag ) of the UTF-8 JSON payload `{ "v": 1, ... }`.
 - Test vectors are in `tests/backup-crypto.test.js`; the reference implementation is `clients/tizen/backup.js`
   (with `purecrypto.js` for engines without WebCrypto). A second client that follows this restores a TV's backup.
-- Restoring adds the backup's blocked channels to those on the device and takes its other settings. The PIN,
-  allow lists and install ID are never in a backup.
+- Restoring adds the backup's blocked channels to those on the device and takes its other settings. The PIN, the
+  install ID and the code are never in a backup; blocked words and each profile's allow and exception lists are, inside the encrypted data.
 
 ## Disputes (when the operator has switched them on)
 

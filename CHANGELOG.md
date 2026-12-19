@@ -18,7 +18,7 @@ The API stays `v1` and additive: nothing was removed or changed in meaning.
 GuardianSupportBlock is a community-reviewed shared block list for GuardianTube and any other app that wants it.
 
 ### Service
-- Public API (`/api/v1`): reports of channels and videos under a random install ID (only a salted hash is kept), word reports,
+- Public API (`/api/v1`): reports of channels and videos under a random install ID (only a one-way SHA-256 hash is kept), word reports,
   appeals, optional encrypted backups, status, transparency figures and an OpenAPI description.
 - Nothing is listed until a reviewer approves it. Every decision is logged and the owner can revert it.
 - The published list at `/list/manifest.json` and `/list/rules-v1.json` (SHA-256 checked) and open data under CC BY-SA 4.0.

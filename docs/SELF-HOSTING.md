@@ -54,7 +54,7 @@ All `[vars]` are optional and documented in `wrangler.example.toml`. The limits:
 `WORD_USER_HOURLY` (60) and `WORD_HOUSEHOLD_HOURLY` (200) for word reports per hour; `NEW_SUBJECTS_WIDE_DAILY` (90, per
 IPv4 /24 or IPv6 /48); `BACKUP_NEW_DAILY` (100), `BACKUP_NEW_NETWORK_DAILY` (3 per /48 or /24), `BACKUP_MAX_STORED`
 (15,000); `MOD_DECISIONS_HOURLY` (120), `MOD_UNLIST_DAILY` (40), `MOD_LIST_DAILY` (200), `MOD_NEW_LIST_DAILY` (25),
-`MOD_UNREPORTED_DAILY` (20); `WRITE_BUDGET_DAILY` (40,000 rows a day for the public routes; past it they answer 429
+`MOD_UNREPORTED_DAILY` (20); `WRITE_BUDGET_DAILY` (30,000 rows a day for the public routes; past it they answer 429
 until 00:00 UTC); `REREPORT_HOUSEHOLDS` (5). The rules behind the reviewer ones are in OPERATIONS. `FUNDING_URL` (an https address; empty hides the Sponsor link, and `/sponsor` then says there is nothing to give yet) and `EXTERNAL_STATUS_URL` (an outside monitor's public page, linked from `/status`) are optional too. The second cron entry in `wrangler.example.toml` (every five minutes) runs the service's self-checks and must be kept. Secrets are never
 in that file:
 

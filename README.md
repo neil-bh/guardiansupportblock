@@ -1,7 +1,7 @@
 # GuardianSupportBlock
 
 A Cloudflare Worker with two D1 databases. It is the shared, community-reviewed block list for
-[GuardianTube](../yt-guardian) and any other app that wants it. GuardianSupportBlock is a **separate, community-driven
+[GuardianTube](https://github.com/neil-bh/guardiantube) and any other app that wants it. GuardianSupportBlock is a **separate, community-driven
 project** with its own repository and its own website (indigo/violet); GuardianTube (the app: Samsung TVs today,
 Android, Fire TV, Roku and others planned) has its own repository and website (teal/green), and each links to the other.
 This repository serves the service's website and the API. Author: One Development; contact
@@ -9,7 +9,7 @@ onedevelopment.uk+guardiansupportblock@gmail.com; source: https://github.com/nei
 The website's constants (author, contact, source link, the GuardianTube site address) are in `src/site.mjs`. Licence: **AGPL-3.0-only** (see `LICENSE`); the published list is CC BY-SA 4.0. The app is GPL-3.0-only.
 
 How it works: a parent who switches on sharing in the app sends a channel or video ID and a category under a random
-install ID (the service keeps only a salted hash). Reports only queue the item. **Nothing is listed until a reviewer
+install ID (the service keeps only a one-way SHA-256 hash). Reports only queue the item. **Nothing is listed until a reviewer
 approves it**, every decision is logged and can be reverted, and the list is published at `/list/manifest.json` and
 `/list/rules-v1.json`. Optional encrypted backups are stored separately and cannot be read by the service.
 
@@ -74,12 +74,12 @@ Routes: `GET /admin/notifications[?top=1]`, `POST /admin/notifications/read|dism
 ## Limits worth knowing
 
 - The owner's break-glass password uses PBKDF2 at 20,000 iterations by default because the free Workers plan allows about
-  10 ms of CPU per request; stronger settings may fail there (error 1102). Reviewers have no password (see Sign-in below).
+  10 ms of CPU per request; stronger settings may fail there (error 1102). Reviewers have no password (see Sign-in above).
 - Break-glass sign-in (the owner's password form) is limited per 15 minutes, one row per try: 10 per network, 30 per IPv6 /48 or IPv4 /24, 200 for the whole
   service and 100 per reviewer name; a network under its own limits still gets 2 slow tries when the service or name
   cap is used up, with a ceiling of 40 slow tries for the service. A flood from about 40 separate allocations can still
   make cookie sign-in wait until the window passes; the bearer token used by the tools is not affected.
-- Public writes share a daily budget of 40,000 rows (`WRITE_BUDGET_DAILY`); past it they answer 429 until 00:00 UTC.
+- Public writes share a daily budget of 30,000 rows (`WRITE_BUDGET_DAILY`); past it they answer 429 until 00:00 UTC.
   Word reports are limited to 60 per install and 200 per network an hour, and a /48 or /24 may bring only 90 never-seen
   subjects a day. New backups: 3 per /48 or /24 a day, 100 for the service.
 - Deploying: `tools/pool-deploy` saves a copy before each migration (including `0005_round2.sql`), compares the live
