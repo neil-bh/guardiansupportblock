@@ -95,7 +95,7 @@ const london = (ts) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Lond
   hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(ts)) + ' (UK time)';
 const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
 
-// Our own mark: a violet shield with three linked nodes. Drawn here, so no image file and nothing from another site.
+// Our own mark: a violet hexagon with three linked nodes. Drawn here, so no image file and nothing from another site.
 const MARK = mark();
 
 // The one layout every page uses (public pages, the reviewer page and its sign-in): the same header, menu and footer.

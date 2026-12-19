@@ -3,8 +3,8 @@
 // Colours come from the stylesheet's classes, so they follow light and dark.
 const svg = (cls, view, inner, label) => '<svg class="' + cls + '" viewBox="' + view + '" ' + (label ? 'role="img" aria-label="' + label + '"' : 'aria-hidden="true"') + ' focusable="false">' + inner + '</svg>';
 
-// Our mark: a shield with three linked nodes (a community, joined up). Header-sized, filled with the page accent.
-export const mark = () => '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2l8 3v6c0 5-3.4 9.2-8 11-4.6-1.8-8-6-8-11V5z"/>' +
+// Our mark: a hexagon with three linked nodes (a community, joined up); GuardianTube's is a shield with a tick. Header-sized, filled with the page accent.
+export const mark = () => '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2l8.5 5v10L12 22l-8.5-5V7z" stroke-linejoin="round"/>' +
   '<path class="s-on" d="M12 8.6l-3.4 5.6h6.8z" fill="none" stroke-width="1.4" stroke-linejoin="round"/>' +
   '<g class="f-on"><circle cx="12" cy="8.4" r="1.9"/><circle cx="8.5" cy="14.3" r="1.9"/><circle cx="15.5" cy="14.3" r="1.9"/></g></svg>';
 

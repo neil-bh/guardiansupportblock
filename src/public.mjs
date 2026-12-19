@@ -102,8 +102,8 @@ export function sitemapXml(origin, paths) {
   return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
     list.map((p) => '  <url><loc>' + origin + p + '</loc></url>\n').join('') + '</urlset>\n';
 }
-// A violet shield with three linked nodes (GuardianTube's mark is a teal shield with a tick): one small file, nothing loaded from anywhere.
-export const FAVICON_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path fill="' + ACCENT + '" d="M16 2 4 6.5v8.6c0 7.2 5 12.6 12 14.9 7-2.3 12-7.7 12-14.9V6.5z"/>' +
+// A violet hexagon with three linked nodes (GuardianTube's mark is a teal shield with a tick): one small file, nothing loaded from anywhere.
+export const FAVICON_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path fill="' + ACCENT + '" d="M16 2 28 9v14L16 30 4 23V9z" stroke-linejoin="round" stroke="' + ACCENT + '" stroke-width="2"/>' +
   '<path fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" d="M16 10.5 11.5 18h9z"/><g fill="#fff"><circle cx="16" cy="10.5" r="2.5"/><circle cx="11.5" cy="18" r="2.5"/><circle cx="20.5" cy="18" r="2.5"/></g></svg>';
 
 // ---- OpenAPI 3.1 ----
