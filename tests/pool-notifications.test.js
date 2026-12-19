@@ -320,3 +320,10 @@ test('signed out, /moderate is a GitHub-style sign-in card', async () => {
   assert.doesNotMatch(html, /Reviewer sign-in|Reviewer sign in/i);
   assert.equal((html.match(/<h1[\s>]/g) || []).length, 1);
 });
+
+test('/apply shows the same GitHub sign-in card as /moderate', async () => {
+  const main = (await (await page(env(), '/apply')).text()).match(/<main[\s\S]*<\/main>/)[0];
+  assert.match(main, /<section id="gh-step" class="card login"/);
+  assert.match(main, /<a class="ghbtn" id="gh-apply" href="\/auth\/github\?intent=apply"><svg[\s\S]*<span>Continue with GitHub<\/span><\/a>/);
+  assert.match(main, /We only read your GitHub username, number and account age\./);
+});

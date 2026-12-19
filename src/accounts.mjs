@@ -2,6 +2,7 @@
 // Pages for reviewer accounts: /apply (public; GitHub sign-in first), /moderate/account
 // (who you are signed in as) and /moderate/moderators (owner). Reviewers sign in with GitHub: there are no passwords. The script is plain text: no backticks or dollar-braces inside it, textContent only.
 
+import { mark, githubMark } from './art.mjs';
 const wrap = (page, inner) => '<div id="acc" data-page="' + page + '">' + inner + '</div><noscript><p class="card warn">This page needs JavaScript.</p></noscript>';
 
 export const APPLY_MAIN = wrap('apply',
@@ -19,9 +20,10 @@ export const APPLY_MAIN = wrap('apply',
   '<div class="panel"><h2>How you hear back</h2><p>The owner decides. If you are approved, you simply sign in with the same GitHub account on the <a href="/moderate">reviewer page</a>: there is no password and no link to wait for. If you gave a way to reach you, the owner may use it to say hello; if not, just try signing in after a few days. ' +
   'Nothing is sent automatically and there is no email. We aim to answer within 14 days; it is one volunteer, so it is an aim and not a promise.</p>' +
   '<p>If you are approved, the contact detail you gave is kept on your reviewer account while it is active, where only the owner can see it. It is removed 90 days after the account is paused, or sooner if you ask. The reason for a pause is kept. If you are not approved, it is deleted with the decision.</p></div>' +
-  '<section id="gh-step" class="card"><h2>Step 1: sign in with GitHub</h2><p id="gh-note">We use GitHub only to know who you are: your GitHub username and number, and how old the account is. We ask for no access to your code, email or anything else (the permission is <code>read:user</code>). ' +
-  'The account must be at least 30 days old, and you may have one request waiting at a time.</p>' +
-  '<p><a class="btn primary" id="gh-apply" href="/auth/github?intent=apply">Continue with GitHub</a></p><p id="gh-status" role="status"></p></section>' +
+  '<section id="gh-step" class="card login" aria-labelledby="gh-title"><div class="login-mark" aria-hidden="true">' + mark() + '</div><h2 id="gh-title">Sign in with GitHub to apply</h2>' +
+  '<p id="gh-note" class="login-note">Reviewers use their GitHub account. It must be at least 30 days old, and you may have one request waiting at a time.</p>' +
+  '<p><a class="ghbtn" id="gh-apply" href="/auth/github?intent=apply">' + githubMark('gh') + '<span>Continue with GitHub</span></a></p>' +
+  '<p class="login-fine">We only read your GitHub username, number and account age. No access to your code or email.</p><p id="gh-status" role="status"></p></section>' +
   '<form id="apply" class="card form" novalidate hidden><h2>Step 2: tell us about you</h2><p>Applying as <strong id="gh-as"></strong> (your GitHub account). This is the name shown next to your decisions.</p>' +
   '<label>Why would you like to help? <textarea name="reason" required minlength="10" maxlength="500" rows="5"></textarea><span class="hint">A few sentences, 500 characters at most.</span></label>' +
   '<label>How the owner can reach you <input name="contact" maxlength="200" autocomplete="off"><span class="hint">Not required. We do not ask for an email and never publish this.</span></label>' +
