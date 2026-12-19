@@ -7,6 +7,8 @@
 
 **A free, community-reviewed block list that YouTube apps can share, so a parent's careful "no" helps every family that uses it.**
 
+**[Visit the GuardianSupportBlock website](https://guardiantube-pool.webmaster-2a1.workers.dev/)**
+
 [Guidelines](https://guardiantube-pool.webmaster-2a1.workers.dev/guidelines) ·
 [Transparency](https://guardiantube-pool.webmaster-2a1.workers.dev/transparency) ·
 [Stats](https://guardiantube-pool.webmaster-2a1.workers.dev/stats) ·
