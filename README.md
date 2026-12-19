@@ -23,7 +23,7 @@
 - **Private by design.** No accounts for families. An install is known only by a one-way hash, reports are deleted after 365 days, and the [privacy page](https://guardiantube-pool.webmaster-2a1.workers.dev/privacy) lists everything kept.
 - **Open about itself.** A public [status page](https://guardiantube-pool.webmaster-2a1.workers.dev/status) and [transparency figures](https://guardiantube-pool.webmaster-2a1.workers.dev/transparency) show how the service is doing.
 
-[GuardianTube](https://github.com/neil-bh/guardiantube), a parental filter for YouTube on Samsung TVs, is the first app to use it. The service is separate, and any other app can use it too.
+[GuardianTube](https://github.com/neil-bh/guardiantube), a parental filter for YouTube (on Samsung TVs first, other devices planned), is the first app to use it. The service is separate, and any other app can use it too.
 
 ## How it works
 
