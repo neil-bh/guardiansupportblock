@@ -1,0 +1,28 @@
+# Changelog
+
+Format: [Keep a Changelog](https://keepachangelog.com/). Dates are Europe/London. The API is `v1`, additive only (see docs/API.md).
+
+## [1.0.0] - first release
+
+GuardianSupportBlock is a community-reviewed shared block list for GuardianTube and any other app that wants it.
+
+### Service
+- Public API (`/api/v1`): reports of channels and videos under a random install ID (only a salted hash is kept), word reports,
+  appeals, optional encrypted backups, status, transparency figures and an OpenAPI description.
+- Nothing is listed until a reviewer approves it. Every decision is logged and the owner can revert it.
+- The published list at `/list/manifest.json` and `/list/rules-v1.json` (SHA-256 checked) and open data under CC BY-SA 4.0.
+- Limits on every public write route, a shared daily write budget, and a daily tidy-up that deletes data on a schedule.
+
+### Reviewers
+- Reviewers and the owner sign in with GitHub (OAuth web flow, PKCE, scope `read:user` only). Applying needs a GitHub account of a minimum age.
+  The owner can also invite a reviewer by GitHub username with a one-time link.
+- Review queue, history, appeals, per-reviewer limits, second look at new whole-channel listings, bulk undo by reviewer.
+- Notifications: a bell, owner announcements and computed items.
+- An owner break-glass password and a bearer token for the tools, used only while GitHub sign-in is not set up or the fallback is switched on.
+
+### Website
+- Home, how it works, FAQ, about, guidelines, appeal, transparency, stats, open data, privacy, security, status, API docs, apply, reviewer handbook
+  and code of conduct, with the GuardianTube app's own pages on its own site.
+
+### Tools
+- `tools/pool-deploy`, `tools/pool-dev`, `tools/pool-admin`, `tools/pool-set-password` and the gate `tools/check`.

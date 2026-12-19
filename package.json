@@ -1,0 +1,14 @@
+{
+  "name": "guardiansupportblock",
+  "version": "1.0.0",
+  "private": true,
+  "description": "GuardianSupportBlock: a community-reviewed shared block list and service for GuardianTube (a Cloudflare Worker with D1).",
+  "license": "AGPL-3.0-only",
+  "type": "commonjs",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "check": "tools/check",
+    "dev": "node tools/pool-dev"
+  }
+}
