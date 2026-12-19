@@ -367,7 +367,7 @@ test('the privacy wording is exact: the app version, hashes, budget, backups, ap
   assert.match(faq, /no reviewer passwords/);
   const budget = fs.readFileSync(__dirname + '/../src/common.mjs', 'utf8').match(/WRITE_BUDGET = (\d+)/)[1];
   assert.equal(budget, '30000');
-  for (const f of ['README.md', 'docs/SELF-HOSTING.md']) {
+  for (const f of ['docs/SELF-HOSTING.md']) {
     const doc = fs.readFileSync(__dirname + '/../' + f, 'utf8');
     assert.doesNotMatch(doc, /40,000/, f);
     assert.match(doc, /30,000 rows/, f);
@@ -375,4 +375,26 @@ test('the privacy wording is exact: the app version, hashes, budget, backups, ap
   for (const f of ['README.md', 'CHANGELOG.md', 'docs/ARCHITECTURE.md', 'docs/API.md']) {
     assert.doesNotMatch(fs.readFileSync(__dirname + '/../' + f, 'utf8'), /salted hash of (the|its|an) install|only a salted hash (is kept|of)|keeps only a salted hash|stores only (its |a )?salted hash/, f);
   }
+});
+
+test('the README: its local images exist and its SVGs are self-contained, titled and described', () => {
+  const root = __dirname + '/../';
+  const readme = fs.readFileSync(root + 'README.md', 'utf8');
+  const local = [...readme.matchAll(/(?:src|srcset)="(docs\/images\/[^"]+)"/g)].map((m) => m[1]);
+  assert.ok(local.length >= 4, 'the README shows its banner and diagram in light and dark');
+  for (const f of local) assert.ok(fs.existsSync(root + f), 'missing ' + f);
+  for (const m of readme.matchAll(/<img\b[^>]*>/g)) assert.match(m[0], /\balt="[^"]{20,}"/, 'an image needs real alt text');
+  assert.doesNotMatch(readme, /img\.shields\.io|badge/i, 'no external badge images');
+  const svgs = fs.readdirSync(root + 'docs/images').filter((f) => f.endsWith('.svg'));
+  assert.ok(svgs.length >= 5);
+  for (const f of svgs) {
+    const svg = fs.readFileSync(root + 'docs/images/' + f, 'utf8');
+    assert.doesNotMatch(svg, /<script|\son[a-z]+=|<foreignObject|<image|@import/i, f);
+    assert.doesNotMatch(svg.replace('xmlns="http://www.w3.org/2000/svg"', ''), /https?:\/\//, f + ' references nothing outside itself');
+    assert.match(svg, /<title id="t">[^<]+<\/title><desc id="d">[^<]{20,}<\/desc>/, f + ' has a title and a description');
+    assert.ok(Buffer.byteLength(svg) < 150000, f + ' stays small');
+  }
+  for (const f of fs.readdirSync(root + 'docs/images').filter((x) => x.endsWith('.png'))) assert.ok(fs.statSync(root + 'docs/images/' + f).size < 1e6, f);
+  for (const m of readme.matchAll(/\]\(((?:docs\/|)[A-Za-z_\-\/]+\.md)\)/g)) assert.ok(fs.existsSync(root + m[1]), 'broken link ' + m[1]);
+  assert.match(readme, /Not affiliated with YouTube or Google/);
 });

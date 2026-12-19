@@ -35,8 +35,7 @@ path of a mode-600 file holding the admin token for that run (and the `tools/poo
 4. **Optional secret `YOUTUBE_API_KEY`:** a YouTube Data API key in `~/.config/yt-guardian/youtube-api.key` (mode 600)
    gives the reviewer page video titles. Without it everything works; titles are missing.
 5. **Set up GitHub sign-in.** The owner and every reviewer sign in at `/moderate` with their GitHub account: there are no
-   reviewer passwords. Register the GitHub OAuth app and set its two secrets and `SITE_URL`, as the README's "Sign-in"
-   section says, then sign in as the owner (the login you set in `OWNER_GITHUB`, which is required and has no default) once; that pins the owner.
+   reviewer passwords. Register the GitHub OAuth app and set its two secrets and `SITE_URL`, as "GitHub sign-in" below says, then sign in as the owner (the login you set in `OWNER_GITHUB`, which is required and has no default) once; that pins the owner.
    Reviewers apply at `/apply` with GitHub, or the owner invites them by GitHub username.
    **Break-glass only:** an owner password is optional, for when GitHub sign-in is down or not set up yet. Put a password
    of at least 10 characters in a mode-600 file (`~/.config/yt-guardian/pool-password`, or `GSB_PASSWORD_FILE`), run
@@ -65,6 +64,21 @@ in that file:
 | `ADMIN_PASSWORD_HASH` | `tools/pool-set-password` | the owner's break-glass password hash (optional; reviewers have no passwords) |
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | `wrangler secret put` | the GitHub OAuth app that reviewers and the owner sign in with |
 | `YOUTUBE_API_KEY` | `tools/pool-deploy` (optional) | video titles for reviewers |
+
+## GitHub sign-in
+
+Reviewers, the owner and applicants sign in with **GitHub** (OAuth web flow with a one-time `state` and PKCE; scope `read:user` only: no email, no repositories).
+
+- `GET /auth/github` starts it (`?intent=apply` for an application, `?invite=<token>` for an owner's invite link). `GET /auth/github/callback` finishes it: the Worker exchanges the code and reads `/user`; the browser never sees GitHub's token, and it is revoked at GitHub after that one read (best effort) and never stored.
+- An account is the GitHub **numeric id**. A reviewer's username is fixed when the account is made or approved; the current GitHub login is only a label, refreshed at each sign-in, so a renamed account keeps its reviewer account and a stranger who takes a freed login gets a new, different one. The first owner sign-in pins the owner's numeric id.
+- A GitHub account that is not a reviewer is sent to apply (an account at least `MIN_GITHUB_AGE_DAYS`, default 30, old; one waiting request per account). The owner can also add a reviewer by GitHub username with a one-time invite link, valid 3 days for that login only.
+- **Register the OAuth app** (GitHub, Settings, Developer settings, OAuth Apps, New OAuth App): Homepage URL = `SITE_URL`, Authorization callback URL = `SITE_URL/auth/github/callback`. Then `wrangler secret put GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`, set `SITE_URL` and `OWNER_GITHUB` (required, no default: unset or invalid, sign-in answers `not_configured`), deploy, and sign in as the owner once.
+- **Break-glass:** the owner's password or token form (`POST /admin/login`) works only while `GITHUB_CLIENT_ID` is unset, or when `ALLOW_PASSWORD_FALLBACK=1`. Its PBKDF2 setting is 20,000 iterations by default because the free plan allows about 10 ms of CPU a request.
+- Source link, contact and author default to `src/site.mjs` and are set by `SOURCE_URL`, `CONTACT` and `OPERATOR`, so a fork can meet section 13 of the AGPL (offer the running copy's source) without changing code.
+
+## Notifications for reviewers
+
+A bell in the reviewer header and `/moderate/notifications`. The owner can post plain-text announcements (title up to 80 characters, text up to 280, optional expiry of 1, 7, 30 or 90 days; at most 20 live, 10 posts an hour). Read and dismissed state is kept per person in the `announcements` and `notification_state` tables (migration `0008_notifications.sql`, safe to run again).
 
 ## Free plan limits, honestly
 
