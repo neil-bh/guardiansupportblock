@@ -131,10 +131,66 @@ export function selfHostMain(h) {
 
 export const DOCS_STYLE = String.raw`
 /* developer pages (outside the shared base) */
-.docs-nav { display: flex; flex-wrap: wrap; gap: .25rem .9rem; margin: 0 0 1.2rem; padding: .35rem 0; border-bottom: 1px solid var(--border); }
-.docs-nav a { display: inline-flex; align-items: center; min-height: 2.5rem; font-weight: 550; }
-.docs-nav a[aria-current="page"] { color: var(--text); text-decoration: none; border-bottom: 2px solid var(--accent); }
-.audience { display: grid; gap: .6rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); padding: 0; margin: 1rem 0; list-style: none; }
-.audience li { padding: .8rem 1rem; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); }
-.audience strong { display: block; }
+/* the opening line is an intro, not a headline: body size, muted */
+.docs-nav ~ .lead { font-size: 1rem; line-height: 1.6; color: var(--muted); max-width: 46rem; margin: 0 0 var(--sp-4); }
+/* tab strip: pills with a clear current state */
+.docs-nav { display: flex; flex-wrap: wrap; gap: .4rem; margin: .9rem 0 1.2rem; padding: 0 0 .9rem; border-bottom: 1px solid var(--border); }
+.docs-nav a { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text); font-weight: 600; font-size: .95rem; text-decoration: none; }
+.docs-nav a:hover { border-color: var(--accent); background: var(--accent-tint); }
+.docs-nav a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.docs-nav a[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); text-decoration: none; }
+/* who this is for: equal cards */
+.audience { display: grid; gap: .7rem; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); padding: 0; margin: 1rem 0; list-style: none; }
+.audience li { margin: 0; padding: .85rem 1rem; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); font-size: .95rem; line-height: 1.5; }
+.audience strong { display: block; margin-bottom: .15rem; font-size: 1rem; }
+/* contents */
+.docs-nav ~ .toc { padding: .9rem 1.2rem; border-color: var(--border); background: var(--accent-tint); }
+.docs-nav ~ .toc h2 { margin: 0 0 .4rem; font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.docs-nav ~ .toc ol { columns: 2; column-gap: 2rem; }
+.docs-nav ~ .toc li::marker { color: var(--muted); }
+/* the guide's sections: a quiet rule above each heading */
+.docs-nav ~ h2 { margin-top: 2.6rem; padding-top: 1.2rem; border-top: 1px solid var(--border); font-size: 1.45rem; }
+/* quick start facts as a card */
+.docs-nav ~ .kv { margin: .8rem 0 1rem; padding: .3rem 1.1rem; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); }
+.docs-nav ~ .kv dt:first-child, .docs-nav ~ .kv dt:first-child + dd { border-top: 0; }
+/* code blocks */
+.docs-nav ~ pre, .docs-nav ~ .endpoint pre, .docs-nav ~ .ex pre { border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: var(--radius); background: var(--raised); font: .9rem/1.55 ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospace; }
+.docs-nav ~ pre:focus-visible, .docs-nav ~ .endpoint pre:focus-visible, .docs-nav ~ .ex pre:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+/* the three language examples read as one card with a labelled header each */
+.docs-nav ~ .ex { margin: .6rem 0; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); overflow: hidden; }
+.docs-nav ~ .ex > summary { display: flex; align-items: center; padding: 0 1rem; background: var(--raised); font-size: .85rem; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.docs-nav ~ .ex[open] > summary { border-bottom: 1px solid var(--border); color: var(--text); }
+.docs-nav ~ .ex > summary:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+.docs-nav ~ .ex pre { margin: 0; border: 0; border-radius: 0; background: var(--surface); }
+/* endpoint cards */
+.docs-nav ~ .endpoint { margin: 1.2rem 0; padding: 0 1.2rem 1rem; border-color: var(--border); overflow: hidden; }
+.docs-nav ~ .endpoint > h3 { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; margin: 0 -1.2rem .8rem; padding: .7rem 1.2rem; border-bottom: 1px solid var(--border); background: var(--raised); font-size: 1.05rem; }
+.docs-nav ~ .endpoint > h3 code { padding: 0; background: none; font-size: 1.05rem; font-weight: 650; }
+.docs-nav ~ .endpoint > h3 .verb { margin: 0; }
+.docs-nav ~ .endpoint h4 { margin: 1rem 0 .25rem; font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+/* tables */
+.docs-nav ~ .scroll { margin: .8rem 0; border: 1px solid var(--border); border-radius: var(--radius); overflow-x: auto; background: var(--surface); }
+.docs-nav ~ .scroll:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.docs-nav ~ .endpoint .scroll { margin: .5rem 0; border: 1px solid var(--border); border-radius: var(--radius); overflow-x: auto; }
+table.data tbody tr:nth-child(even) { background: color-mix(in srgb, var(--accent) 4%, var(--surface)); }
+table.data tbody tr:hover { background: var(--accent-tint); }
+table.data tbody th, table.data tbody td { border-top: 1px solid var(--border); vertical-align: top; text-align: left; }
+table.data td.n, table.data th.n { text-align: right; }
+table.data thead th { text-align: left; background: var(--raised); }
+table.data thead th.n { text-align: right; }
+table.data caption { padding: .6rem .6rem .4rem; }
+/* callouts */
+.callout { margin: 1rem 0; padding: .7rem 1rem; border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 0 var(--radius) var(--radius) 0; background: var(--accent-tint); }
+.docs-nav ~ ul, .docs-nav ~ ol { line-height: 1.6; }
+.docs-nav ~ ul li, .docs-nav ~ .endpoint li { margin: .3rem 0; }
+.docs-nav ~ .next { margin-top: 2.4rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+@media (max-width: 56.25rem) { .docs-nav ~ .toc ol { columns: 1; } }
+@media (max-width: 40rem) {
+  .docs-nav { gap: .35rem; }
+  .docs-nav a { padding: 0 .8rem; }
+  .docs-nav ~ .toc ol { columns: 1; }
+  .docs-nav ~ .endpoint { padding: 0 .8rem .8rem; }
+  .docs-nav ~ .endpoint > h3 { margin: 0 -.8rem .7rem; padding: .6rem .8rem; }
+  .docs-nav ~ h2 { margin-top: 2rem; font-size: 1.35rem; }
+}
 `;

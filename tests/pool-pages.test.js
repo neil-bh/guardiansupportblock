@@ -398,3 +398,10 @@ test('the README: its local images exist and its SVGs are self-contained, titled
   for (const m of readme.matchAll(/\]\(((?:docs\/|)[A-Za-z_\-\/]+\.md)\)/g)) assert.ok(fs.existsSync(root + m[1]), 'broken link ' + m[1]);
   assert.match(readme, /Not affiliated with YouTube or Google/);
 });
+
+test('developer pages: the opening line is no larger than the body text', async () => {
+  const { DOCS_STYLE } = await import('../src/docs.mjs');
+  const m = /\.docs-nav ~ \.lead \{[^}]*font-size: ([\d.]+)rem/.exec(DOCS_STYLE);
+  assert.ok(m, 'docs style sets the .lead size');
+  assert.ok(Number(m[1]) <= 1, 'lead is at most body size (1rem)');
+});
