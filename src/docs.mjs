@@ -29,19 +29,99 @@ export function shape(s) {
   return s.type || 'any';
 }
 
+// The same short name, with each schema's name made a link to its entry in the Schemas section of the reference page.
+export function shapeHtml(h, s) {
+  const go = (x) => shapeHtml(h, x);
+  if (!s || typeof s !== 'object') return 'any';
+  if (s.$ref) { const n = String(s.$ref).split('/').pop(); return '<a href="#schema-' + h.esc(n) + '">' + h.esc(n) + '</a>'; }
+  if (s.type === 'array') return 'array of ' + go(s.items);
+  if (s.allOf) return s.allOf.map(go).join(' + ');
+  if (s.oneOf || s.anyOf) return (s.oneOf || s.anyOf).map(go).join(' or ');
+  if (s.type === 'object' && s.additionalProperties && typeof s.additionalProperties === 'object') return 'map of ' + go(s.additionalProperties);
+  return h.esc(shape(s));
+}
+
 function props(h, schema) {
   const own = schema && schema.properties;
   if (!own) return '';
   const need = new Set(schema.required || []);
   return '<div class="scroll"><table class="data"><thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">What it is</th></tr></thead><tbody>' +
-    Object.keys(own).map((k) => '<tr><th scope="row"><code>' + h.esc(k) + (need.has(k) ? '' : '?') + '</code></th><td>' + h.esc(shape(own[k])) + '</td><td>' + words(h.esc, own[k].description || '') + '</td></tr>').join('') +
+    Object.keys(own).map((k) => '<tr><th scope="row"><code>' + h.esc(k) + (need.has(k) ? '' : '?') + '</code></th><td>' + shapeHtml(h, own[k]) + '</td><td>' + words(h.esc, own[k].description || '') + '</td></tr>').join('') +
     '</tbody></table></div>';
+}
+
+// Split at `sep`, but not inside brackets or backticks.
+function splitTop(text, sep) {
+  const out = [];
+  let depth = 0, tick = false, from = 0;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === '`') tick = !tick;
+    else if (!tick && ch === '(') depth++;
+    else if (!tick && ch === ')') depth = Math.max(0, depth - 1);
+    else if (!tick && depth === 0 && ch === sep) { out.push(text.slice(from, i)); from = i + 1; }
+  }
+  out.push(text.slice(from));
+  return out.map((x) => x.trim()).filter(Boolean);
+}
+
+// A description as short paragraphs: sentences are grouped into paragraphs of about three lines, and a long sentence that is a
+// list ("Limits: a; b; c.") becomes bullets. The words are the description's own.
+export function paras(esc, text) {
+  if (!text) return '';
+  const out = [];
+  let cur = '';
+  const flush = () => { if (cur) out.push('<p>' + words(esc, cur) + '</p>'); cur = ''; };
+  for (const sentence of String(text).split(/(?<=[.!?])\s+(?=[A-Z`"])/)) {
+    const colon = sentence.indexOf(': ');
+    const items = sentence.length > 220 && colon > 0 && colon < 200 ? splitTop(sentence.slice(colon + 2).replace(/\.$/, ''), ';') : [];
+    if (items.length >= 3) {
+      flush();
+      out.push('<p>' + words(esc, sentence.slice(0, colon + 1)) + '</p><ul>' + items.map((i) => '<li>' + words(esc, i) + '</li>').join('') + '</ul>');
+    } else if (cur && cur.length + sentence.length > 210) { flush(); cur = sentence; } else cur = cur ? cur + ' ' + sentence : sentence;
+  }
+  flush();
+  return out.join('');
+}
+
+// ---- examples: drawn from the `example` / `examples` values of the OpenAPI document, nothing else ----
+const quote = (t) => "'" + String(t).replace(/'/g, "'\\''") + "'";
+const code = (h, text, label) => '<pre tabindex="0"' + (label ? ' aria-label="' + h.esc(label) + '"' : '') + '><code>' + h.esc(text) + '</code></pre>';
+const bodyOf = (op) => { const m = op.requestBody && op.requestBody.content && op.requestBody.content['application/json']; return m || null; };
+
+// Each example request as a curl command: [{ label, text }].
+export function requestExamples(origin, path, verb, op) {
+  const url = origin + path;
+  if (verb === 'get') {
+    const q = (op.parameters || []).filter((p) => p.in === 'query' && p.required && p.example !== undefined);
+    const query = q.length ? '?' + q.map((p) => encodeURIComponent(p.name) + '=' + encodeURIComponent(p.example)).join('&') : '';
+    return [{ label: '', text: 'curl -s ' + url + query }];
+  }
+  const m = bodyOf(op);
+  if (!m) return [];
+  const list = m.examples ? Object.values(m.examples).map((e) => ({ label: e.summary || '', value: e.value })) : m.example !== undefined ? [{ label: '', value: m.example }] : [];
+  return list.map((e) => ({ label: e.label, value: e.value,
+    text: 'curl -s -X POST ' + url + " \\\n  -H 'content-type: application/json' \\\n  -d " + quote(JSON.stringify(e.value, null, 2)) }));
+}
+
+// The first successful answer that carries an example: { status, type, text, value } or null.
+export function responseExample(op) {
+  for (const status of Object.keys(op.responses || {})) {
+    if (!/^2/.test(status)) continue;
+    const content = op.responses[status].content || {};
+    for (const type of Object.keys(content)) {
+      const ex = content[type].example;
+      if (ex !== undefined) return { status, type, value: ex, text: typeof ex === 'string' ? ex : JSON.stringify(ex, null, 2) };
+    }
+  }
+  return null;
 }
 
 // The reference: every path and method of the OpenAPI document, then the schemas. A field marked ? is optional.
 export function referenceMain(h, doc) {
-  const out = ['<p class="lead">Every public endpoint, drawn from <a href="/openapi.json">the OpenAPI description</a> the service itself serves, so the two always agree. A field marked <code>?</code> is optional. ' +
-    'The guide has worked examples in three languages.</p>'];
+  const origin = (doc.servers && doc.servers[0] && doc.servers[0].url) || '';
+  const out = ['<p class="lead">Every public endpoint, drawn from <a href="/openapi.json">the OpenAPI description</a> the service itself serves, so the two always agree.</p>' +
+    '<ul class="lead-list"><li>A field marked <code>?</code> is optional.</li><li>Each endpoint has an example request and an example response.</li><li>The guide has worked examples in three languages.</li></ul>'];
   const paths = doc.paths || {};
   const groups = {};
   for (const path of Object.keys(paths)) for (const verb of Object.keys(paths[path])) {
@@ -49,32 +129,42 @@ export function referenceMain(h, doc) {
     (groups[tag] = groups[tag] || []).push([path, verb, op]);
   }
   const order = (doc.tags || []).map((t) => t.name).filter((n) => groups[n]).concat(Object.keys(groups).filter((n) => !(doc.tags || []).some((t) => t.name === n)));
-  out.push('<nav class="toc" aria-label="On this page"><h2>On this page</h2><ol>' + order.map((t) => '<li><a href="#tag-' + h.esc(t.toLowerCase()) + '">' + h.esc(t) + '</a></li>').join('') +
-    '<li><a href="#schemas">Schemas</a></li></ol></nav>');
+  const schemas = (doc.components && doc.components.schemas) || {};
+  const idOf = (verb, path, op) => op.operationId || verb.toUpperCase() + path;
+  // The contents: the topics, and under each the endpoints or schemas. The inner lists show only beside the page (see DOCS_STYLE).
+  out.push('<nav class="toc" aria-label="On this page"><h2>On this page</h2><ol>' + order.map((t) => '<li><a href="#tag-' + h.esc(t.toLowerCase()) + '">' + h.esc(t) + '</a><ol>' +
+    groups[t].map(([path, verb, op]) => '<li><a href="#' + h.esc(idOf(verb, path, op)) + '"><span class="verb' + (verb === 'post' ? ' post' : '') + '">' + h.esc(verb.toUpperCase()) + '</span> ' + h.esc(path) + '</a></li>').join('') + '</ol></li>').join('') +
+    '<li><a href="#schemas">Schemas</a><ol>' + Object.keys(schemas).map((n) => '<li><a href="#schema-' + h.esc(n) + '">' + h.esc(n) + '</a></li>').join('') + '</ol></li></ol></nav>');
   for (const tag of order) {
     out.push('<h2 id="tag-' + h.esc(tag.toLowerCase()) + '">' + h.esc(tag) + '</h2>');
     for (const [path, verb, op] of groups[tag]) {
       const V = verb.toUpperCase();
-      let body = '<p>' + words(h.esc, op.summary || '') + '</p>' + (op.description ? '<p>' + words(h.esc, op.description) + '</p>' : '');
+      let body = '<p>' + words(h.esc, op.summary || '') + '</p>' + paras(h.esc, op.description);
       if (op.parameters && op.parameters.length) {
-        body += '<h4>Parameters</h4><ul>' + op.parameters.map((p) => '<li><code>' + h.esc(p.name) + (p.required ? '' : '?') + '</code> (' + h.esc(p.in) + ', ' + h.esc(shape(p.schema)) + ')' +
+        body += '<h4>Parameters</h4><ul>' + op.parameters.map((p) => '<li><code>' + h.esc(p.name) + (p.required ? '' : '?') + '</code> (' + h.esc(p.in) + ', ' + shapeHtml(h, p.schema) + ')' +
           (p.description ? ': ' + words(h.esc, p.description) : '') + '</li>').join('') + '</ul>';
       }
-      const sent = op.requestBody && op.requestBody.content && op.requestBody.content['application/json'];
-      if (sent) body += '<h4>Request body</h4><p>JSON: ' + h.esc(shape(sent.schema)) + '.</p>' + (sent.schema && sent.schema.properties ? props(h, sent.schema) : '');
-      body += '<h4>Answers</h4><ul>' + Object.keys(op.responses || {}).map((code) => {
-        const r = op.responses[code], media = r.content && Object.keys(r.content)[0], sch = media && r.content[media].schema;
-        return '<li><code>' + h.esc(code) + '</code> ' + words(h.esc, r.description || '') + (sch ? ' <span class="note">(' + h.esc(shape(sch)) + ')</span>' : '') + '</li>';
+      const sent = bodyOf(op);
+      if (sent) body += '<h4>Request body</h4><p>JSON: ' + shapeHtml(h, sent.schema) + '.</p>' + (sent.schema && sent.schema.properties ? props(h, sent.schema) : '');
+      body += '<h4>Answers</h4><ul>' + Object.keys(op.responses || {}).map((c) => {
+        const r = op.responses[c], media = r.content && Object.keys(r.content)[0], sch = media && r.content[media].schema;
+        return '<li><code>' + h.esc(c) + '</code> ' + words(h.esc, r.description || '') + (sch ? ' <span class="note">(' + shapeHtml(h, sch) + ')</span>' : '') + '</li>';
       }).join('') + '</ul>';
-      out.push('<section class="endpoint" id="' + h.esc(op.operationId || V + path) + '"><h3><span class="verb' + (V === 'POST' ? ' post' : '') + '">' + h.esc(V) + '</span><code>' + h.esc(path) + '</code></h3>' + body + '</section>');
+      const reqs = requestExamples(origin, path, verb, op);
+      if (reqs.length) {
+        body += '<h4>Example request</h4>' + (reqs.length === 1 ? code(h, reqs[0].text, 'Example request') :
+          reqs.map((r, i) => '<details class="ex"' + (i === 0 ? ' open' : '') + '><summary>' + h.esc(r.label || 'Example ' + (i + 1)) + '</summary>' + code(h, r.text) + '</details>').join(''));
+      }
+      const res = responseExample(op);
+      if (res) body += '<h4>Example response</h4><p class="note">Status <code>' + h.esc(res.status) + '</code>, <code>' + h.esc(res.type) + '</code>.</p>' + code(h, res.text, 'Example response');
+      out.push('<section class="endpoint" id="' + h.esc(idOf(verb, path, op)) + '"><h3><span class="verb' + (V === 'POST' ? ' post' : '') + '">' + h.esc(V) + '</span><code>' + h.esc(path) + '</code></h3>' + body + '</section>');
     }
   }
-  const schemas = (doc.components && doc.components.schemas) || {};
-  out.push('<h2 id="schemas">Schemas</h2>');
+  out.push('<h2 id="schemas">Schemas</h2><p>The shape of each body the endpoints above send or answer with.</p>');
   for (const name of Object.keys(schemas)) {
     const s = schemas[name];
-    out.push('<section class="endpoint" id="schema-' + h.esc(name) + '"><h3><code>' + h.esc(name) + '</code></h3>' + (s.description ? '<p>' + words(h.esc, s.description) + '</p>' : '') +
-      (s.properties ? props(h, s) : '<p>' + h.esc(shape(s)) + '</p>') + '</section>');
+    out.push('<section class="endpoint" id="schema-' + h.esc(name) + '"><h3><code>' + h.esc(name) + '</code></h3>' + paras(h.esc, s.description) +
+      (s.properties ? props(h, s) : '<p>' + shapeHtml(h, s) + '</p>') + '</section>');
   }
   return out.join('');
 }
@@ -91,10 +181,10 @@ export function typesMain(h) {
     '<h2 id="categories">Categories</h2>' + table('Categories', ['Code', 'Name shown to parents'], CATEGORIES.map((k) => row(k, CATEGORY_NAMES[k]))) +
     '<h2 id="reasons">Reason codes</h2><p>Given when a report is turned down, an entry is taken off the list or an appeal is decided.</p>' +
     table('Reason codes', ['Code', 'Meaning'], Object.keys(REASONS).map((k) => row(k, REASONS[k]))) +
-    '<p>Which codes go with which decision: ' + Object.keys(REASONS_FOR).map((a) => '<strong>' + h.esc(a) + '</strong> (' + REASONS_FOR[a].map((r) => '<code>' + h.esc(r) + '</code>').join(', ') + ')').join('; ') + '.</p>' +
+    '<p>Which codes go with which decision:</p><ul>' + Object.keys(REASONS_FOR).map((a) => '<li><strong>' + h.esc(a) + '</strong>: ' + REASONS_FOR[a].map((r) => '<code>' + h.esc(r) + '</code>').join(', ') + '</li>').join('') + '</ul>' +
     '<h2 id="states">States</h2>' + table('States', ['Where', 'Values'], [row('appeal', 'open, upheld, dismissed'), row('component status', 'up, degraded, down, no data'),
       row('incident', 'investigating, identified, monitoring, resolved')]) +
-    '<h2 id="errors">Errors</h2><p>Every error is <code>{"error":"fixed string"}</code>, with <code>retryAfter</code> and <code>limit</code> added for a <code>429</code>. The strings for each endpoint are in the <a href="/api-docs/reference">reference</a>.</p>' +
+    '<h2 id="errors">Errors</h2><p>Every error is <code>{"error":"fixed string"}</code>.</p><p>Every status, string and what to do about it is in the <a href="/api-docs#errors">Errors table in the guide</a>. The strings for each endpoint are in the <a href="/api-docs/reference">reference</a>.</p>' +
     '<p class="note">The schemas of every response are in the <a href="/api-docs/reference#schemas">reference</a>.</p>';
 }
 
@@ -184,8 +274,48 @@ table.data caption { padding: .6rem .6rem .4rem; }
 .docs-nav ~ ul, .docs-nav ~ ol { line-height: 1.6; }
 .docs-nav ~ ul li, .docs-nav ~ .endpoint li { margin: .3rem 0; }
 .docs-nav ~ .next { margin-top: 2.4rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+/* examples inside an endpoint card: the same labelled-card look as the guide's */
+.docs-nav ~ .endpoint .ex { margin: .5rem 0; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); overflow: hidden; }
+.docs-nav ~ .endpoint .ex > summary { display: flex; align-items: center; min-height: 2.5rem; padding: 0 1rem; background: var(--raised); font-size: .85rem; letter-spacing: .04em; color: var(--muted); cursor: pointer; }
+.docs-nav ~ .endpoint .ex[open] > summary { border-bottom: 1px solid var(--border); color: var(--text); }
+.docs-nav ~ .endpoint .ex > summary:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+.docs-nav ~ .endpoint .ex pre { margin: 0; border: 0; border-radius: 0; background: var(--surface); }
+.docs-nav ~ .endpoint p.note { margin: .1rem 0 .4rem; }
+.docs-nav ~ .endpoint p { margin: .5rem 0; max-width: 62ch; }
+.docs-nav ~ .endpoint > p:first-of-type { font-weight: 600; }
+.docs-nav ~ .lead-list { margin: 0 0 var(--sp-4); color: var(--muted); }
+/* the guide's tables and error shapes */
+.docs-nav ~ p, .docs-nav ~ .callout { max-width: 62rem; }
+.docs-nav ~ .scroll td code, .docs-nav ~ .scroll th code { white-space: nowrap; }
+.docs-nav ~ .scroll td ul { margin: 0; padding-left: 1.1rem; }
+/* contents: the endpoints and schemas under each topic are listed only in the side column */
+.docs-nav ~ .toc ol ol { display: none; columns: 1; }
+.docs-nav ~ .toc a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.docs-nav ~ .toc .verb { min-width: 0; padding: 0 .3rem; font-size: .65rem; }
+@media (min-width: 72rem) {
+  /* side contents: sticky beside the page, with its own scroll when it is taller than the window. No script. */
+  .docs-cols { display: grid; grid-template-columns: 15.5rem minmax(0, 1fr); column-gap: 2.5rem; row-gap: 0; align-items: start; }
+  .docs-cols > * { grid-column: 2; min-width: 0; }
+  .docs-cols > .docs-nav { grid-column: 1 / -1; }
+  .docs-cols > .toc { grid-column: 1; grid-row: 2 / span 2000; position: sticky; top: 1rem; align-self: start; max-height: calc(100vh - 2rem); overflow-y: auto; margin: 0; padding: .8rem .9rem; }
+  .docs-cols > .toc ol { columns: 1; list-style: none; padding: 0; }
+  .docs-cols > .toc > ol > li { margin: .5rem 0 0; font-weight: 600; }
+  .docs-cols > .toc > ol > li > a { min-height: 2rem; }
+  .docs-cols > .toc ol ol { display: block; margin: .1rem 0 0; padding-left: .4rem; font-weight: 400; font-size: .85rem; }
+  .docs-cols > .toc ol ol li { margin: 0; }
+  .docs-cols > .toc ol ol a { min-height: 1.7rem; }
+  .docs-cols > .toc li::marker { content: ""; }
+}
 @media (max-width: 56.25rem) { .docs-nav ~ .toc ol { columns: 1; } }
 @media (max-width: 40rem) {
+  /* the errors table reads as one card per error on a phone, not a sideways scroll */
+  table.errors, table.errors tbody, table.errors tr, table.errors th, table.errors td { display: block; }
+  table.errors caption { display: block; }
+  table.errors thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  table.errors tr { padding: .6rem .8rem; border-top: 1px solid var(--border); }
+  table.errors tbody th, table.errors tbody td { padding: .15rem 0; border: 0; text-align: left; }
+  table.errors tbody th, table.errors tbody th.n { font-size: 1.05rem; text-align: left; }
+  table.errors td[data-label]::before { content: attr(data-label) ": "; display: block; color: var(--muted); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; margin-top: .3rem; }
   .docs-nav { gap: .35rem; }
   .docs-nav a { padding: 0 .8rem; }
   .docs-nav ~ .toc ol { columns: 1; }

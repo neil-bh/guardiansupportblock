@@ -353,6 +353,29 @@ const UA = 'Mozilla/5.0 (compatible; my-client/1.0)';
 const ex3 = (curl, js, py) => '<details class="ex" open><summary>curl</summary>' + pre(curl) + '</details>' +
   '<details class="ex"><summary>JavaScript (fetch)</summary>' + pre(js) + '</details>' +
   '<details class="ex"><summary>Python (urllib)</summary>' + pre(py) + '</details>';
+// Every error string the public API returns, as [status, strings, what it means, what to do]. A test compares this with the
+// strings in the handlers, so a new one cannot be added to the code and left out of the guide.
+const errRows = (L) => [
+  ['400', ['bad json'], 'The body is empty, is not valid JSON, or is not a JSON object.', 'Fix the body. Sending it unchanged will fail again.'],
+  ['400', ['bad user', 'bad client', 'bad batch', 'bad report', 'bad kind', 'bad word report', 'bad vote', 'bad channel', 'bad video', 'need a channel or a video', 'bad category'],
+    '<code>POST /api/v1/report</code>: a field is missing or in the wrong shape. Nothing was stored, a batch with one bad item included.', 'The string names the problem. Fix that field and send again.'],
+  ['400', ['bad id', 'bad data'], 'Backups: the <code>id</code> is not 64 lower-case hex characters, or <code>data</code> is not base64.', 'Fix the field the string names.'],
+  ['400', ['bad subject', 'bad grounds', 'bad contact'], 'Appeals: the channel or video ID, the grounds (1 to 2,000 characters) or the contact detail (up to 200) is wrong.', 'Fix the field the string names.'],
+  ['400', ['bad ref'], 'The appeal reference code is not in the shape the service gave it.', 'Send the code exactly as it was shown.'],
+  ['400', ['https only'], 'A write was sent over plain <code>http</code>.', 'Use <code>https</code>.'],
+  ['403', ['origin not allowed', 'not from this site'], 'A browser on another website sent the request. The reviewer pages use <code>not from this site</code>.', 'Send it from your own server. A client with no <code>Origin</code> is not refused.'],
+  ['404', ['not found'], 'The path is unknown, no backup has that <code>id</code>, no appeal has that reference, or appeals are not open on this copy.', 'Check the address and the id.'],
+  ['404', ['not listed'], 'An appeal about a channel or video that is not on the list.', 'Nothing to appeal. Do not retry.'],
+  ['405', ['method not allowed'], 'The path exists but not for this method. The <code>Allow</code> header names the ones that work.', 'Use a method from <code>Allow</code>.'],
+  ['409', ['already open'], L.openPerEntry + ' appeals about that entry are already waiting.', 'Wait for them to be decided.'],
+  ['409', ['recently decided'], 'Two appeals about the entry were dismissed in 30 days. The body adds <code>reopens</code> and <code>retryAfterDays</code>.', 'Try again after <code>reopens</code>.'],
+  ['413', ['too large'], 'The body is longer than the limit for the route.', 'Send less. The sizes are under Rate limits.'],
+  ['415', ['json only'], 'The <code>content-type</code> is not <code>application/json</code>.', 'Send the header.'],
+  ['429', ['slow down'], 'A limit or the daily budget is used up. The body adds <code>retryAfter</code> and <code>limit</code>.', 'Wait for <code>Retry-After</code>, then send the same request again.'],
+  ['500', ['server error'], 'Something failed inside the service.', 'Try again later, and slower. If it lasts, look at the <a href="/status">status page</a>.'],
+  ['503', ['not configured'], 'This copy has no secret salt, so it refuses every write.', 'Nothing to fix on your side. Tell whoever runs the copy.'],
+  ['503', ['backups are full'], 'The service holds as many backups as it will store. It carries <code>Retry-After</code>.', 'Try again after <code>Retry-After</code>.']
+];
 const ep = (verb, path, body) => '<section class="endpoint"><h3><span class="verb' + (verb === 'POST' ? ' post' : '') + '">' + verb + '</span><code>' + path + '</code></h3>' + body + '</section>';
 
 function apiDocs(c) {
@@ -451,13 +474,13 @@ def call(path, body):
 call('backup', {'id': backup_id, 'data': ciphertext_b64})
 print(call('backup/get', {'id': backup_id})['updated'])
 call('backup/delete', {'id': backup_id})`);
-  return html(c, 'API and developers', docsNav('/api-docs') + '<p class="lead">A small JSON API over HTTPS. No key and no account are needed to read the list or to send a report.</p>' +
+  return html(c, 'API and developers', '<div class="docs-cols">' + docsNav('/api-docs') + '<p class="lead">A small JSON API over HTTPS. No key and no account are needed to read the list or to send a report.</p>' +
   '<h2 id="audiences">Who this is for</h2><ul class="audience"><li><strong>Families</strong>Start with the <a href="/faq">FAQ</a> and the <a href="/privacy">privacy page</a>.</li>' +
   '<li><strong>Reviewers</strong>The <a href="/moderators/handbook">handbook</a>, then <a href="/apply">apply</a>.</li>' +
   '<li><strong>App developers</strong>The <a href="#quick">quick start</a> below, the <a href="/api-docs/reference">reference</a> and the <a href="/api-docs/types">types</a>.</li>' +
   '<li><strong>Running a copy</strong><a href="/api-docs/self-host">Run your own</a>, and the <a href="/status">status page</a> for what to watch.</li>' +
   '<li><strong>Contributors</strong><a href="#contribute">Contributing</a> and the <a href="/api-docs/changelog">changelog</a>.</li></ul>' +
-  toc([['quick', 'Quick start'], ['rules', 'Versioning and stability'], ['conventions', 'Conventions, CORS and errors'], ['limits', 'Rate limits'], ['endpoints', 'Endpoints'], ['client', 'Writing another client'], ['host', 'Running your own copy'], ['contribute', 'Contributing'], ['safe', 'How it is kept safe']]) +
+  toc([['quick', 'Quick start'], ['rules', 'Versioning and stability'], ['conventions', 'Conventions and CORS'], ['authentication', 'Authentication'], ['errors', 'Errors'], ['limits', 'Rate limits'], ['endpoints', 'Endpoints'], ['client', 'Writing another client'], ['host', 'Running your own copy'], ['contribute', 'Contributing'], ['safe', 'How it is kept safe']]) +
   '<h2 id="quick">Quick start</h2><dl class="kv"><dt>Base URL</dt><dd><code>' + esc(o) + '</code></dd>' +
   '<dt>The list</dt><dd><code>/list/manifest.json</code> and <code>/list/rules-v1.json</code></dd>' +
   '<dt>The API</dt><dd><code>/api/v1/...</code></dd>' +
@@ -470,16 +493,53 @@ call('backup/delete', {'id': backup_id})`);
   '<li><strong>The list file\'s <code>schema</code> stays 1.</strong> If you ever read another number, keep your last good copy and stop updating: that is what the TV app does.</li>' +
   '<li><strong>Deprecation:</strong> anything that is to be withdrawn is announced on this page at least 6 months before, and its responses carry a <code>Sunset</code> header with the date during that time. A breaking change gets a new path (<code>/api/v2</code>, <code>rules-v2.json</code>) beside the old one.</li>' +
   '<li>The service version and the time are in <code>/api/v1/status</code>. Health for people: <a href="/status">Service status</a>.</li></ul>' +
-  '<h2 id="conventions">Conventions, CORS and errors</h2><ul>' +
+  '<h2 id="conventions">Conventions and CORS</h2><ul>' +
   '<li><strong>Reads</strong> (<code>GET</code>, and <code>HEAD</code>) send <code>access-control-allow-origin: *</code>: any website or tool may read the list and the status.</li>' +
-  '<li><strong>Writes</strong> are <code>POST</code> with <code>content-type: application/json</code>; anything else gets <code>415 {"error":"json only"}</code>. A browser request whose <code>Origin</code> is another website gets <code>403 {"error":"origin not allowed"}</code>. (The reviewer pages answer <code>403 {"error":"not from this site"}</code> in the same case.) Server-side clients send no <code>Origin</code> and are not affected. So a web page on another site can read, but cannot report on a visitor\'s behalf.</li>' +
-  '<li><strong>Errors</strong> are JSON: <code>{"error":"short reason"}</code> with a 4xx or 5xx status. The reasons are listed under each endpoint. A known path with the wrong method gets <code>405</code> and an <code>Allow</code> header; an unknown path gets <code>404 {"error":"not found"}</code>.</li>' +
+  '<li><strong>Writes</strong> are <code>POST</code> with <code>content-type: application/json</code>.<ul>' +
+  '<li>Any other content type gets <code>415 {"error":"json only"}</code>.</li>' +
+  '<li>A browser request whose <code>Origin</code> is another website gets <code>403 {"error":"origin not allowed"}</code>. (The reviewer pages answer <code>403 {"error":"not from this site"}</code> in the same case.)</li>' +
+  '<li>Server-side clients send no <code>Origin</code> and are not affected.</li>' +
+  '<li>So a web page on another site can read, but cannot report on a visitor\'s behalf.</li></ul></li>' +
+  '<li><strong>Errors</strong> are JSON with a 4xx or 5xx status. Every one is listed under <a href="#errors">Errors</a>.</li>' +
   '<li><strong>Times</strong> (<code>updated</code>, and so on) are Unix time in milliseconds, UTC.</li>' +
-  '<li><strong>IDs:</strong> a channel ID is <code>UC</code> plus 22 characters; a video ID is 11 characters. The install code (<code>user</code>) is 32 lower-case hex characters that your client makes at random once and keeps.</li>' +
+  '<li><strong>IDs:</strong> a channel ID is <code>UC</code> plus 22 characters; a video ID is 11 characters.</li>' +
+  '<li><strong>Install code</strong> (<code>user</code>): 32 lower-case hex characters that your client makes at random once and keeps.</li>' +
   '<li><strong>Categories:</strong> ' + CATEGORIES.map((k) => '<code>' + k + '</code>').join(', ') + '. What each means is in the <a href="/guidelines">guidelines</a>.</li>' +
-  '<li><strong>User-Agent:</strong> the host this runs on refuses some default script agents (Python\'s urllib among them) with 403 before the request reaches the service. Send a browser-like <code>User-Agent</code> that names your client, as the Python examples do.</li></ul>' +
-  '<h2 id="limits">Rate limits</h2><p>Limits are counted per install code and per network. A network is one IPv4 address, or one IPv6 /64. Daily windows end at midnight UTC and hourly ones on the hour. ' +
-  'A refused request gets <code>429</code>, a <code>Retry-After</code> header in seconds, and <code>{"error":"slow down","retryAfter":N}</code>; it does not use up any allowance. The body also names the limit that refused, for example <code>"limit":"reports_network"</code>: the names are <code>reports_install</code>, <code>reports_network</code>, <code>word_reports_install</code>, <code>word_reports_network</code>, <code>new_subjects_network</code>, <code>new_subjects_allocation</code>, <code>new_subjects_service</code>, <code>new_word_videos_network</code>, <code>new_word_videos_service</code>, <code>write_budget_network</code>, <code>write_budget_allocation</code>, <code>write_budget_service</code>, <code>backup_saves_network</code>, <code>backup_reads_network</code>, <code>backup_deletes_network</code>, <code>backup_new_allocation</code>, <code>backup_new_service</code>, <code>disputes_network</code>, <code>disputes_service</code>, <code>write_budget_accounts</code>, <code>write_budget_accounts_network</code> and <code>write_budget_accounts_allocation</code>. The last three are not about the public API: reviewer sign-in with GitHub and applications to review share their own allowance of ' + A.all.toLocaleString('en-GB') + ' database rows a day, apart from the public write budget. Treat a name you do not know as "wait for <code>Retry-After</code>".</p>' +
+  '<li><strong>User-Agent:</strong> the host this runs on refuses some default script agents (Python\'s urllib among them) with 403 before the request reaches the service.<ul>' +
+  '<li>Send a browser-like <code>User-Agent</code> that names your client, as the Python examples do.</li></ul></li></ul>' +
+  '<h2 id="authentication">Authentication</h2>' +
+  '<p>The public API has no keys, tokens or sign-up. Anyone may read the list, the status and the figures, and send a report or a backup call, within the <a href="#limits">rate limits</a>.</p>' +
+  '<p>Reviewers and the owner use this website\'s own pages and sign in with GitHub. That is not part of the v1 contract, and a third-party app does not need it.</p>' +
+  '<div class="scroll"><table class="data"><caption>Who needs to sign in</caption><thead><tr><th scope="col">Area</th><th scope="col">How you get in</th><th scope="col">What it covers</th></tr></thead><tbody>' +
+  '<tr><th scope="row">Public calls</th><td>Nothing: no key and no account.</td><td>The list files, <code>/api/v1/status</code>, <code>/api/v1/transparency</code>, reports, backups and appeals.</td></tr>' +
+  '<tr><th scope="row">Reviewer area</th><td>Sign in with GitHub at <a href="/moderate">/moderate</a>, after an application is approved. The browser then holds a session cookie that ends after 12 hours.</td><td>The reviewer pages and the <code>/admin/</code> calls behind them. Outside the v1 contract.</td></tr>' +
+  '<tr><th scope="row">Owner area</th><td>The same GitHub sign-in, as the owner. The owner\'s own tools can also send a private token, and a break-glass password works only while GitHub sign-in is switched off.</td><td>Reviewer accounts, appeals, incident notes and settings. Outside the v1 contract.</td></tr></tbody></table></div>' +
+  '<h2 id="errors">Errors</h2>' +
+  '<p>Every error is JSON, with a 4xx or 5xx status and a fixed string in <code>error</code>.</p>' +
+  '<p>Act on the status and the string. The strings do not change within v1, and a string you do not know is still an error.</p>' +
+  pre('{"error":"bad category"}', 'wrap') +
+  '<p>A <code>429</code> carries more: the wait in seconds, and the name of the limit. A <code>409 recently decided</code> adds <code>reopens</code> and <code>retryAfterDays</code>.</p>' +
+  pre('HTTP/1.1 429\nretry-after: 3600\ncontent-type: application/json\n\n{"error":"slow down","retryAfter":3600,"limit":"reports_network"}', 'wrap') +
+  '<div class="scroll"><table class="data errors"><caption>Every error the public API returns</caption><thead><tr><th scope="col" class="n">Status</th><th scope="col">The <code>error</code> string</th><th scope="col">What it means</th><th scope="col">What to do</th></tr></thead><tbody>' +
+  errRows(L).map(([status, codes, meaning, todo]) => '<tr><th scope="row" class="n">' + status + '</th><td data-label="Error string">' + codes.map((k) => '<code>' + k + '</code>').join(', ') + '</td><td data-label="What it means">' + meaning + '</td><td data-label="What to do">' + todo + '</td></tr>').join('') +
+  '</tbody></table></div>' +
+  '<h3 id="retry-after">When you get a 429</h3><ul>' +
+  '<li>Wait at least the <code>Retry-After</code> header (the same number as <code>retryAfter</code> in the body), then send the same request again.</li>' +
+  '<li>Nothing from the refused request was stored, and it used up no allowance.</li>' +
+  '<li><code>limit</code> says which limit refused. The names are under <a href="#limits">Rate limits</a>.</li>' +
+  '<li>A <code>503 backups are full</code> also carries <code>Retry-After</code>, of one day.</li></ul>' +
+  '<h2 id="limits">Rate limits</h2><p>Limits are counted per install code and per network.</p><ul>' +
+  '<li>A network is one IPv4 address, or one IPv6 /64.</li><li>Daily windows end at midnight UTC and hourly ones on the hour.</li></ul>' +
+  '<p>A refused request gets <code>429</code>, a <code>Retry-After</code> header in seconds, and <code>{"error":"slow down","retryAfter":N}</code>; it does not use up any allowance. The body also names the limit that refused, for example <code>"limit":"reports_network"</code>.</p>' +
+  '<p>The names, by what they count:</p><ul>' +
+  '<li><strong>Reports:</strong> <code>reports_install</code>, <code>reports_network</code>, <code>word_reports_install</code>, <code>word_reports_network</code></li>' +
+  '<li><strong>Channels and videos not seen before:</strong> <code>new_subjects_network</code>, <code>new_subjects_allocation</code>, <code>new_subjects_service</code>, <code>new_word_videos_network</code>, <code>new_word_videos_service</code></li>' +
+  '<li><strong>The daily write budget:</strong> <code>write_budget_network</code>, <code>write_budget_allocation</code>, <code>write_budget_service</code></li>' +
+  '<li><strong>Backups:</strong> <code>backup_saves_network</code>, <code>backup_reads_network</code>, <code>backup_deletes_network</code>, <code>backup_new_allocation</code>, <code>backup_new_service</code></li>' +
+  '<li><strong>Appeals:</strong> <code>disputes_network</code>, <code>disputes_service</code></li>' +
+  '<li><strong>Reviewer accounts:</strong> <code>write_budget_accounts</code>, <code>write_budget_accounts_network</code> and <code>write_budget_accounts_allocation</code></li></ul>' +
+  '<p>The last three are not about the public API: reviewer sign-in with GitHub and applications to review share their own allowance of ' + A.all.toLocaleString('en-GB') + ' database rows a day, apart from the public write budget.</p>' +
+  '<p>Treat a name you do not know as "wait for <code>Retry-After</code>".</p>' +
   '<div class="scroll"><table class="data"><caption>The limits this copy of the service enforces</caption><thead><tr><th scope="col">What</th><th scope="col" class="n">Per install</th><th scope="col" class="n">Per network</th><th scope="col">Window</th></tr></thead><tbody>' +
   '<tr><th scope="row">Block reports</th><td class="n" data-limit="installDaily">' + L.installDaily + '</td><td class="n" data-limit="networkDaily">' + L.networkDaily + '</td><td>day</td></tr>' +
   '<tr><th scope="row">Word-hidden video reports</th><td class="n" data-limit="wordInstallHourly">' + L.wordInstallHourly + '</td><td class="n" data-limit="wordNetworkHourly">' + L.wordNetworkHourly + '</td><td>hour</td></tr>' +
@@ -490,18 +550,34 @@ call('backup/delete', {'id': backup_id})`);
   '<tr><th scope="row">Backup: delete</th><td class="n">' + '-' + '</td><td class="n" data-limit="deletesNetworkDaily">' + L.deletesNetworkDaily + '</td><td>day</td></tr>' +
   '<tr><th scope="row">New backups</th><td class="n">' + '-' + '</td><td class="n" data-limit="newNetworkDaily">' + L.newNetworkDaily + ' (' + L.newDaily + ' for the whole service)' + '</td><td>day</td></tr>' +
   '<tr><th scope="row">Appeals</th><td class="n">' + '-' + '</td><td class="n" data-limit="disputesNetworkDaily">' + L.disputesNetworkDaily + ' (' + L.disputesDaily + ' for the whole service)' + '</td><td>day</td></tr></tbody></table></div>' +
-  '<p><strong>The daily write budget.</strong> Writes are counted in billed database rows: a stored report costs several rows (the row, its key, its index and the counters), so this is not a count of reports. Reports and appeals together may use <span data-budget="service">' + B.all.toLocaleString('en-GB') + '</span> rows a day. One network may use ' + part(B.all, B.net) + ' of that (<span data-budget="network">' + B.net.toLocaleString('en-GB') + '</span>) and one allocation ' + part(B.all, B.wide) + ' (<span data-budget="allocation">' + B.wide.toLocaleString('en-GB') + '</span>). An allocation is the block a provider hands one customer: an IPv6 /48 or an IPv4 /24. Backups have ' + part(B.all, K.all) + ' of that again (<span data-budget="backups">' + K.all.toLocaleString('en-GB') + '</span>), in their own database, with the same shares. Reviewer sign-in with GitHub and applications have an accounts allowance of <span data-budget="accounts">' + A.all.toLocaleString('en-GB') + '</span> rows a day (one network ' + part(A.all, A.net) + ', one allocation ' + part(A.all, A.wide) + '). When a share is spent, writes from that source answer <code>429</code> until midnight UTC. Reading the list is never limited by the budget, and neither is deleting a backup.</p>' +
+  '<h3 id="budget">The daily write budget</h3>' +
+  '<p>Writes are counted in billed database rows. A stored report costs several rows (the row, its key, its index and the counters), so this is not a count of reports.</p><ul>' +
+  '<li>Reports and appeals together may use <span data-budget="service">' + B.all.toLocaleString('en-GB') + '</span> rows a day.</li>' +
+  '<li>One network may use ' + part(B.all, B.net) + ' of that (<span data-budget="network">' + B.net.toLocaleString('en-GB') + '</span>) and one allocation ' + part(B.all, B.wide) + ' (<span data-budget="allocation">' + B.wide.toLocaleString('en-GB') + '</span>). An allocation is the block a provider hands one customer: an IPv6 /48 or an IPv4 /24.</li>' +
+  '<li>Backups have ' + part(B.all, K.all) + ' of that again (<span data-budget="backups">' + K.all.toLocaleString('en-GB') + '</span>), in their own database, with the same shares.</li>' +
+  '<li>Reviewer sign-in with GitHub and applications have an accounts allowance of <span data-budget="accounts">' + A.all.toLocaleString('en-GB') + '</span> rows a day (one network ' + part(A.all, A.net) + ', one allocation ' + part(A.all, A.wide) + ').</li>' +
+  '<li>When a share is spent, writes from that source answer <code>429</code> until midnight UTC.</li>' +
+  '<li>Reading the list is never limited by the budget, and neither is deleting a backup.</li></ul>' +
   '<p class="callout"><strong>Sending a report again costs nothing.</strong> A report that is already stored, sent again within a day, stores nothing, draws nothing from the budget and counts against no limit. A refused appeal (<code>404</code> or <code>409</code>) uses none of the ' + L.disputesNetworkDaily + ' a day.</p>' +
   '<p class="callout"><strong>Polling.</strong> Ask for <code>/list/manifest.json</code> about every 10 minutes at most (it is cached for that long), and download the list file only when <code>version</code> has changed.</p>' +
-  '<p>Every <code>429</code> carries <code>Retry-After</code>. The two "not seen before" rows limit how many new channels or videos one network, and the service as a whole, can add to the review queue in a day; reports about entries the service already knows are not counted there. The service also stops taking new backups at ' + L.maxStored.toLocaleString('en-GB') + ' stored.</p>' +
-  '<p>Request bodies are capped: ' + MAX_REPORT_BYTES.toLocaleString('en-GB') + ' bytes for a report, ' + MAX_DISPUTE_BYTES.toLocaleString('en-GB') + ' bytes for an appeal, about 28,200 bytes for a backup save (<code>413 {"error":"too large"}</code>). A batch counts as the number of reports in it. A copy of the service that has not been given its secret salt refuses every write with <code>503 {"error":"not configured"}</code>.</p>' +
+  '<p>Every <code>429</code> carries <code>Retry-After</code>.</p>' +
+  '<p>The two "not seen before" rows limit how many new channels or videos one network, and the service as a whole, can add to the review queue in a day. Reports about entries the service already knows are not counted there.</p>' +
+  '<p>The service also stops taking new backups at ' + L.maxStored.toLocaleString('en-GB') + ' stored.</p>' +
+  '<h3 id="sizes">Sizes</h3><ul>' +
+  '<li>A report body: ' + MAX_REPORT_BYTES.toLocaleString('en-GB') + ' bytes. A batch counts as the number of reports in it.</li>' +
+  '<li>An appeal body: ' + MAX_DISPUTE_BYTES.toLocaleString('en-GB') + ' bytes for an appeal.</li>' +
+  '<li>A backup save: about 28,200 bytes. Over a limit the answer is <code>413 {"error":"too large"}</code>.</li>' +
+  '<li>A copy of the service that has not been given its secret salt refuses every write with <code>503 {"error":"not configured"}</code>.</li></ul>' +
   '<h2 id="endpoints">Endpoints</h2>' +
   ep('GET', '/api/v1/status', '<p>Is the service up, and what does the list stand at?</p>' +
     pre('{"ok":true,"api":"v1","service":"1.0.0","time":"2026-12-18T08:16:58.149Z","source":null,\n "software":"GuardianSupportBlock","openRegistrations":true,"updatedAt":"2026-12-18T08:10:00.000Z",\n "list":{"version":"pool-456c1c647854","channels":7,"videos":9}}', 'wrap') +
-    '<p><code>source</code> is the address of this copy\'s source code, or <code>null</code> when none is published. <code>software</code> names what the service runs, <code>openRegistrations</code> says whether reviewer applications are being taken, and <code>updatedAt</code> is when the list was last built. Not cached. Past health is on <a href="/api-docs/reference#statusHistory"><code>GET /api/v1/status/history</code></a>.</p>' + statusEx) +
-  ep('GET', '/list/manifest.json', '<p>The current list\'s version, file name, SHA-256, counts and build time. Cached for 10 minutes; sends an <code>ETag</code>, so <code>If-None-Match</code> gets <code>304</code>.</p>' +
+    '<ul><li><code>source</code> is the address of this copy\'s source code, or <code>null</code> when none is published.</li>' +
+    '<li><code>software</code> names what the service runs.</li><li><code>openRegistrations</code> says whether reviewer applications are being taken.</li>' +
+    '<li><code>updatedAt</code> is when the list was last built.</li><li>Not cached.</li></ul>' +
+    '<p>Past health is on <a href="/api-docs/reference#statusHistory"><code>GET /api/v1/status/history</code></a>.</p>' + statusEx) +
+  ep('GET', '/list/manifest.json', '<p>The current list\'s version, file name, SHA-256, counts and build time.</p><p>Cached for 10 minutes. It sends an <code>ETag</code>, so <code>If-None-Match</code> gets <code>304</code>.</p>' +
     pre('{"version":"pool-456c1c647854","file":"rules-v1.json","sha256":"<64 hex>","channels":7,"videos":9,"updated":1797560828421,"changed":1797474428421,"licence":"CC BY-SA 4.0","attribution":"GuardianSupportBlock contributors"}', 'wrap')) +
-  ep('GET', '/list/rules-v1.json', '<p>The list. The SHA-256 of the exact bytes equals the manifest\'s <code>sha256</code>. An entry that is no longer there has been removed, so drop it from your copy.</p>' +
+  ep('GET', '/list/rules-v1.json', '<p>The list. The SHA-256 of the exact bytes equals the manifest\'s <code>sha256</code>.</p><p>An entry that is no longer there has been removed, so drop it from your copy.</p>' +
     pre('{"schema":1,"version":"pool-456c1c647854",\n "channels":{"UC...":{"action":"block","categories":["violence_horror"]}},\n "videos":{"VIDEO_ID_11":{"action":"block","categories":["adult_themes"]}}}', 'wrap') +
     '<p>The same data with the licence and attribution inside the file: <code>/list/export.json</code> and <code>/list/export.csv</code>, described on <a href="/data">Open data</a>.</p>') +
   ep('POST', '/api/v1/report', '<p>A parent\'s report that a channel or video is unsuitable, or the withdrawal of one. It joins a reviewer\'s queue; it never lists anything by itself.</p>' +
@@ -511,19 +587,38 @@ call('backup/delete', {'id': backup_id})`);
     '<li><code>VIDEO_ID_11</code> in the examples stands for a real 11-character video ID.</li><li><code>client</code> (up to 32 characters) and <code>version</code> (up to 16) name your software. Optional, but please send them.</li>' +
     '<li><strong>Batch:</strong> <code>{"user","client","version","reports":[...]}</code> with 1 to 10 reports, each shaped like the single body without <code>user</code>. All are checked first: one bad report refuses the whole batch. The answer is <code>{"ok":true,"accepted":N}</code>.</li>' +
     '<li><strong>Word reports:</strong> <code>{"kind":"word","video":"...","vote":1}</code> says that a family\'s own blocked word hid this video. Only the video ID: no channel, no category, never the word. It adds the video to the review queue and counts as no vote.</li></ul>' +
-    '<h4>Answers</h4><p><code>200 {"ok":true}</code>. <code>400</code> with one of: <code>bad json</code>, <code>bad user</code>, <code>bad client</code>, <code>bad batch</code>, <code>bad report</code>, <code>bad kind</code>, <code>bad word report</code>, <code>bad channel</code>, <code>bad video</code>, <code>need a channel or a video</code>, <code>bad vote</code>, <code>bad category</code>. ' +
-    '<code>403 origin not allowed</code>, <code>413 too large</code>, <code>415 json only</code>, <code>429 slow down</code>.</p>' + reportEx) +
-  ep('POST', '/api/v1/backup', '<p>Three calls for a client to keep an encrypted copy of its own settings: <code>/api/v1/backup</code> (save or replace), <code>/api/v1/backup/get</code> and <code>/api/v1/backup/delete</code>. ' +
-    'The client encrypts before sending and never sends its restore code, so the service stores a blob it cannot read. All three are <code>POST</code>, so the id stays out of addresses and logs.</p>' +
+    '<h4>Answers</h4><ul><li><code>200 {"ok":true}</code></li>' +
+    '<li><code>400</code> with one of: <code>bad json</code>, <code>bad user</code>, <code>bad client</code>, <code>bad batch</code>, <code>bad report</code>, <code>bad kind</code>, <code>bad word report</code>, <code>bad channel</code>, <code>bad video</code>, <code>need a channel or a video</code>, <code>bad vote</code>, <code>bad category</code></li>' +
+    '<li><code>403 origin not allowed</code>, <code>413 too large</code>, <code>415 json only</code>, <code>429 slow down</code></li></ul>' +
+    '<p>What each means is under <a href="#errors">Errors</a>.</p>' + reportEx) +
+  ep('POST', '/api/v1/backup', '<p>Three calls for a client to keep an encrypted copy of its own settings:</p>' +
+    '<ul><li><code>/api/v1/backup</code>: save or replace</li><li><code>/api/v1/backup/get</code></li><li><code>/api/v1/backup/delete</code></li></ul>' +
+    '<p>The client encrypts before sending and never sends its restore code, so the service stores a blob it cannot read.</p><p>All three are <code>POST</code>, so the id stays out of addresses and logs.</p>' +
     '<ul><li><code>id</code>: 64 lower-case hex characters, derived by the client from the restore code. Anyone who has it can read, replace or delete that backup, so derive it well.</li>' +
     '<li><code>data</code>: base64, up to 28,000 characters.</li><li>A backup that is not saved or fetched for 13 months is deleted.</li></ul>' +
-    '<h4>Answers</h4><p><code>200 {"ok":true}</code>; get adds <code>data</code> and <code>updated</code>. <code>400 bad id</code>, <code>400 bad data</code>, <code>404 not found</code> (get), <code>413 too large</code>, <code>415 json only</code>, <code>429 slow down</code>, and <code>503 backups are full</code> with <code>Retry-After</code> when the service holds as many backups as it will store.</p>' + backupEx) +
-  ep('POST', '/api/v1/disputes', '<p>' + (open ? '' : '<strong>Not open on this copy yet.</strong> While it is closed this path answers <code>404</code>. ') + 'An appeal against a listed entry: <code>{"type":"channel"|"video","id":"...","grounds":"up to 2,000 characters","contact":"optional, up to 200"}</code>. ' +
-    'The answer carries a reference code, <code>{"ok":true,"ref":"..."}</code>. <code>GET /api/v1/disputes/status?ref=CODE</code> then gives <code>{"state":"open"|"upheld"|"dismissed"}</code> and, once it is decided, <code>reason</code> (a code), <code>reasonText</code> (the same in words) and <code>decided</code> (a time). <code>relisted: true</code> is added when an appeal was upheld and the entry has since been listed again. A code in the wrong shape gets <code>400 {"error":"bad ref"}</code>.</p>' +
-    '<p>Sending an appeal can also answer <code>409 {"error":"already open"}</code> (' + L.openPerEntry + ' appeals about that entry are already waiting) or <code>409 {"error":"recently decided","reopens":"2027-01-17T10:00:00.000Z","retryAfterDays":12}</code>. After a dismissal one further appeal about the same entry is accepted; after two dismissals in 30 days this answer says when the entry reopens for appeals (<code>reopens</code>, a time) and how many days that is (<code>retryAfterDays</code>). A dismissal with the reason <code>not_an_appeal</code> does not count.</p>' +
-    '<p><code>400 bad subject</code>, <code>400 bad grounds</code>, <code>400 bad contact</code>, <code>404 not listed</code>, <code>429 slow down</code>. The page for people is <a href="/appeal">Contest a listing</a>.</p>') +
-  ep('GET', '/api/v1/transparency', '<p>Counts of what the reviewers did in the last 90 days: decisions by kind, by category and by reason, appeals, active reviewers and the queue. No IDs and no names. <code>decisions</code> has <code>blocked</code> (new listings), <code>notBlocked</code>, <code>removed</code>, <code>restored</code>, <code>recategorised</code> and <code>reverted</code>. <code>reasons</code> counts every reason together; <code>reasonsNotListed</code> and <code>reasonsKept</code> split them into why something is not on the list and why an appealed entry stayed. <code>oldestAppealDays</code> and <code>oldestApplicationDays</code> are whole days, or <code>null</code> when nothing is waiting. The page for people is <a href="/transparency">Transparency</a>.</p>') +
-  '<h2 id="client">Writing another client</h2><p>GuardianTube (' + gtLink('/', 'its website') + ') is the first app to use the service, not the only possible one. A browser extension, a phone app or a home network filter can use the same list. A good client:</p><ul>' +
+    '<h4>Answers</h4><ul><li><code>200 {"ok":true}</code>; get adds <code>data</code> and <code>updated</code>.</li>' +
+    '<li><code>400 bad id</code>, <code>400 bad data</code>, <code>404 not found</code> (get)</li><li><code>413 too large</code>, <code>415 json only</code>, <code>429 slow down</code></li>' +
+    '<li><code>503 backups are full</code>, with <code>Retry-After</code>, when the service holds as many backups as it will store.</li></ul>' + backupEx) +
+  ep('POST', '/api/v1/disputes', (open ? '' : '<p><strong>Not open on this copy yet.</strong> While it is closed this path answers <code>404</code>.</p>') +
+    '<p>An appeal against a listed entry.</p>' +
+    pre('{"type":"channel"|"video","id":"...","grounds":"up to 2,000 characters","contact":"optional, up to 200"}', 'wrap') +
+    '<p>The answer carries a reference code: <code>{"ok":true,"ref":"..."}</code>.</p>' +
+    '<p><code>GET /api/v1/disputes/status?ref=CODE</code> then gives <code>{"state":"open"|"upheld"|"dismissed"}</code>. Once it is decided it adds:</p>' +
+    '<ul><li><code>reason</code> (a code) and <code>reasonText</code> (the same in words)</li><li><code>decided</code> (a time)</li>' +
+    '<li><code>relisted: true</code>, when an appeal was upheld and the entry has since been listed again</li></ul>' +
+    '<p>A code in the wrong shape gets <code>400 {"error":"bad ref"}</code>.</p>' +
+    '<h4>Repeat appeals</h4><p>Sending an appeal can also answer <code>409 {"error":"already open"}</code> (' + L.openPerEntry + ' appeals about that entry are already waiting) or <code>409 {"error":"recently decided","reopens":"2027-01-17T10:00:00.000Z","retryAfterDays":12}</code>.</p>' +
+    '<ul><li>After a dismissal one further appeal about the same entry is accepted.</li>' +
+    '<li>After two dismissals in 30 days the answer says when the entry reopens for appeals (<code>reopens</code>, a time) and how many days that is (<code>retryAfterDays</code>).</li>' +
+    '<li>A dismissal with the reason <code>not_an_appeal</code> does not count.</li></ul>' +
+    '<h4>Answers</h4><p><code>400 bad subject</code>, <code>400 bad grounds</code>, <code>400 bad contact</code>, <code>404 not listed</code>, <code>429 slow down</code>.</p><p>The page for people is <a href="/appeal">Contest a listing</a>.</p>') +
+  ep('GET', '/api/v1/transparency', '<p>Counts of what the reviewers did in the last 90 days. No IDs and no names.</p><ul>' +
+    '<li>Decisions by kind, by category and by reason, appeals, active reviewers and the queue.</li>' +
+    '<li><code>decisions</code> has <code>blocked</code> (new listings), <code>notBlocked</code>, <code>removed</code>, <code>restored</code>, <code>recategorised</code> and <code>reverted</code>.</li>' +
+    '<li><code>reasons</code> counts every reason together. <code>reasonsNotListed</code> and <code>reasonsKept</code> split them into why something is not on the list and why an appealed entry stayed.</li>' +
+    '<li><code>oldestAppealDays</code> and <code>oldestApplicationDays</code> are whole days, or <code>null</code> when nothing is waiting.</li></ul>' +
+    '<p>The page for people is <a href="/transparency">Transparency</a>.</p>') +
+  '<h2 id="client">Writing another client</h2><p>GuardianTube (' + gtLink('/', 'its website') + ') is the first app to use the service, not the only possible one.</p><p>A browser extension, a phone app or a home network filter can use the same list. A good client:</p><ul>' +
   '<li>downloads the manifest, then the file, checks the SHA-256, and keeps its last good copy when anything fails;</li>' +
   '<li>asks no more often than every 10 minutes (GuardianTube asks about every 15), and sends <code>If-None-Match</code>;</li>' +
   '<li>treats an entry that has gone from the file as removed;</li>' +
@@ -532,21 +627,25 @@ call('backup/delete', {'id': backup_id})`);
   '<li>never sends titles, search words, watch history or anything about a child;</li>' +
   '<li>obeys <code>Retry-After</code>, and names itself in <code>client</code> and in its <code>User-Agent</code>;</li>' +
   '<li>credits the list as the <a href="/data">licence</a> asks.</li></ul>' +
-  '<h2 id="host">Running your own copy</h2><p>The service is one Cloudflare Worker with two D1 databases, and fits a free plan. ' +
-  'The code and a self-hosting guide are in the ' + out(sourceOf(c.env), 'repository') + '.' +
-  ' The licence is AGPL-3.0-only: if you run a changed copy for other people, you offer them your changes under the same licence. A copy names its own operator, contact and source address through three settings (<code>OPERATOR</code>, <code>CONTACT</code>, <code>SOURCE_URL</code>), so that it never speaks in someone else\'s name.</p>' +
-  '<h2 id="contribute">Contributing</h2><p>' + 'Bug reports, fixes, tests, translations and wording changes are welcome in the ' + out(sourceOf(c.env), 'repository') + '. Open an issue first for anything large. Every change is reviewed before it is merged.' +
-  ' Please leave out anything personal, and never include a child\'s details. The <a href="/code-of-conduct">code of conduct</a> applies everywhere the project is discussed.</p>' +
+  '<h2 id="host">Running your own copy</h2><p>The service is one Cloudflare Worker with two D1 databases, and fits a free plan. The code and a self-hosting guide are in the ' + out(sourceOf(c.env), 'repository') + '.</p>' +
+  '<p>The licence is AGPL-3.0-only: if you run a changed copy for other people, you offer them your changes under the same licence.</p>' +
+  '<p>A copy names its own operator, contact and source address through three settings (<code>OPERATOR</code>, <code>CONTACT</code>, <code>SOURCE_URL</code>), so that it never speaks in someone else\'s name.</p>' +
+  '<h2 id="contribute">Contributing</h2><p>Bug reports, fixes, tests, translations and wording changes are welcome in the ' + out(sourceOf(c.env), 'repository') + '.</p>' +
+  '<ul><li>Open an issue first for anything large. Every change is reviewed before it is merged.</li>' +
+  '<li>Please leave out anything personal, and never include a child\'s details.</li>' +
+  '<li>The <a href="/code-of-conduct">code of conduct</a> applies everywhere the project is discussed.</li></ul>' +
   '<p>What you can do without the code: use the API, build a client, <a href="/apply">review</a>, or <a href="/security">report a security problem</a>.</p>' +
   '<h2 id="safe">How it is kept safe</h2><ul><li>Every page sends a strict content security policy: scripts and styles only from this site, no outside images, fonts or trackers.</li>' +
   '<li>An install code is stored only as a one-way hash, and a network address only as a salted hash.</li>' +
-  '<li>Reviewers sign in with their GitHub account: there are no reviewer passwords to steal or reset. Sessions are stored as hashes and end after 12 hours. Sign-in attempts are rate-limited. The owner has a break-glass password that works only when GitHub sign-in is switched off.</li>' +
+  '<li>Reviewers sign in with their GitHub account: there are no reviewer passwords to steal or reset.</li>' +
+  '<li>Sessions are stored as hashes and end after 12 hours. Sign-in attempts are rate-limited.</li>' +
+  '<li>The owner has a break-glass password that works only when GitHub sign-in is switched off.</li>' +
   '<li>Nothing is listed without a person\'s decision, and every decision is logged.</li></ul>' +
-  next([['/api-docs/reference', 'Reference'], ['/data', 'Open data'], ['/status', 'Service status'], ['/security', 'Report a security problem']]),
+  next([['/api-docs/reference', 'Reference'], ['/data', 'Open data'], ['/status', 'Service status'], ['/security', 'Report a security problem']]) + '</div>',
   { here: '/api-docs', head: 'For developers', desc: 'The GuardianSupportBlock API: endpoints, examples in curl, JavaScript and Python, rate limits, CORS, the versioning promise and how to write another client.' });
 }
 
-const docsPage = (c, title, here, main, desc, head) => html(c, title, docsNav(here) + main, { here, head, desc });
+const docsPage = (c, title, here, main, desc, head) => html(c, title, '<div class="docs-cols">' + docsNav(here) + main + '</div>', { here, head, desc });
 async function referencePage(c) {
   const p = await pub();
   const doc = p.openapi(c.origin, c.env);

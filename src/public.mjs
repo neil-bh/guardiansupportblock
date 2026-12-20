@@ -4,7 +4,7 @@
 import { CATEGORIES, CATEGORY_NAMES, DAY_MS, budget, sourceOf } from './common.mjs';
 import { LIMITS, MAX_BATCH, MAX_REPORT_BYTES } from './report.mjs';
 import { BACKUP_LIMITS, MAX_DATA, BACKUP_KEEP_MS } from './backup.mjs';
-import { LICENCE, LICENCE_URL, ATTRIBUTION } from './list.mjs';
+import { LICENCE, LICENCE_URL, ATTRIBUTION, ABOUT } from './list.mjs';
 import { AUTHOR, CONTACT_EMAIL, ACCENT } from './site.mjs';
 
 export const VERSION_INFO = { api: 'v1', service: '1.0.0' };
@@ -136,8 +136,8 @@ export function openapi(origin, env = {}) {
     ' channels or videos nobody has reported before per network, and ' + L.newSubjectsDaily + ' for the whole service (word reports: ' + L.newWordVideosNetworkDaily +
     ' new videos per network, ' + L.newWordVideosDaily + ' for the service; over that they are left out and counted in `skipped`, not refused). ' +
     'A network is one IPv4 address or one IPv6 /64. One wider allocation (an IPv4 /24, an IPv6 /48) may bring ' + L.newSubjectsWideDaily +
-    ' channels or videos nobody has reported before per day. The service also has a daily budget of ' + budget(env, 0)[1] + ' written rows from public routes, counted as the database bills them (a report is about 3 rows, each counter 2), of which one network may use a fifth and one allocation a quarter: ' +
-    'when it is spent, every public write answers 429 with Retry-After set to the next UTC midnight (the list can still be read). ' +
+    ' channels or videos nobody has reported before per day. The service also has a daily budget of ' + budget(env, 0)[1] + ' written rows from public routes, counted as the database bills them (a report is about 3 rows, each counter 2). Of this, one network may use a fifth and one allocation a quarter. ' +
+    'When it is spent, every public write answers 429 with Retry-After set to the next UTC midnight (the list can still be read). ' +
     'Sending again a report that is already stored unchanged (within a day) costs nothing, stores nothing and is not counted against any limit. Over a limit the answer is 429 with Retry-After and nothing from the request is stored: send the same request again later.';
   const backupId = { type: 'string', pattern: '^[0-9a-f]{64}$', description: 'Derived on the device from the restore code; the service stores only its SHA-256.' };
   const backupErrors = (extra = {}) => withWriteErrors({
@@ -147,6 +147,22 @@ export function openapi(origin, env = {}) {
   const listFile = (summary, description, schema, example) => ({ get: { tags: ['List'], summary, description, operationId: summary.replace(/[^A-Za-z]+/g, '_').toLowerCase(),
     parameters: [{ name: 'If-None-Match', in: 'header', required: false, schema: { type: 'string' }, description: 'The ETag of the copy you hold.' }],
     responses: { '200': answer('The file.', schema, example, { ...CORS_HEADER, ...ETAG }), '304': { description: 'Your copy is current (no body).', headers: ETAG } } } });
+  // Example answers for the three that had none: built from the same lists the handlers use, so a key cannot be missing.
+  const zero = (keys) => Object.fromEntries(keys.map((k) => [k, 0]));
+  const entryEx = { action: 'block', categories: ['violence_horror'] };
+  const exportEx = { schema: 1, version: 'pool-0123456789ab', generated: '2026-12-18T08:50:00.000Z', licence: LICENCE, licenceUrl: LICENCE_URL, attribution: ATTRIBUTION, about: ABOUT,
+    source: origin + '/list/rules-v1.json', code: null, channels: { UCaaaaaaaaaaaaaaaaaaaaaa: entryEx }, videos: {} };
+  const transparencyEx = { days: 90, generated: '2026-12-18T09:00:00.000Z', decisions: { blocked: 12, notBlocked: 5, removed: 1, restored: 0, recategorised: 2, reverted: 0 },
+    byCategory: { ...zero(CATEGORIES), [CATEGORIES[0]]: 7, [CATEGORIES[1]]: 5 }, reasons: { ...zero(Object.keys(REASONS)), duplicate: 3, not_unsuitable: 2 },
+    reasonsNotListed: { ...zero(REASONS_FOR.reject), duplicate: 3, not_unsuitable: 2 }, reasonsKept: zero(REASONS_FOR.dismissed),
+    disputes: { open: 1, upheld: 0, dismissed: 2 }, moderators: 4, queue: { waiting: 6, oldestDays: 3 }, oldestAppealDays: 2, oldestApplicationDays: null };
+  const day = (d, uptime, samples) => ({ day: d, uptime, samples });
+  const part = (name, days) => ({ name, status: 'up', uptime: 100, days });
+  const historyEx = { ok: true, days: 90, generated: '2026-12-18T09:00:00.000Z', status: 'up', components: {
+    website: part('Website', [day('2026-12-17', 100, 288), day('2026-12-18', 100, 108)]), api: part('API', [day('2026-12-17', 100, 288), day('2026-12-18', 100, 108)]),
+    list: part('Shared list', [day('2026-12-17', 100, 288), day('2026-12-18', 100, 108)]), reports: part('Report intake', [day('2026-12-17', 100, 288), day('2026-12-18', 100, 108)]) },
+    incidents: [{ id: 1, component: 'api', kind: 'incident', state: 'resolved', title: 'Slow answers', body: 'Answers were slow for a short time.', started: '2026-12-10T09:00:00.000Z',
+      updated: '2026-12-10T09:40:00.000Z', ended: '2026-12-10T09:40:00.000Z' }] };
   const paths = {
     '/list/manifest.json': listFile('The list manifest', 'Small. Ask for this first, and no more often than every 10 minutes (it is cached that long). ' +
       'When `version` differs from the list you hold, fetch `file` from the same folder and check its SHA-256 against `sha256` before using it.', ref('Manifest'),
@@ -155,7 +171,7 @@ export function openapi(origin, env = {}) {
     '/list/rules-v1.json': listFile('The published list', 'Every listed channel and video with its category. `schema` is 1 and stays 1: fields are only ever added, so ignore any you do not know. ' +
       'Licence ' + LICENCE + ': credit "' + ATTRIBUTION + '".', ref('Rules'),
       { schema: 1, version: 'pool-0123456789ab', licence: LICENCE, attribution: ATTRIBUTION, about: 'What a listing means.', channels: { UCaaaaaaaaaaaaaaaaaaaaaa: { action: 'block', categories: ['violence_horror'] } }, videos: {} }),
-    '/list/export.json': listFile('The list as a JSON download', 'The same entries as rules-v1.json with the licence, the attribution text and when it was generated.', ref('Export')),
+    '/list/export.json': listFile('The list as a JSON download', 'The same entries as rules-v1.json with the licence, the attribution text and when it was generated.', ref('Export'), exportEx),
     '/list/export.csv': { get: { tags: ['List'], summary: 'The list as a CSV download', operationId: 'the_list_as_csv',
       parameters: [{ name: 'If-None-Match', in: 'header', required: false, schema: { type: 'string' }, description: 'The ETag of the copy you hold.' }],
       description: 'Lines starting with # give the licence, attribution and generated time; then a header row `type,id,action,categories` (categories separated by a space).',
@@ -168,13 +184,13 @@ export function openapi(origin, env = {}) {
         time: '2026-12-18T09:00:00.000Z', source: null, software: 'GuardianSupportBlock', openRegistrations: true, updatedAt: '2026-12-18T08:50:00.000Z' }, CORS_HEADER) } } },
     '/api/v1/status/history': { get: { tags: ['Service'], summary: 'Service health over the last 90 days', operationId: 'statusHistory',
       description: 'For each part of the service (`website`, `api`, `list`, `reports`): its state now, its uptime over 90 days and one figure per day, from checks the service makes on itself every five minutes. `uptime` is a percentage, or null when there were no checks. A day with no checks has `samples` 0. Also the latest incident notes the owner wrote. Cached for a minute. A check made from inside the service cannot see a failure of the platform it runs on.',
-      responses: { '200': answer('The history.', ref('StatusHistory'), undefined, CORS_HEADER) } } },
+      responses: { '200': answer('The history.', ref('StatusHistory'), historyEx, CORS_HEADER) } } },
     '/status.atom': { get: { tags: ['Service'], summary: 'Incident notes as an Atom feed', operationId: 'statusFeed',
       description: 'The latest incident notes, newest first. Cached for a minute.',
       responses: { '200': { description: 'An Atom 1.0 feed.', headers: CORS_HEADER, content: { 'application/atom+xml': { schema: { type: 'string' } } } } } } },
     '/api/v1/transparency': { get: { tags: ['Service'], summary: 'What the reviewers did in the last 90 days, in numbers', operationId: 'transparency',
       description: 'Counts only: no IDs and no names. Cached for 10 minutes.',
-      responses: { '200': answer('The counts.', ref('Transparency'), undefined, CORS_HEADER) } } },
+      responses: { '200': answer('The counts.', ref('Transparency'), transparencyEx, CORS_HEADER) } } },
     '/api/v1/openapi.json': { get: { tags: ['Service'], summary: 'This document', operationId: 'openapiV1', description: 'Also served at /openapi.json.',
       responses: { '200': answer('OpenAPI 3.1.', { type: 'object' }, undefined, CORS_HEADER) } } },
     '/api/v1/report': { post: { tags: ['Reports'], summary: 'Report a channel or video, or withdraw a report', operationId: 'report',

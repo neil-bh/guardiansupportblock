@@ -558,3 +558,112 @@ test('scheduled(): any */5 string checks, only the daily string tidies, anything
   assert.match(said, /unknown cron/);
   await cron(e, '17 3 * * *'); assert.equal(count(e, 'SELECT COUNT(*) AS n FROM rate'), 0, 'the daily string tidies');
 });
+
+// ---------- the reference's examples, its links, and the guide's Errors table ----------
+// A small JSON Schema check, enough for this API's description: type, const, enum, pattern, bounds, required, properties,
+// items, additionalProperties, allOf and oneOf. $ref is followed inside the document.
+function valid(doc, schema, v, where = '$') {
+  const fail = (why) => { throw new Error(where + ': ' + why); };
+  if (schema.$ref) return valid(doc, doc.components.schemas[schema.$ref.split('/').pop()], v, where);
+  if (schema.allOf) { for (const s of schema.allOf) valid(doc, s, v, where); }
+  if (schema.oneOf) {
+    const hits = schema.oneOf.filter((s) => { try { valid(doc, s, v, where); return true; } catch (e) { return false; } });
+    if (!hits.length) fail('matches none of oneOf');
+  }
+  if (schema.const !== undefined && v !== schema.const) fail('const');
+  if (schema.enum && !schema.enum.includes(v)) fail('enum ' + JSON.stringify(v));
+  const types = [].concat(schema.type || []);
+  const is = (t) => (t === 'null' ? v === null : t === 'array' ? Array.isArray(v) : t === 'object' ? v !== null && typeof v === 'object' && !Array.isArray(v) : t === 'integer' ? Number.isInteger(v) : t === 'number' ? typeof v === 'number' : typeof v === t);
+  if (types.length && !types.some(is)) fail('type ' + types.join('|') + ' for ' + JSON.stringify(v));
+  if (typeof v === 'string') {
+    if (schema.pattern && !new RegExp(schema.pattern).test(v)) fail('pattern');
+    if (schema.maxLength !== undefined && v.length > schema.maxLength) fail('maxLength');
+    if (schema.minLength !== undefined && v.length < schema.minLength) fail('minLength');
+  }
+  if (typeof v === 'number' && schema.minimum !== undefined && v < schema.minimum) fail('minimum');
+  if (Array.isArray(v)) {
+    if (schema.minItems !== undefined && v.length < schema.minItems) fail('minItems');
+    if (schema.maxItems !== undefined && v.length > schema.maxItems) fail('maxItems');
+    if (schema.items) v.forEach((x, i) => valid(doc, schema.items, x, where + '[' + i + ']'));
+  }
+  if (v && typeof v === 'object' && !Array.isArray(v)) {
+    for (const k of schema.required || []) if (!(k in v)) fail('missing ' + k);
+    for (const [k, x] of Object.entries(v)) {
+      if (schema.properties && schema.properties[k]) valid(doc, schema.properties[k], x, where + '.' + k);
+      else if (schema.additionalProperties && typeof schema.additionalProperties === 'object') valid(doc, schema.additionalProperties, x, where + '.' + k);
+    }
+  }
+}
+
+test('every example request and response in the OpenAPI description is valid JSON that fits its schema', async () => {
+  const doc = await (await get(env({ PUBLIC_DISPUTES: '1' }), '/api/v1/openapi.json', { accept: 'application/json' })).json();
+  let seen = 0;
+  for (const [path, methods] of Object.entries(doc.paths)) for (const [verb, op] of Object.entries(methods)) {
+    const sent = op.requestBody && op.requestBody.content['application/json'];
+    if (sent) {
+      const values = sent.examples ? Object.values(sent.examples).map((e) => e.value) : [sent.example];
+      assert.ok(values.length && values.every((x) => x !== undefined), verb + ' ' + path + ' has an example request');
+      for (const x of values) { valid(doc, sent.schema, JSON.parse(JSON.stringify(x))); seen++; }
+    }
+    for (const [code, r] of Object.entries(op.responses)) for (const [type, m] of Object.entries(r.content || {})) {
+      if (m.example === undefined) { assert.ok(!/^2/.test(code) || /atom|openapi/.test(path + type) || type === 'text/csv', verb + ' ' + path + ' ' + code + ' has no example'); continue; }
+      if (type === 'application/json') { valid(doc, m.schema, JSON.parse(JSON.stringify(m.example)), verb + ' ' + path + ' ' + code); seen++; }
+    }
+  }
+  assert.ok(seen >= 25, 'checked ' + seen + ' examples');
+});
+
+test('the reference shows an example request and an example response under each endpoint, and every schema link has its target', async () => {
+  const e = env({ PUBLIC_DISPUTES: '1' });
+  const doc = await (await get(e, '/api/v1/openapi.json', { accept: 'application/json' })).json();
+  const body = await text(e, '/api-docs/reference');
+  const cards = body.split('<section class="endpoint" id="').slice(1).filter((c) => !c.startsWith('schema-'));
+  assert.equal(cards.length, Object.values(doc.paths).reduce((n, m) => n + Object.keys(m).length, 0));
+  for (const card of cards) assert.ok(card.includes('<h4>Example request</h4>'), 'example request: ' + card.slice(0, 40));
+  const withExample = Object.values(doc.paths).flatMap((m) => Object.values(m)).filter((op) => Object.entries(op.responses).some(([c, r]) => /^2/.test(c) && Object.values(r.content || {}).some((x) => x.example !== undefined))).length;
+  assert.ok(withExample >= 13 && body.split('<h4>Example response</h4>').length - 1 === withExample, 'example responses: ' + withExample);
+  // a response example is the JSON the description carries, shown as it is
+  const status = body.slice(body.indexOf('id="status"'));
+  assert.ok(status.includes('&quot;list&quot;: {'), 'the status example is shown');
+  const ids = new Set([...body.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
+  const links = [...body.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]);
+  assert.ok(links.filter((l) => l.startsWith('schema-')).length >= 20, 'schema links are there');
+  for (const l of links) assert.ok(ids.has(l), 'anchor exists: #' + l);
+  assert.ok(body.includes('<a href="#schema-ReportAccepted">ReportAccepted</a>'));
+  assert.ok(body.includes('<a href="#schema-SingleReport">SingleReport</a> or <a href="#schema-BatchReport">BatchReport</a>'));
+});
+
+test('the contents sit beside the page on the guide and the reference, as a labelled nav, and no paragraph there runs long', async () => {
+  const e = env({ PUBLIC_DISPUTES: '1' });
+  for (const path of ['/api-docs', '/api-docs/reference']) {
+    const body = await text(e, path);
+    assert.ok(body.includes('<div class="docs-cols"><nav class="docs-nav"'), path);
+    assert.equal((body.match(/<nav class="toc" aria-label="On this page">/g) || []).length, 1, path);
+    for (const p of body.matchAll(/<p(?: [^>]*)?>(.*?)<\/p>/gs)) assert.ok(p[1].replace(/<[^>]+>/g, '').length <= 420, path + ' long paragraph: ' + p[1].slice(0, 60));
+  }
+  const css = await text(e, '/assets/style.css');
+  assert.match(css, /@media \(min-width: 72rem\) \{[^@]*\.docs-cols > \.toc \{[^}]*position: sticky; top: 1rem/);
+  const guide = await text(e, '/api-docs');
+  const order = ['conventions', 'authentication', 'errors', 'limits'].map((id) => guide.indexOf('<li><a href="#' + id + '">'));
+  assert.ok(order.every((n, i) => n > 0 && (i === 0 || n > order[i - 1])), 'On this page lists Conventions, Authentication, Errors, Rate limits in order');
+  for (const say of ['Public calls', 'Reviewer area', 'Owner area', 'Sign in with GitHub at']) assert.ok(guide.includes(say), say);
+});
+
+test('the guide\'s Errors table names every error string the handlers can send, and each one is a real string', async () => {
+  const guide = await text(env(), '/api-docs');
+  const table = guide.slice(guide.indexOf('<h2 id="errors">'), guide.indexOf('<h2 id="limits">'));
+  const named = new Set([...table.matchAll(/<code>([a-z][a-z ]+)<\/code>/g)].map((m) => m[1]));
+  const found = new Set();
+  for (const f of ['report.mjs', 'backup.mjs', 'common.mjs', 'worker.mjs']) for (const m of sql('src/' + f).matchAll(/error: '([^']+)'/g)) found.add(m[1]);
+  found.add('not from this site');   // the reviewer pages (src/admin.mjs), in the same refusal
+  assert.ok(found.size >= 30, 'found ' + found.size + ' error strings');
+  assert.deepEqual([...found].filter((x) => !named.has(x)), [], 'in a handler, missing from the Errors table');
+  const code = (f) => sql('src/' + f);
+  const real = [...named].filter((x) => !/^(bad json|retry|slow down)$/.test(x) && x.split(' ').length < 6);
+  for (const x of ['bad json', 'slow down', 'https only', 'method not allowed', 'server error', 'not configured', 'backups are full', 'recently decided', 'already open']) assert.ok(named.has(x), x);
+  for (const x of real.filter((n) => n.includes(' '))) {
+    assert.ok(['report.mjs', 'backup.mjs', 'common.mjs', 'worker.mjs', 'admin.mjs'].some((f) => code(f).includes("'" + x + "'")), 'a string the table names but no handler sends: ' + x);
+  }
+  assert.match(table, /<th scope="row" class="n">429<\/th>/);
+  assert.ok(table.includes('Retry-After') && table.includes('{"error":"slow down","retryAfter":3600,"limit":"reports_network"}') || table.includes('&quot;retryAfter&quot;:3600'));
+});
