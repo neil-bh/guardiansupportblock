@@ -5,7 +5,11 @@ reviewer applications) and a private admin API for reviewers. This page is a gui
 service itself**:
 
 - `GET /openapi.json` (also `/api/v1/openapi.json`): the OpenAPI 3.1 description of every public route.
-- `GET /api-docs`: a page for people with examples, written alongside the spec (the spec is the contract).
+- `GET /api-docs`: a page for people, written alongside the spec (the spec is the contract). Its tabs are:
+  - **Guide:** quick start, versioning, conventions, authentication, errors and rate limits.
+  - **Reference:** every endpoint with parameters, answers, an example request and an example response.
+  - **Types:** the schemas and identifiers.
+  - **Run your own**, **Changelog**, **Status** and **Contributing**.
 
 If this page and the served spec disagree, the spec wins; please report the difference.
 
@@ -27,6 +31,34 @@ and is safe to poll sparingly. `source` is where the running copy's source can b
 - Error bodies are always JSON `{ "error": "<short message>" }`; 429 also carries `retryAfter` (seconds), `limit` (the
   name of the limit that refused) and a `Retry-After` header. Treat the message text as for humans and the HTTP status as the contract.
 - Known paths answer other methods with 405 and an `Allow` header; unknown paths 404.
+
+## Authentication
+
+The public API has no keys, tokens or sign-up. Anyone may read the list, the status and the figures, and send a
+report or a backup call, within the rate limits.
+
+| Area | How you get in | What it covers |
+|---|---|---|
+| Public calls | Nothing: no key and no account. | The list files, `/api/v1/status`, `/api/v1/transparency`, reports, backups and appeals. |
+| Reviewer area | Sign in with GitHub at `/moderate`, after an application is approved. The session cookie ends after 12 hours. | The reviewer pages and the `/admin/` calls behind them. Outside the v1 contract. |
+| Owner area | The same GitHub sign-in, as the owner. The owner's own tools can also send a private token, and a break-glass password works only while GitHub sign-in is switched off. | Reviewer accounts, appeals, incident notes and settings. Outside the v1 contract. |
+
+## Errors
+
+Every error is JSON, with a 4xx or 5xx status and a fixed string in `error`:
+
+```json
+{ "error": "bad category" }
+```
+
+- Act on the status and the string. The strings do not change within v1, and a string you do not know is still an error.
+- A `429` also carries `retryAfter` (seconds), `limit` (the name of the limit that refused) and a `Retry-After` header.
+- A `409 recently decided` adds `reopens` and `retryAfterDays`. A `503 backups are full` carries a `Retry-After` of one day.
+- After a `429`, wait at least the `Retry-After` time and send the same request again. Nothing from the refused
+  request was stored, and it used up no allowance.
+
+The full table of every error string, with what it means and what to do, is on the Guide tab of `/api-docs#errors`.
+A test checks that the table covers every `error:` string in the handlers.
 
 ## Reading the list (writing another client)
 
