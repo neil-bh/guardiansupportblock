@@ -15,7 +15,8 @@ const PATHS = {
   people: 'M9 11a3 3 0 1 0 0-6a3 3 0 0 0 0 6z M3 20v-1a5 5 0 0 1 10 0v1 M16 5.5a3 3 0 0 1 0 5.5 M18 14a5 5 0 0 1 3 5v1',
   history: 'M4 12a8 8 0 1 0 2.5-5.8 M4 4v4h4 M12 8v4l3 2',
   help: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1 1-1.1 1.8 M12 17v.01',
-  out: 'M10 4H5v16h5 M15 8l4 4-4 4 M19 12H9'
+  out: 'M10 4H5v16h5 M15 8l4 4-4 4 M19 12H9',
+  check: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z M8 12.5l3 3 5-6'
 };
 export const icon = (name) => '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="' + PATHS[name] + '"/></svg>';
 
@@ -41,8 +42,13 @@ export function headerEnd(me, here) {
   const name = me.displayName || me.username, n = Math.max(0, Number(me.unread) || 0);
   const cur = (href) => (href === here ? ' aria-current="page"' : '');
   const row = (href, label, ico, extra) => '<a role="menuitem" class="mi" href="' + href + '"' + cur(href) + '>' + icon(ico) + '<span>' + label + '</span>' + (extra || '') + '</a>';
-  const bell = '<a class="bell" href="/moderate/notifications"' + cur('/moderate/notifications') + ' aria-label="Notifications' + (n ? ', ' + n + ' unread' : '') + '">' + icon('bell') +
-    '<span class="bell-n" data-unread' + (n ? '' : ' hidden') + '>' + (n ? countText(n) : '') + '</span></a>';
+  // The bell is a real link to the full page (it works without script); with script the same element opens the panel below it.
+  const bell = '<div class="bellwrap"><a class="bell" id="bell" href="/moderate/notifications"' + cur('/moderate/notifications') + ' aria-haspopup="dialog" aria-expanded="false" aria-controls="bellpanel" aria-label="Notifications' + (n ? ', ' + n + ' unread' : '') + '">' + icon('bell') +
+    '<span class="bell-n" data-unread' + (n ? '' : ' hidden') + '>' + (n ? countText(n) : '') + '</span></a>' +
+    '<div class="bellpanel" id="bellpanel" role="dialog" aria-label="Notifications" tabindex="-1" hidden>' +
+    '<div class="bp-head"><h2 class="bp-title">Notifications</h2><button type="button" class="bp-all" id="bp-all" disabled>Mark all as read</button></div>' +
+    '<div class="bp-body" id="bp-body" aria-live="polite"></div>' +
+    '<div class="bp-foot"><a href="/moderate/notifications">See all notifications</a></div></div></div>';
   const menu = '<div class="avwrap"><button type="button" class="avbtn" id="avbtn" aria-haspopup="menu" aria-expanded="false" aria-controls="avmenu" aria-label="Account menu for ' + esc(name) + '">' + avatar(name) + '</button>' +
     '<div class="avmenu" id="avmenu" role="menu" aria-label="Account" hidden>' +
     '<div class="avhead">' + avatar(name, true) + '<div class="avwho"><span class="avsub">Signed in as</span><strong class="avname">' + esc(name) + '</strong><span class="avrole ' + (me.role === 'owner' ? 'owner' : 'rev') + '">' + roleName(me) + '</span></div></div>' +

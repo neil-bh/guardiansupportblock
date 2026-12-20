@@ -327,3 +327,146 @@ test('/apply shows the same GitHub sign-in card as /moderate', async () => {
   assert.match(main, /<a class="ghbtn" id="gh-apply" href="\/auth\/github\?intent=apply"><svg[\s\S]*<span>Continue with GitHub<\/span><\/a>/);
   assert.match(main, /We only read your GitHub username, number and account age\./);
 });
+
+// ---------- the bell's pull-out panel ----------
+test('the bell is still a link to the full page, and carries the dialog attributes and a hidden panel for the script', async () => {
+  const e = env();
+  const oc = await ownerCookie(e);
+  const html = await (await page(e, '/moderate', oc)).text();
+  const bell = html.match(/<a class="bell"[^>]*>/)[0];
+  assert.match(bell, /href="\/moderate\/notifications"/, 'no script: still a link');
+  assert.match(bell, /aria-haspopup="dialog"/); assert.match(bell, /aria-expanded="false"/); assert.match(bell, /aria-controls="bellpanel"/);
+  assert.match(html, /id="bellpanel" role="dialog" aria-label="Notifications"[^>]* hidden>/);
+  assert.match(html, /Mark all as read/); assert.match(html, /<a href="\/moderate\/notifications">See all notifications<\/a>/);
+  assert.doesNotMatch(html, /<[^>]+ style=/);
+});
+
+test('site.js has the panel code, no eval and no inline style, and the relative time reads as people say it', async () => {
+  const { SITE_JS } = await import('../src/assets.mjs');
+  new vm.Script(SITE_JS);
+  for (const say of ['bellpanel', '/admin/notifications', "'x-gsb'", "'Escape'", 'Could not load. Try again']) assert.ok(SITE_JS.includes(say), say);
+  assert.doesNotMatch(SITE_JS, /\beval\(|new Function|innerHTML|\.style\b|setAttribute\('style'/);
+  const ctx = { document: { getElementById: () => null, documentElement: {}, querySelectorAll: () => [] }, window: {} };
+  vm.runInNewContext(SITE_JS, ctx);
+  const ago = ctx.window.gsbAgo, t = 1000000000000;
+  assert.equal(ago(t, t + 20000), 'Just now');
+  assert.equal(ago(t, t + 5 * 60000), '5 min ago');
+  assert.equal(ago(t, t + 60 * 60000), '1 hour ago');
+  assert.equal(ago(t, t + 3 * 3600000), '3 hours ago');
+  assert.equal(ago(t, t + 2 * 86400000), '2 days ago');
+  assert.equal(ago(t, t + 40 * 86400000), '1 month ago');
+  assert.equal(ago(t, t - 5000), 'Just now');
+});
+
+// ---------- the panel's own code, fed with what the real handler returns ----------
+// A very small DOM: enough for the bell code to build rows, so the test can read back what a person would see.
+function stubDom() {
+  const byId = {}, listeners = {};
+  class Node {
+    constructor(tag) { this.tag = tag; this.children = []; this.attrs = {}; this.className = ''; this.hidden = false; this.disabled = false; this.parent = null; this.handlers = {}; this._text = ''; }
+    get textContent() { return this._text + this.children.map((c) => c.textContent).join(''); }
+    set textContent(v) { this._text = String(v); this.children = []; }
+    get firstChild() { return this.children[0] || null; }
+    appendChild(c) { c.parent = this; this.children.push(c); return c; }
+    removeChild(c) { this.children = this.children.filter((x) => x !== c); return c; }
+    setAttribute(k, v) { this.attrs[k] = String(v); if (k === 'id') byId[v] = this; }
+    getAttribute(k) { return k in this.attrs ? this.attrs[k] : null; }
+    removeAttribute(k) { delete this.attrs[k]; }
+    addEventListener(t, f) { (this.handlers[t] = this.handlers[t] || []).push(f); }
+    get classList() { const n = this; return { contains: (c) => n.className.split(' ').includes(c), remove: (c) => { n.className = n.className.split(' ').filter((x) => x && x !== c).join(' '); } }; }
+    all(test, out = []) { for (const c of this.children) { if (test(c)) out.push(c); c.all(test, out); } return out; }
+    querySelectorAll(sel) { const cls = sel.replace(/^\./, '').split('.'); return this.all((n) => cls.every((c) => n.classList.contains(c))); }
+    querySelector(sel) { return this.querySelectorAll(sel)[0] || null; }
+    contains(n) { for (let x = n; x; x = x.parent) if (x === this) return true; return false; }
+    focus() { doc.activeElement = this; }
+    set href(v) { this.attrs.href = v; } get href() { return this.attrs.href; }
+  }
+  const doc = { activeElement: null, documentElement: {}, body: new Node('body'),
+    createElement: (t) => new Node(t), createElementNS: (ns, t) => new Node(t),
+    getElementById: (id) => byId[id] || null, querySelectorAll: () => [],
+    addEventListener: (t, f) => { (listeners[t] = listeners[t] || []).push(f); } };
+  doc.activeElement = doc.body;
+  const mk = (id, tag = 'div') => { const n = new Node(tag); n.setAttribute('id', id); return n; };
+  mk('bell', 'a'); mk('bellpanel'); mk('bp-body'); mk('bp-all', 'button');
+  byId.bellpanel.hidden = true;
+  return { doc, byId, Node };
+}
+const flush = () => new Promise((r) => setTimeout(r, 20));
+async function openPanel(fetchImpl) {
+  const { SITE_JS } = await import('../src/assets.mjs');
+  const dom = stubDom();
+  const ctx = { document: dom.doc, window: {}, location: { pathname: '/moderate', hash: '' }, fetch: fetchImpl, JSON, Date, Math, Promise, Number, String, Array };
+  vm.runInNewContext(SITE_JS, ctx);
+  const bell = dom.byId.bell;
+  bell.handlers.click[0]({ preventDefault() {}, button: 0 });
+  await flush();
+  return { ...dom, ctx, bell, panel: dom.byId.bellpanel, body: dom.byId['bp-body'] };
+}
+const rows = (body) => body.querySelectorAll('.bp-item');
+const rowText = (r) => r.querySelector('.bp-t').textContent;
+
+test('the panel shows what the real /admin/notifications answers: href, key, two-line text, unread dot, and the Earlier order', async () => {
+  const e = env();
+  const oc = await ownerCookie(e);
+  for (let i = 1; i <= 5; i++) assert.equal((await post(e, oc, 'post', { title: 'News ' + i, text: 'Line two of news ' + i })).status, 200);
+  const first = await items(e, oc);
+  assert.equal(first.items.length, 5, 'the real handler gives five announcements');
+  for (const it of first.items.slice(0, 4)) assert.equal((await post(e, oc, 'read', { key: it.key })).status, 200);
+  const feed = await items(e, oc);
+  assert.equal(feed.unread, 1);
+  for (const it of feed.items) assert.ok(it.key && it.title, 'real items have a key and a title');
+  // Give the read ones distinct, out-of-order times (the panel must sort them), and one real row a same-page link.
+  const readItems = feed.items.filter((i) => i.read);
+  [4000, 1000, 3000, 2000].forEach((d, i) => { readItems[i].ts = NOW - d; });
+  const unreadItem = feed.items.find((i) => !i.read);
+  unreadItem.href = '/moderate#history'; unreadItem.kind = 'queue'; unreadItem.tone = 'action';
+  const expectEarlier = readItems.slice().sort((a, b) => b.ts - a.ts).slice(0, 3).map((i) => i.key);
+  let calls = [];
+  const p = await openPanel((u, o) => { calls.push(u); return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(feed) }); });
+  assert.equal(calls[0], '/admin/notifications');
+  const all = rows(p.body);
+  const unread = all.filter((r) => r.classList.contains('unread'));
+  assert.deepEqual(unread.map((r) => r.getAttribute('data-key')), [unreadItem.key]);
+  const q = unread[0];
+  assert.equal(q.tag, 'a'); assert.equal(q.href, '/moderate#history'); assert.ok(q.classList.contains('tone-action'));
+  assert.equal(rowText(q), unreadItem.title); assert.equal(q.querySelector('.bp-x').textContent, unreadItem.text);
+  assert.ok(q.querySelector('.bp-dot'), 'unread dot'); assert.equal(q.getAttribute('aria-label'), 'Unread: ' + unreadItem.title);
+  assert.equal(all.length, 4, 'one unread and three earlier');
+  const later = p.body.querySelector('.bp-earlier');
+  assert.ok(later); assert.deepEqual(later.querySelectorAll('.bp-item').map((r) => r.getAttribute('data-key')), expectEarlier, 'Earlier: newest first, then cut to three (fix 4)');
+  assert.ok(later.querySelectorAll('.bp-item').every((r) => r.tag === 'button' && !r.classList.contains('unread')), 'announcements without a link are buttons, with no unread mark');
+  assert.equal(later.children[0].textContent, 'Earlier (3)');
+  assert.equal(p.ctx.document.activeElement !== p.ctx.document.body, true, 'focus is not lost after drawing (fix 5)');
+});
+
+test('the panel sorts the read items newest first BEFORE keeping three, and an empty panel keeps focus', async () => {
+  const t = Date.now();
+  const mkr = (k, ts) => ({ key: k, kind: 'announcement', tone: 'info', title: k, text: '', read: true, ts });
+  const p = await openPanel(() => Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ unread: 0, items: [mkr('old1', t - 5000), mkr('old2', t - 4000), mkr('old3', t - 3000), mkr('new', t)] }) }));
+  assert.ok(p.body.querySelectorAll('.bp-item').some((r) => r.getAttribute('data-key') === 'new'), 'the newest read item is not cut off');
+  assert.equal(p.body.querySelectorAll('.bp-item').length, 3);
+  const empty = await openPanel(() => Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ unread: 0, items: [] }) }));
+  assert.match(empty.body.textContent, /You are all caught up/);
+  assert.equal(empty.ctx.document.activeElement, empty.panel, 'the panel itself holds focus when there are no rows');
+});
+
+test('a 401 on the panel says Signed out and links to /moderate instead of offering a retry', async () => {
+  const p = await openPanel(() => Promise.resolve({ ok: false, status: 401, json: () => Promise.resolve({}) }));
+  const a = p.body.querySelector('.bp-retry');
+  assert.equal(a.tag, 'a'); assert.equal(a.href, '/moderate'); assert.equal(a.textContent, 'Signed out. Sign in again');
+  const bad = await openPanel(() => Promise.resolve({ ok: false, status: 500, json: () => Promise.resolve({}) }));
+  assert.equal(bad.body.querySelector('.bp-retry').tag, 'button'); assert.equal(bad.body.querySelector('.bp-retry').textContent, 'Could not load. Try again');
+});
+
+test('clicking a row to another place on this page sets the hash and closes the panel; /moderate listens for hashchange', async () => {
+  const t = Date.now();
+  const feed = { unread: 1, items: [{ key: 'w:1', kind: 'weekly', tone: 'info', title: 'W', text: '', href: '/moderate#history', read: false, ts: t }] };
+  const p = await openPanel((u, o) => Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(u === '/admin/notifications' ? feed : { unread: 0 }) }));
+  const row = rows(p.body)[0]; row.pathname = '/moderate'; row.hash = '#history';
+  let prevented = false;
+  row.handlers.click[0]({ preventDefault() { prevented = true; } });
+  assert.ok(prevented); assert.equal(p.ctx.location.hash, '#history'); assert.equal(p.panel.hidden, true);
+  const mod = fs.readFileSync(__dirname + '/../src/moderate.mjs', 'utf8');
+  assert.match(mod, /addEventListener\('hashchange'/);
+  assert.match(mod, /function viewFromHash\(\)/, 'one reader of the hash, used at start-up and on change');
+});

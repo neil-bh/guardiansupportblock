@@ -287,6 +287,53 @@ header.top .hdr-end .mi-n { margin-left: auto; min-width: 1.4rem; padding: 0 .4r
   header.top .hdr-end { gap: 0; margin-left: auto; } header.top .hdr-end .bell, header.top .hdr-end button.avbtn { width: 2.6rem; height: 2.6rem; min-height: 2.6rem; }
   .nav-btn, button.nav-open { width: 2.6rem; height: 2.6rem; } }
 
+/* the bell's pull-out panel (src/header.mjs; behaviour in site.js) */
+header.top .hdr-end .bellwrap { position: relative; }
+header.top .hdr-end .bell[aria-expanded="true"] { background: var(--raised); color: var(--accent); }
+header.top .hdr-end .bellpanel { position: absolute; right: 0; top: calc(100% + .35rem); z-index: 31; display: flex; flex-direction: column; width: 22rem; max-width: calc(100vw - 1.5rem); max-height: 70vh; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow); color: var(--ink); animation: bp-in .16s ease-out; }
+header.top .hdr-end .bellpanel[hidden] { display: none; }
+header.top .hdr-end .bellpanel:focus { outline: none; }
+@keyframes bp-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { header.top .hdr-end .bellpanel { animation: none; } }
+.bp-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .35rem .5rem .35rem 1rem; border-bottom: 1px solid var(--line); }
+.bp-title { margin: 0; font-size: 1.05rem; font-weight: 700; }
+header.top .hdr-end .bp-all, header.top .hdr-end .bp-retry { min-height: 2.75rem; margin: 0; padding: 0 .7rem; border: 0; border-radius: 9px; background: none; color: var(--accent); font-size: .88rem; font-weight: 650; cursor: pointer; }
+header.top .hdr-end .bp-all:hover:not(:disabled), header.top .hdr-end .bp-retry:hover { background: var(--raised); }
+header.top .hdr-end .bp-all:disabled { color: var(--muted); opacity: .6; cursor: default; }
+.bp-body { overflow-y: auto; overscroll-behavior: contain; padding: .3rem; min-height: 4rem; }
+.bp-list { list-style: none; margin: 0; padding: 0; }
+.bp-item { display: grid; grid-template-columns: 2.2rem minmax(0, 1fr) .6rem; gap: .2rem .7rem; align-items: start; width: 100%; min-height: 2.75rem; margin: 0; padding: .65rem .6rem; border: 0; border-radius: 10px; background: none; color: var(--ink); font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+.bp-item:hover, .bp-item:focus-visible { background: var(--raised); color: var(--ink); }
+.bp-item.unread { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.bp-item.unread:hover, .bp-item.unread:focus-visible { background: color-mix(in srgb, var(--accent) 15%, var(--raised)); }
+.bp-ico { display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 50%; background: var(--raised); color: var(--accent); }
+.bp-item.tone-action .bp-ico { background: var(--accent); color: var(--on-accent); }
+header.top .hdr-end .bp-ico .ico { width: 1.1rem; height: 1.1rem; }
+.bp-txt { display: grid; gap: .1rem; min-width: 0; }
+.bp-t { font-weight: 700; font-size: .93rem; line-height: 1.3; overflow-wrap: anywhere; }
+.bp-item:not(.unread) .bp-t { font-weight: 600; color: var(--muted); }
+.bp-x { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--muted); font-size: .86rem; line-height: 1.35; overflow-wrap: anywhere; }
+.bp-when { color: var(--muted); font-size: .78rem; }
+.bp-dot { width: .6rem; height: .6rem; margin-top: .35rem; border-radius: 50%; background: var(--accent); }
+.bp-item:not(.unread) .bp-dot { visibility: hidden; }
+.bp-earlier { margin: .2rem 0 0; border-top: 1px solid var(--line); }
+.bp-earlier summary { display: flex; align-items: center; gap: .55rem; min-height: 2.75rem; padding: 0 .6rem; color: var(--muted); font-size: .85rem; font-weight: 650; cursor: pointer; list-style: none; }
+.bp-earlier summary::-webkit-details-marker { display: none; }
+.bp-earlier summary::before { content: ""; flex: none; width: .5rem; height: .5rem; margin: 0 .15rem; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform .15s; }
+.bp-earlier[open] summary::before { transform: rotate(45deg); }
+@media (prefers-reduced-motion: reduce) { .bp-earlier summary::before { transition: none; } }
+.bp-earlier summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 9px; }
+.bp-state { display: grid; justify-items: center; gap: .5rem; padding: 1.6rem 1rem; color: var(--muted); font-size: .92rem; text-align: center; }
+header.top .hdr-end .bp-state .ico { width: 2rem; height: 2rem; color: var(--accent); }
+.bp-state strong { color: var(--ink); }
+.bp-foot { border-top: 1px solid var(--line); padding: .25rem; }
+header.top .hdr-end .bp-foot a { display: flex; align-items: center; justify-content: center; min-height: 2.75rem; border-radius: 9px; color: var(--accent); font-size: .92rem; font-weight: 650; text-decoration: none; }
+header.top .hdr-end .bp-foot a:hover { background: var(--raised); }
+@media (max-width: 34rem) {
+  header.top .hdr-end .bellwrap { position: static; }
+  header.top .hdr-end .bellpanel { left: .5rem; right: .5rem; top: calc(100% + .1rem); width: auto; max-width: none; max-height: 75vh; }
+}
+
 /* tints and soft gradients */
 .tour { padding: 1.5rem; border-color: color-mix(in srgb, var(--accent) 30%, var(--edge)); background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 7%, var(--surface)), color-mix(in srgb, var(--keep) 5%, var(--surface))); }
 .tour-steps label { background: color-mix(in srgb, var(--surface) 80%, transparent); }
@@ -576,6 +623,140 @@ export const SITE_JS = String.raw`'use strict';
   var nav = document.getElementById('nav'), nb = document.getElementById('nav-open');
   if (nb) nb.addEventListener('click', function () { set(false); });
   btn.addEventListener('click', function () { if (nav && nb && nb.getAttribute('aria-expanded') === 'true') { nav.className = ''; nb.setAttribute('aria-expanded', 'false'); } });
+})();
+
+// The bell's pull-out panel (made by the server, see src/header.mjs). Without script the bell is a plain link to the full page;
+// with script the same link opens a panel under it with the unread notifications. Everything shown is put in with textContent.
+(function () {
+  function ago(ts, now) {
+    var s = Math.max(0, Math.round(((now === undefined ? Date.now() : now) - ts) / 1000));
+    if (s < 60) return 'Just now';
+    var m = Math.floor(s / 60); if (m < 60) return m + ' min ago';
+    var h = Math.floor(m / 60); if (h < 24) return h + (h === 1 ? ' hour ago' : ' hours ago');
+    var d = Math.floor(h / 24); if (d < 30) return d + (d === 1 ? ' day ago' : ' days ago');
+    if (d < 365) return Math.floor(d / 30) + (Math.floor(d / 30) === 1 ? ' month ago' : ' months ago');
+    return Math.floor(d / 365) + (Math.floor(d / 365) === 1 ? ' year ago' : ' years ago');
+  }
+  if (typeof window !== 'undefined') window.gsbAgo = ago;
+  var bell = document.getElementById('bell'), panel = document.getElementById('bellpanel');
+  if (!bell || !panel) return;
+  var body = document.getElementById('bp-body'), all = document.getElementById('bp-all');
+  var NS = 'http://www.w3.org/2000/svg', seq = 0;
+  var ICONS = { bell: 'M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z M10 21h4', history: 'M4 12a8 8 0 1 0 2.5-5.8 M4 4v4h4 M12 8v4l3 2', queue: 'M4 6h16 M4 12h16 M4 18h10',
+    help: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1 1-1.1 1.8 M12 17v.01',
+    people: 'M9 11a3 3 0 1 0 0-6a3 3 0 0 0 0 6z M3 20v-1a5 5 0 0 1 10 0v1 M16 5.5a3 3 0 0 1 0 5.5 M18 14a5 5 0 0 1 3 5v1', user: 'M12 4a4 4 0 1 0 0 8a4 4 0 0 0 0-8z M4.5 20a7.5 7.5 0 0 1 15 0z',
+    check: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z M8 12.5l3 3 5-6' };
+  var KIND = { announcement: 'bell', weekly: 'history', queue: 'queue', appeals: 'help', applications: 'people', overturned: 'user' };
+  function svg(name) {
+    var s = document.createElementNS(NS, 'svg'), p = document.createElementNS(NS, 'path');
+    s.setAttribute('class', 'ico'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); s.setAttribute('focusable', 'false');
+    p.setAttribute('d', ICONS[name] || ICONS.bell); s.appendChild(p); return s;
+  }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+  function clear() { while (body.firstChild) body.removeChild(body.firstChild); }
+  function setCount(n) {
+    n = Number(n) || 0;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-unread]'), function (e) { e.textContent = n > 99 ? '99+' : String(n); e.hidden = n === 0; });
+    bell.setAttribute('aria-label', 'Notifications' + (n ? ', ' + n + ' unread' : ''));
+    all.disabled = n === 0;
+  }
+  function post(path, data) {
+    return fetch(path, { method: 'POST', credentials: 'same-origin', keepalive: true, headers: { 'x-gsb': '1', 'content-type': 'application/json' }, body: JSON.stringify(data) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (o) { if (!r.ok) throw new Error(o.error || 'error ' + r.status); return o; }); });
+  }
+  function state(small) {
+    clear();
+    var d = el('div', 'bp-state'); d.setAttribute('role', 'status'); d.appendChild(el('span', '', small)); body.appendChild(d);
+  }
+  function failed(signedOut) {
+    clear();
+    var d = el('div', 'bp-state'), b; d.setAttribute('role', 'alert');
+    if (signedOut) { b = el('a', 'bp-retry', 'Signed out. Sign in again'); b.href = '/moderate'; }
+    else { b = el('button', 'bp-retry', 'Could not load. Try again'); b.type = 'button'; b.addEventListener('click', load); }
+    d.appendChild(b); body.appendChild(d); b.focus();
+  }
+  // After a redraw the focused row may be gone: put focus on the first row, or on the panel itself.
+  function refocus() {
+    var a = document.activeElement;
+    if (a && a !== document.body && a !== document.documentElement) return;
+    var first = panel.querySelector('.bp-item');
+    (first || panel).focus();
+  }
+  function item(it) {
+    var link = !!it.href, e = el(link ? 'a' : 'button', 'bp-item tone-' + (it.tone === 'action' ? 'action' : 'info') + (it.read ? '' : ' unread'));
+    if (link) e.href = it.href; else e.type = 'button';
+    e.setAttribute('data-key', it.key);
+    var ic = el('span', 'bp-ico'); ic.appendChild(svg(KIND[it.kind])); e.appendChild(ic);
+    var t = el('span', 'bp-txt'); t.appendChild(el('span', 'bp-t', it.title));
+    if (it.text) t.appendChild(el('span', 'bp-x', it.text));
+    if (it.kind === 'announcement' && it.ts) t.appendChild(el('span', 'bp-when', ago(it.ts)));
+    e.appendChild(t); e.appendChild(el('span', 'bp-dot'));
+    if (!it.read) e.setAttribute('aria-label', 'Unread: ' + it.title);
+    e.addEventListener('click', function (ev) {
+      if (e.classList.contains('unread')) {
+        e.classList.remove('unread'); e.removeAttribute('aria-label');
+        post('/admin/notifications/read', { key: it.key }).then(function (o) { setCount(o.unread); }, function () {});
+      }
+      // A link to another part of this same page only changes the hash: set it (the page listens) and close the panel.
+      if (link && !(ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey || ev.button) && e.pathname === location.pathname && e.hash) { ev.preventDefault(); location.hash = e.hash; }
+      set(false);
+    });
+    return e;
+  }
+  function list(items) { var ul = el('ul', 'bp-list'); items.forEach(function (it) { var li = el('li'); li.appendChild(item(it)); ul.appendChild(li); }); return ul; }
+  function render(out) {
+    clear();
+    var unread = out.items.filter(function (i) { return !i.read; }), read = out.items.filter(function (i) { return i.read; });
+    unread.sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); }); read.sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); }); read = read.slice(0, 3);
+    setCount(out.unread);
+    if (!unread.length) {
+      var d = el('div', 'bp-state'); d.setAttribute('role', 'status'); d.appendChild(svg('check')); d.appendChild(el('strong', '', 'You are all caught up')); d.appendChild(el('span', '', 'Nothing new is waiting for you.')); body.appendChild(d);
+    } else body.appendChild(list(unread));
+    if (read.length) {
+      var det = el('details', 'bp-earlier'); det.appendChild(el('summary', '', 'Earlier (' + read.length + ')')); det.appendChild(list(read)); body.appendChild(det);
+    }
+    refocus();
+  }
+  function load() {
+    var mine = ++seq;
+    state('Loading...');
+    fetch('/admin/notifications', { credentials: 'same-origin', headers: { 'x-gsb': '1', accept: 'application/json' }, cache: 'no-store' })
+      .then(function (r) { if (!r.ok) { var er = new Error('error ' + r.status); er.status = r.status; throw er; } return r.json(); })
+      .then(function (o) { if (mine === seq && !panel.hidden) render({ items: o.items || [], unread: o.unread }); },
+        function (er) { if (mine === seq && !panel.hidden) failed(er && er.status === 401); });
+  }
+  function set(open, focus) {
+    panel.hidden = !open; bell.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) {
+      var av = document.getElementById('avbtn'), menu = document.getElementById('avmenu');
+      if (av && menu) { menu.hidden = true; av.setAttribute('aria-expanded', 'false'); }
+      var nav = document.getElementById('nav'), nb = document.getElementById('nav-open');
+      if (nav && nb && nb.getAttribute('aria-expanded') === 'true') { nav.className = ''; nb.setAttribute('aria-expanded', 'false'); }
+      load(); panel.focus();
+    } else { seq++; if (focus) bell.focus(); }
+  }
+  bell.addEventListener('click', function (ev) {
+    if (ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey || ev.button) return;
+    ev.preventDefault(); set(panel.hidden);
+  });
+  all.addEventListener('click', function () {
+    all.disabled = true;
+    post('/admin/notifications/read', { all: true }).then(function (o) {
+      Array.prototype.forEach.call(panel.querySelectorAll('.bp-item.unread'), function (e) { e.classList.remove('unread'); e.removeAttribute('aria-label'); });
+      setCount(o.unread); load();
+    }, function () { all.disabled = false; });
+  });
+  panel.addEventListener('keydown', function (ev) {
+    var rows = Array.prototype.slice.call(panel.querySelectorAll('.bp-item')), i = rows.indexOf(document.activeElement);
+    if (ev.key === 'ArrowDown' && rows.length) { ev.preventDefault(); rows[i < 0 ? 0 : Math.min(i + 1, rows.length - 1)].focus(); }
+    else if (ev.key === 'ArrowUp' && rows.length) { ev.preventDefault(); rows[i <= 0 ? 0 : i - 1].focus(); }
+  });
+  document.addEventListener('click', function (ev) { if (!panel.hidden && !panel.contains(ev.target) && !bell.contains(ev.target)) set(false); });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !panel.hidden) { set(false, true); } });
+  document.addEventListener('focusin', function (ev) { if (!panel.hidden && !panel.contains(ev.target) && !bell.contains(ev.target)) set(false); });
+  var av2 = document.getElementById('avbtn'), nb2 = document.getElementById('nav-open');
+  if (av2) av2.addEventListener('click', function () { if (!panel.hidden) set(false); });
+  if (nb2) nb2.addEventListener('click', function () { if (!panel.hidden) set(false); });
 })();
 
 // Numbers with data-count count up from zero once, unless the visitor prefers less motion.

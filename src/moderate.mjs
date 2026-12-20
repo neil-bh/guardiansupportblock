@@ -469,10 +469,16 @@ const SCRIPT = String.raw`
     $('signin-card').hidden = true; $('apply-line').hidden = true; $('mod-h1').hidden = false; document.body.classList.remove('signedout'); $('app').hidden = false; $('status').textContent = '';
     welcome();
     // A link such as /moderate#history opens that tab.
-    if (location.hash === '#history') { view = 'history'; hgroup = 'decisions'; } else if (location.hash === '#disputes') view = 'disputes';
+    viewFromHash();
     session();
     strip();
     load();
+  }
+  // The tab a link such as /moderate#history names (true when the hash named one).
+  function viewFromHash() {
+    if (location.hash === '#history') { view = 'history'; hgroup = 'decisions'; return true; }
+    if (location.hash === '#disputes') { view = 'disputes'; return true; }
+    return false;
   }
   // Who is signed in and what is waiting for them (counts on the Disputes tab and on the header's Reviewers entry).
   function session() {
@@ -1158,6 +1164,11 @@ const SCRIPT = String.raw`
   });
   Array.prototype.forEach.call(document.querySelectorAll('[data-view]'), function (b) {
     b.addEventListener('click', function () { view = b.getAttribute('data-view'); if (view !== 'history') hid = ''; if (view === 'disputes' && kind === 'word') kind = 'all'; page = 0; skipped.clear(); $('toast').hidden = true; load(); });
+  });
+  // A link to #history or #disputes while already on this page (the bell panel, the account menu) only changes the hash.
+  window.addEventListener('hashchange', function () {
+    if ($('app').hidden || !viewFromHash()) return;
+    hid = ''; hactor = ''; haction = ''; page = 0; skipped.clear(); $('toast').hidden = true; load(); window.scrollTo(0, 0);
   });
   Array.prototype.forEach.call(document.querySelectorAll('[data-kind]'), function (b) {
     b.addEventListener('click', function () { kind = b.getAttribute('data-kind'); page = 0; if (view === 'pending') load(); else { total = (data[view] || []).filter(kindOf).length; render(); } });
