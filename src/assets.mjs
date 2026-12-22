@@ -191,6 +191,9 @@ header.top .hdr-end .bell-n { position: absolute; top: .15rem; right: .05rem; mi
 header.top .hdr-end [hidden] { display: none; }
 .avatar { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%; color: #fff; font-size: .8rem; font-weight: 700; letter-spacing: .02em; flex: none; }
 .avatar.big { width: 2.8rem; height: 2.8rem; font-size: 1rem; }
+.avatar { position: relative; overflow: hidden; }
+.avatar .avimg { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; background: #fff; }
+.avatar.noimg .avimg { display: none; }
 .avatar.hue0 { background: hsl(0 55% 33%); }
 .avatar.hue1 { background: hsl(30 55% 33%); }
 .avatar.hue2 { background: hsl(60 55% 33%); }
@@ -589,6 +592,12 @@ export const SITE_JS = String.raw`'use strict';
     if (ev.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') { set(false); btn.focus(); }
   });
 })();
+// A GitHub picture that fails to load (blocked, offline, removed) is dropped so the initials underneath show. An error does not bubble,
+// so it is heard in the capture phase; an inline onerror is not allowed by the content security policy.
+if (document.addEventListener) document.addEventListener('error', function (ev) {
+  var t = ev.target;
+  if (t && t.tagName === 'IMG' && t.className === 'avimg' && t.parentNode) { t.parentNode.className += ' noimg'; t.parentNode.removeAttribute('aria-hidden'); }
+}, true);
 // The account menu (made by the server, see src/header.mjs): a button that opens a panel. Esc and a click outside close it,
 // arrow keys move between the rows, and focus goes back to the button. Sign out is a POST, then the reviewer page.
 (function () {

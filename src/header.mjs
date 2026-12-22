@@ -21,7 +21,8 @@ const PATHS = {
 export const icon = (name) => '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="' + PATHS[name] + '"/></svg>';
 
 // Two letters from the login (for "sam-b" that is "SB"), and one of twelve colours picked by a hash of it: the same person
-// always gets the same colour. GitHub's own picture cannot be loaded (images may only come from this site).
+// always gets the same colour. A reviewer who signed in with GitHub also gets their GitHub picture, derived from the numeric id (no
+// URL is stored); the initials sit underneath it and show again if the picture fails to load (site.js swaps it out).
 export function initials(name) {
   const parts = String(name || '?').trim().split(/[^a-zA-Z0-9]+/).filter(Boolean);
   if (!parts.length) return '?';
@@ -32,7 +33,13 @@ export function hue(name) {
   for (const ch of String(name || '')) h = ((h * 33) ^ ch.codePointAt(0)) >>> 0;
   return h % 12;
 }
-export const avatar = (name, big) => '<span class="avatar hue' + hue(name) + (big ? ' big' : '') + '" aria-hidden="true">' + esc(initials(name)) + '</span>';
+export const AVATAR_HOST = 'https://avatars.githubusercontent.com';
+export const avatarUrl = (id) => (/^[1-9][0-9]{0,14}$/.test(String(id)) ? AVATAR_HOST + '/u/' + id + '?s=64' : null);
+export function avatar(name, big, githubId) {
+  const url = avatarUrl(githubId), px = big ? 45 : 34;
+  const img = url ? '<img class="avimg" src="' + url + '" alt="' + esc(name) + '" width="' + px + '" height="' + px + '" referrerpolicy="no-referrer" loading="lazy" decoding="async">' : '';
+  return '<span class="avatar hue' + hue(name) + (big ? ' big' : '') + '"' + (url ? '' : ' aria-hidden="true"') + '>' + (url ? '<span class="avtxt" aria-hidden="true">' + esc(initials(name)) + '</span>' : esc(initials(name))) + img + '</span>';
+}
 
 const roleName = (me) => (me.role === 'owner' ? 'Owner' : 'Reviewer');
 const countText = (n) => (n > 99 ? '99+' : String(n));
@@ -49,9 +56,9 @@ export function headerEnd(me, here) {
     '<div class="bp-head"><h2 class="bp-title">Notifications</h2><button type="button" class="bp-all" id="bp-all" disabled>Mark all as read</button></div>' +
     '<div class="bp-body" id="bp-body" aria-live="polite"></div>' +
     '<div class="bp-foot"><a href="/moderate/notifications">See all notifications</a></div></div></div>';
-  const menu = '<div class="avwrap"><button type="button" class="avbtn" id="avbtn" aria-haspopup="menu" aria-expanded="false" aria-controls="avmenu" aria-label="Account menu for ' + esc(name) + '">' + avatar(name) + '</button>' +
+  const menu = '<div class="avwrap"><button type="button" class="avbtn" id="avbtn" aria-haspopup="menu" aria-expanded="false" aria-controls="avmenu" aria-label="Account menu for ' + esc(name) + '">' + avatar(name, false, me.githubId) + '</button>' +
     '<div class="avmenu" id="avmenu" role="menu" aria-label="Account" hidden>' +
-    '<div class="avhead">' + avatar(name, true) + '<div class="avwho"><span class="avsub">Signed in as</span><strong class="avname">' + esc(name) + '</strong><span class="avrole ' + (me.role === 'owner' ? 'owner' : 'rev') + '">' + roleName(me) + '</span></div></div>' +
+    '<div class="avhead">' + avatar(name, true, me.githubId) + '<div class="avwho"><span class="avsub">Signed in as</span><strong class="avname">' + esc(name) + '</strong><span class="avrole ' + (me.role === 'owner' ? 'owner' : 'rev') + '">' + roleName(me) + '</span></div></div>' +
     row('/moderate', 'Review queue', 'queue') +
     row('/moderate/account', 'My reviewer profile', 'user') +
     row('/moderate/notifications', 'Notifications', 'bell', '<span class="mi-n" data-unread' + (n ? '' : ' hidden') + '>' + (n ? countText(n) : '') + '</span>') +

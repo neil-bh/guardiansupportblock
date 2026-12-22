@@ -104,7 +104,7 @@ export async function headerMe(request, env, now) {
   try { w = await whoIs(request, env, now); } catch (e) { return null; }
   if (!w || w.kind !== 'session') return null;
   const me = identity(w);
-  return { role: w.role === 'owner' ? 'owner' : 'moderator', username: w.username, displayName: w.displayName, unread: await unreadCount(env, me, now) };
+  return { role: w.role === 'owner' ? 'owner' : 'moderator', username: w.username, displayName: w.displayName, githubId: w.githubId || null, unread: await unreadCount(env, me, now) };
 }
 
 // ---- the routes (called from admin.mjs after the caller is known; a cookie's POST has already passed sameSite()) ----

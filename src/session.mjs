@@ -68,13 +68,13 @@ export async function who(request, env, now) {
   const id = cookieOf(request, COOKIE);
   if (!/^[0-9a-f]{64}$/.test(id)) return null;
   const h = await sha256('session:' + id);
-  const own = await env.DB.prepare('SELECT expires, login FROM sessions WHERE id_hash = ?').bind(h).first();
+  const own = await env.DB.prepare('SELECT expires, login, github_id FROM sessions WHERE id_hash = ?').bind(h).first();
   // The owner who signed in with GitHub is named by their login everywhere (the log, the header); the break-glass password is 'owner'.
-  if (own && own.expires > now) return own.login ? { kind: 'session', role: 'owner', actor: own.login, username: own.login, displayName: own.login, github: true, hash: h }
+  if (own && own.expires > now) return own.login ? { kind: 'session', role: 'owner', actor: own.login, username: own.login, displayName: own.login, github: true, githubId: own.github_id || null, hash: h }
     : { kind: 'session', role: 'owner', actor: 'owner', username: 'owner', displayName: 'Owner', hash: h };
-  const m = await env.DB.prepare('SELECT m.id, m.username, m.display_name FROM mod_sessions s JOIN moderators m ON m.id = s.moderator_id ' +
+  const m = await env.DB.prepare('SELECT m.id, m.username, m.display_name, m.github_id FROM mod_sessions s JOIN moderators m ON m.id = s.moderator_id ' +
     "WHERE s.id_hash = ? AND s.expires > ? AND m.status = 'active'").bind(h, now).first();
-  return m ? { kind: 'session', role: 'moderator', actor: m.username, username: m.username, displayName: m.display_name, id: m.id, hash: h } : null;
+  return m ? { kind: 'session', role: 'moderator', actor: m.username, username: m.username, displayName: m.display_name, id: m.id, githubId: m.github_id || null, hash: h } : null;
 }
 
 // A request that changes something with only a cookie behind it must come from our own page: the custom header

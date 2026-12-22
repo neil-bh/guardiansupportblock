@@ -118,7 +118,8 @@ test('the account menu has the rows, owner-only Reviewers, accessible markup, a 
     assert.match(html, /id="avmenu" role="menu" aria-label="Account" hidden/);
     assert.ok((menu.match(/role="menuitem"/g) || []).length >= 6);
     assert.doesNotMatch(html, /<[^>]+ style=/, 'the content security policy forbids inline style');
-    assert.doesNotMatch(menu, /<img/, 'GitHub avatars cannot load under img-src self: initials are drawn');
+    assert.match(menu, /<img class="avimg" src="https:\/\/avatars\.githubusercontent\.com\/u\/\d+\?s=64" alt="[^"]+" width="\d+" height="\d+" referrerpolicy="no-referrer" loading="lazy"/, 'the GitHub picture is derived from the numeric id');
+    assert.match(menu, /<span class="avtxt" aria-hidden="true">[A-Z?]{1,2}<\/span>/, 'initials stay underneath as the fallback');
   }
   assert.match(o, /href="\/moderate\/moderators"/, 'the owner sees Reviewers');
   assert.doesNotMatch(r, /href="\/moderate\/moderators"/, 'a reviewer does not');
@@ -469,4 +470,37 @@ test('clicking a row to another place on this page sets the hash and closes the 
   const mod = fs.readFileSync(__dirname + '/../src/moderate.mjs', 'utf8');
   assert.match(mod, /addEventListener\('hashchange'/);
   assert.match(mod, /function viewFromHash\(\)/, 'one reader of the hash, used at start-up and on change');
+});
+
+// ---------- the GitHub picture ----------
+test('the GitHub picture: exact-host img-src on signed-in pages only, derived from the id, with a script fallback to initials', async () => {
+  const e = env();
+  const oc = await ownerCookie(e), rv = await reviewer(e);
+  const o = await page(e, '/moderate', oc), r = await page(e, '/moderate', rv.cookie), pub = await page(e, '/privacy');
+  const csp = (res) => res.headers.get('content-security-policy');
+  assert.match(csp(o), /img-src 'self' https:\/\/avatars\.githubusercontent\.com;/);
+  assert.match(csp(r), /img-src 'self' https:\/\/avatars\.githubusercontent\.com;/);
+  assert.doesNotMatch(csp(pub), /avatars/, 'public pages keep img-src self');
+  assert.doesNotMatch(csp(o), /\*|https:;|img-src[^;]*data:/);
+  assert.match(await o.text(), new RegExp('/u/' + OWNER.id + '\\?s=64'));
+  assert.match(await r.text(), new RegExp('/u/' + SAM.id + '\\?s=64'));
+  // A password-only owner session has no GitHub id: initials only, CSP unchanged.
+  const { avatar, avatarUrl } = await import('../src/header.mjs');
+  assert.doesNotMatch(avatar('owner', false, null), /<img/);
+  assert.match(avatar('owner', false, null), /aria-hidden="true">OW</);
+  assert.equal(avatarUrl('1; x'), null); assert.equal(avatarUrl('0'), null); assert.equal(avatarUrl('<b>'), null);
+  assert.equal(avatarUrl(2001), 'https://avatars.githubusercontent.com/u/2001?s=64');
+  // The fallback: an error on the picture (heard in the capture phase) hides it and reveals the initials.
+  const js = await (await page(e, '/assets/site.js')).text();
+  assert.match(js, /addEventListener\('error'[\s\S]*?, true\)/);
+  const css = await (await page(e, '/assets/style.css')).text();
+  assert.match(css, /\.avatar\.noimg \.avimg \{ display: none/);
+  const listeners = {};
+  const node = { className: 'avatar hue1', removeAttribute() {} };
+  const img = { tagName: 'IMG', className: 'avimg', parentNode: node };
+  vm.runInNewContext(js, { document: { getElementById: () => null, addEventListener: (t, f) => { listeners[t] = f; }, documentElement: {}, querySelectorAll: () => [] }, window: {} });
+  listeners.error({ target: img });
+  assert.match(node.className, /noimg/);
+  const before = node.className; listeners.error({ target: { tagName: 'SCRIPT', className: 'avimg', parentNode: node } });
+  assert.equal(node.className, before);
 });

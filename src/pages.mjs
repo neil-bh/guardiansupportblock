@@ -14,7 +14,7 @@ import { cachedExtras, rounded, YEAR_WEEKS, MIN_DECIDERS } from './stats.mjs';
 import { LIMITS as REPORT_LIMITS, MAX_REPORT_BYTES, MAX_DISPUTE_BYTES } from './report.mjs';
 import { BACKUP_LIMITS } from './backup.mjs';
 import { AUTHOR, CONTACT_EMAIL, SOURCE_URL as DEFAULT_SOURCE, GT_SITE_URL, GT_REPO_URL, ACCENT } from './site.mjs';
-import { headerEnd } from './header.mjs';
+import { headerEnd, AVATAR_HOST } from './header.mjs';
 import { fundingUrl, sponsorMain } from './sponsor.mjs';
 import { cachedStatus, incidentRows, statusSections, incidentsMain, INCIDENTS_SIGNED_OUT, INCIDENTS_JS, STATUS_STYLE } from './status.mjs';
 import { httpsUrl } from './sponsor.mjs';
@@ -140,7 +140,9 @@ function shell(c, title, main, { script, cache, kind, here, heading = true, fram
     '<main id="main">' + (heading ? '<h1>' + esc(title) + '</h1>' : '') + main + '</main>' +
     '<footer class="bottom">' + foot + '</footer>' +
     '<script src="/assets/site.js"></script>' + (script ? '<script src="' + script + '"></script>' : '') + '</body></html>', 'text/html', me ? 'private, no-store' : cache,
-  frames ? { 'content-security-policy': SECURE['content-security-policy'].replace("frame-ancestors 'none'", "frame-src https://www.youtube-nocookie.com; frame-ancestors 'none'") } : {},
+  frames || (me && me.githubId) ? { 'content-security-policy': SECURE['content-security-policy']
+    .replace("img-src 'self'", me && me.githubId ? "img-src 'self' " + AVATAR_HOST : "img-src 'self'")
+    .replace("frame-ancestors 'none'", frames ? "frame-src https://www.youtube-nocookie.com; frame-ancestors 'none'" : "frame-ancestors 'none'") } : {},
   status);
 }
 const html = shell;
@@ -635,7 +637,7 @@ call('backup/delete', {'id': backup_id})`);
   '<li>Please leave out anything personal, and never include a child\'s details.</li>' +
   '<li>The <a href="/code-of-conduct">code of conduct</a> applies everywhere the project is discussed.</li></ul>' +
   '<p>What you can do without the code: use the API, build a client, <a href="/apply">review</a>, or <a href="/security">report a security problem</a>.</p>' +
-  '<h2 id="safe">How it is kept safe</h2><ul><li>Every page sends a strict content security policy: scripts and styles only from this site, no outside images, fonts or trackers.</li>' +
+  '<h2 id="safe">How it is kept safe</h2><ul><li>Every page sends a strict content security policy: scripts and styles only from this site, no outside images, fonts or trackers. The one exception is on signed-in reviewer pages only: a reviewer\'s own GitHub picture, from avatars.githubusercontent.com.</li>' +
   '<li>An install code is stored only as a one-way hash, and a network address only as a salted hash.</li>' +
   '<li>Reviewers sign in with their GitHub account: there are no reviewer passwords to steal or reset.</li>' +
   '<li>Sessions are stored as hashes and end after 12 hours. Sign-in attempts are rate-limited.</li>' +
