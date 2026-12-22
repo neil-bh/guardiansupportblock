@@ -7,12 +7,12 @@
 
 **A free, community-reviewed block list that YouTube apps can share, so a parent's careful "no" helps every family that uses it.**
 
-**[Visit the GuardianSupportBlock website](https://guardiantube-pool.onedev-uk.workers.dev/)**
+**[Visit the GuardianSupportBlock website](https://guardiansupportblock.onedev-uk.workers.dev/)**
 
-[Guidelines](https://guardiantube-pool.onedev-uk.workers.dev/guidelines) ·
-[Transparency](https://guardiantube-pool.onedev-uk.workers.dev/transparency) ·
-[Stats](https://guardiantube-pool.onedev-uk.workers.dev/stats) ·
-[API docs](https://guardiantube-pool.onedev-uk.workers.dev/api-docs)
+[Guidelines](https://guardiansupportblock.onedev-uk.workers.dev/guidelines) ·
+[Transparency](https://guardiansupportblock.onedev-uk.workers.dev/transparency) ·
+[Stats](https://guardiansupportblock.onedev-uk.workers.dev/stats) ·
+[API docs](https://guardiansupportblock.onedev-uk.workers.dev/api-docs)
 
 </div>
 
@@ -21,9 +21,9 @@
 - **A shared list.** Parents who choose to share what they block send in a channel or video; the list that comes out is available to any app.
 - **Checked by people.** Volunteer reviewers decide each report against public guidelines. Nothing is listed until a reviewer approves it, and every decision is logged and can be undone.
 - **Open data.** The list is published under CC BY-SA 4.0, with five plain categories (adult humour and language, violence and horror, adult themes, dangerous behaviour, low-quality synthetic videos).
-- **Fair to creators.** Each listing is explained on the website, and the [appeals page](https://guardiantube-pool.onedev-uk.workers.dev/appeal) says how contesting one works and whether the form is open yet.
-- **Private by design.** No accounts for families. An install is known only by a one-way hash, reports are deleted after 365 days, and the [privacy page](https://guardiantube-pool.onedev-uk.workers.dev/privacy) lists everything kept.
-- **Open about itself.** A public [status page](https://guardiantube-pool.onedev-uk.workers.dev/status) and [transparency figures](https://guardiantube-pool.onedev-uk.workers.dev/transparency) show how the service is doing.
+- **Fair to creators.** Each listing is explained on the website, and the [appeals page](https://guardiansupportblock.onedev-uk.workers.dev/appeal) says how contesting one works and whether the form is open yet.
+- **Private by design.** No accounts for families. An install is known only by a one-way hash, reports are deleted after 365 days, and the [privacy page](https://guardiansupportblock.onedev-uk.workers.dev/privacy) lists everything kept.
+- **Open about itself.** A public [status page](https://guardiansupportblock.onedev-uk.workers.dev/status) and [transparency figures](https://guardiansupportblock.onedev-uk.workers.dev/transparency) show how the service is doing.
 
 [GuardianTube](https://github.com/neil-bh/guardiantube), a parental filter for YouTube, is the first app to use it. The service is separate, and any other app can use it too.
 
@@ -35,20 +35,20 @@
 </picture>
 
 Reports only queue an item. A reviewer decides, and the owner can undo any decision. The longer story is on
-[How it works](https://guardiantube-pool.onedev-uk.workers.dev/how-it-works) and the [FAQ](https://guardiantube-pool.onedev-uk.workers.dev/faq).
+[How it works](https://guardiansupportblock.onedev-uk.workers.dev/how-it-works) and the [FAQ](https://guardiansupportblock.onedev-uk.workers.dev/faq).
 
 ## Use the list, or build on it
 
 No key and no account are needed to read it. The address below is the public service; a copy you run yourself has its own.
 
-| What | Where (under `https://guardiantube-pool.onedev-uk.workers.dev`) |
+| What | Where (under `https://guardiansupportblock.onedev-uk.workers.dev`) |
 |---|---|
 | Manifest (version, SHA-256, counts, licence) | `/list/manifest.json` |
 | The list itself | `/list/rules-v1.json` (check its SHA-256 against the manifest) |
 | Downloads with licence details | `/list/export.json`, `/list/export.csv` |
 | Service status | `/api/v1/status` |
 | OpenAPI 3.1 description | `/openapi.json` |
-| Guide for developers | [`/api-docs`](https://guardiantube-pool.onedev-uk.workers.dev/api-docs), [`/data`](https://guardiantube-pool.onedev-uk.workers.dev/data) and [docs/API.md](docs/API.md) |
+| Guide for developers | [`/api-docs`](https://guardiansupportblock.onedev-uk.workers.dev/api-docs), [`/data`](https://guardiansupportblock.onedev-uk.workers.dev/data) and [docs/API.md](docs/API.md) |
 
 Reading is open to any origin (CORS `*`) and is never refused by the write limits. Poll the manifest about every ten minutes and
 download the list only when its `version` changes. Write routes are rate limited: a refused request answers `429` with `Retry-After`.
@@ -57,7 +57,7 @@ The API is `v1` and additive only: ignore fields you do not know.
 ## Become a reviewer
 
 Reviewers are volunteers who sign in with GitHub (the service reads only your public profile, never your email or repositories).
-Read the [reviewer handbook](https://guardiantube-pool.onedev-uk.workers.dev/moderators/handbook), then [apply](https://guardiantube-pool.onedev-uk.workers.dev/apply).
+Read the [reviewer handbook](https://guardiansupportblock.onedev-uk.workers.dev/moderators/handbook), then [apply](https://guardiansupportblock.onedev-uk.workers.dev/apply).
 The owner approves each person.
 
 ## For developers and contributors
@@ -87,4 +87,4 @@ The service is one Cloudflare Worker with two D1 databases. It has no npm depend
 Code: **AGPL-3.0-only** (see [LICENSE](LICENSE)). The published list: CC BY-SA 4.0, so credit GuardianSupportBlock and share adaptations alike.
 Not affiliated with YouTube or Google.
 
-© One Development · [Sponsor the project](https://guardiantube-pool.onedev-uk.workers.dev/sponsor)
+© One Development · [Sponsor the project](https://guardiansupportblock.onedev-uk.workers.dev/sponsor)

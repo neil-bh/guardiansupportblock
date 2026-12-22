@@ -3,7 +3,7 @@
 # [vars]. tools/pool-deploy creates the two D1 databases and puts their ids in place of the REPLACE_* markers
 # on its first run. Full steps: docs/SELF-HOSTING.md.
 #   cp wrangler.example.toml wrangler.toml
-name = "guardiantube-pool"      # your Worker's name; it becomes <name>.<your-subdomain>.workers.dev
+name = "guardiansupportblock"      # your Worker's name; it becomes <name>.<your-subdomain>.workers.dev
 main = "src/worker.mjs"
 compatibility_date = "2026-12-01"
 

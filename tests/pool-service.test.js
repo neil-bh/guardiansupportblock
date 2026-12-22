@@ -264,7 +264,7 @@ test('every page is served, names no other service, links nothing off-site, and 
     const res = await call(e, 'GET', path), body = await res.text();
     assert.equal(res.status, 200, path);
     assert.doesNotMatch(body, /sponsorblock/i, path);
-    if (!path.endsWith('.js')) assert.doesNotMatch(body, /https?:\/\/(?!pool\.test|guardiantube-site\.onedev-uk\.workers\.dev|github\.com\/neil-bh\/)|@import|url\(/i, path); // the reviewer script's YouTube links are for people to follow
+    if (!path.endsWith('.js')) assert.doesNotMatch(body, /https?:\/\/(?!pool\.test|guardiantube\.onedev-uk\.workers\.dev|github\.com\/neil-bh\/)|@import|url\(/i, path); // the reviewer script's YouTube links are for people to follow
   }
   for (const path of ['/admin/pending', '/admin/labels', '/admin/rejected', '/admin/log', '/admin/disputes']) {
     assert.equal((await call(e, 'GET', path)).status, 401, path);
@@ -282,7 +282,7 @@ test('public pages carry strict headers, no external assets; browse and dump are
     assert.equal(res.status, 200, path);
     assert.match(res.headers.get('content-security-policy'), /default-src 'none'; script-src 'self'/);
     assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
-    assert.doesNotMatch(body, /<(iframe|video)\b|<img\b|(src|href)="(https?:)?\/\/(?!pool\.test\/|guardiantube-site\.onedev-uk\.workers\.dev\/|github\.com\/neil-bh\/guardiansupportblock|creativecommons\.org\/|report\.iwf\.org\.uk\/|www\.ceop\.police\.uk\/)|<script>| style=/);
+    assert.doesNotMatch(body, /<(iframe|video)\b|<img\b|(src|href)="(https?:)?\/\/(?!pool\.test\/|guardiantube\.onedev-uk\.workers\.dev\/|github\.com\/neil-bh\/guardiansupportblock|creativecommons\.org\/|report\.iwf\.org\.uk\/|www\.ceop\.police\.uk\/)|<script>| style=/);
     assert.doesNotMatch(body, /sponsorblock/i);
     assert.doesNotMatch(body, /href="\/browse"/);
   }

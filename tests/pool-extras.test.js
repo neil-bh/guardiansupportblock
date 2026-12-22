@@ -62,7 +62,7 @@ test('/sponsor with no funding address says there is nothing to give yet, shows 
   assert.doesNotMatch(foot(body), /Sponsor/, 'the footer link appears only when an address is set');
   assert.doesNotMatch(body, /<script[^>]*src="(?!\/assets\/)/);
   const outbound = [...body.matchAll(/href="(https?:[^"]+)"/g)].map((m) => m[1]);
-  for (const u of outbound.filter((x) => !x.startsWith(ORIGIN))) assert.match(u, /^https:\/\/(github\.com\/neil-bh\/guardiansupportblock|guardiantube-site\.onedev-uk\.workers\.dev)/, u);
+  for (const u of outbound.filter((x) => !x.startsWith(ORIGIN))) assert.match(u, /^https:\/\/(github\.com\/neil-bh\/guardiansupportblock|guardiantube\.onedev-uk\.workers\.dev)/, u);
   assert.match(await text(e, '/sitemap.xml'), /<loc>https:\/\/pool\.test\/sponsor<\/loc>/);
   assert.equal((await call(e, 'POST', '/sponsor', {})).status, 405);
   assert.equal((await call(e, 'POST', '/sponsor', {})).headers.get('allow'), 'GET, HEAD, OPTIONS');

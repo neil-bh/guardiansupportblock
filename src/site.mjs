@@ -11,7 +11,7 @@ export const SOURCE_URL = 'https://github.com/neil-bh/guardiansupportblock';
 
 // GuardianTube is the app, a separate project with its own website and repository.
 // Every link to the GuardianTube site comes from GT_SITE_URL.
-export const GT_SITE_URL = 'https://guardiantube-site.onedev-uk.workers.dev';
+export const GT_SITE_URL = 'https://guardiantube.onedev-uk.workers.dev';
 export const GT_REPO_URL = 'https://github.com/neil-bh/guardiantube';
 export const GT_CONTACT_EMAIL = 'onedevelopment.uk+guardiantube@gmail.com';
 

@@ -703,7 +703,8 @@ function privacy(c) {
   '<li><strong>YouTube and Google.</strong> GuardianTube shows YouTube, so the TV talks to YouTube as the ordinary app does, under the account you sign in with and Google\'s own privacy policy. This service is not part of that and sees none of it.</li>' +
   '<li><strong>YouTube, for titles in the review queue.</strong> So that a reviewer can see what a report is about, this service can ask YouTube\'s public data service for the title of a reported channel or video. It does so only when the operator has set it up with a YouTube key. The request holds the channel or video ID and nothing about the family that reported it; the title is kept for up to 30 days.</li>' +
   '<li><strong>The app GuardianTube is built on</strong> (' + UPSTREAM + ') has features of its own that are separate from GuardianTube, some of which ask other servers about the video being played, and it checks for its own updates. They can be switched off in that app\'s settings on the TV. This service receives nothing from them.</li>' +
-  '<li>These pages carry no advertising and no analytics, and load nothing from other sites.</li></ul>' +
+  '<li><strong>GitHub, for a reviewer\'s picture.</strong> While a reviewer is signed in, each page they open loads their GitHub profile picture from avatars.githubusercontent.com, so GitHub sees their network address. Visitors who are not signed in load nothing from GitHub.</li>' +
+  '<li>These pages carry no advertising and no analytics, and load nothing from other sites for visitors who are not signed in.</li></ul>' +
   '<h2 id="choices">Your choices</h2><ul><li>Leave sharing off: the app works fully without it, and nothing but the list check is sent.</li>' +
   '<li>Switch sharing off at any time. Unblocking a channel withdraws and deletes its report.</li>' +
   '<li>Choose <strong>Delete backup</strong> on the TV to remove a backup at once.</li>' +

@@ -31,7 +31,7 @@ const get = async (e, path, headers = { accept: 'text/html' }) => (await load())
 const pagesModule = () => import('../src/pages.mjs');
 
 // The only addresses on other sites that a page may link to (plain links for people to follow, never assets).
-const GT = 'https://guardiantube-site.onedev-uk.workers.dev';
+const GT = 'https://guardiantube.onedev-uk.workers.dev';
 const DEFAULT_SOURCE = 'https://github.com/neil-bh/guardiansupportblock';
 const DEFAULT_MAIL = 'onedevelopment.uk+guardiansupportblock@gmail.com';
 const OUTBOUND = ['https://creativecommons.org/licenses/by-sa/4.0/', 'https://report.iwf.org.uk/', 'https://www.ceop.police.uk/Safety-Centre/'];
@@ -105,8 +105,8 @@ test('the footer is short: the tagline, one row of links with the GitHub mark, t
   const e = env();
   const home = await (await get(e, '/')).text();
   assert.doesNotMatch(home, /Two projects|class="naming"|class="callout"/, 'the home page has no two-projects callout');
-  assert.ok(!home.includes('guardiantube-site.onedev-uk.workers.dev'), 'the home page does not link to the GuardianTube site');
-  assert.ok((await (await get(e, '/api-docs')).text()).includes('guardiantube-site.onedev-uk.workers.dev'), 'the For developers page links to the GuardianTube site once');
+  assert.ok(!home.includes('guardiantube.onedev-uk.workers.dev'), 'the home page does not link to the GuardianTube site');
+  assert.ok((await (await get(e, '/api-docs')).text()).includes('guardiantube.onedev-uk.workers.dev'), 'the For developers page links to the GuardianTube site once');
   for (const path of PUBLIC_PATHS) {
     const foot = (await (await get(e, path)).text()).match(/<footer class="bottom">[\s\S]*<\/footer>/)[0];
     assert.ok(foot.includes('GuardianSupportBlock is a community-driven block-list service that apps can use.'), path);
@@ -132,7 +132,7 @@ test('what the pages promise is what the software does', async () => {
   for (const path of ['/', '/how-it-works', '/faq', '/about']) {
     const body = await page(path);
     assert.doesNotMatch(body, /Apps2Samsung|Up, Up, Down, Down|Lock now|developer mode|sideload|tvbox/i, path + ' carries no app set-up text');
-    if (path !== '/') assert.ok(body.includes('guardiantube-site.onedev-uk.workers.dev'), path + ' points to the GuardianTube site');
+    if (path !== '/') assert.ok(body.includes('guardiantube.onedev-uk.workers.dev'), path + ' points to the GuardianTube site');
   }
   const privacy = await page('/privacy');
   for (const say of ['about every 15 minutes', 'install code', 'one-way hash', 'salted hash of the network address', '13 months', '90 days', '60 days', 'id="applications"', 'id="reviewers"', 'id="backups"', 'id="check"']) assert.ok(privacy.includes(say), say);

@@ -598,6 +598,14 @@ if (document.addEventListener) document.addEventListener('error', function (ev) 
   var t = ev.target;
   if (t && t.tagName === 'IMG' && t.className === 'avimg' && t.parentNode) { t.parentNode.className += ' noimg'; t.parentNode.removeAttribute('aria-hidden'); }
 }, true);
+// A picture that failed before this script ran has already fired its error, so look at the ones on the page now.
+(function () {
+  var imgs = document.querySelectorAll ? document.querySelectorAll('img.avimg') : [];
+  for (var i = 0; i < imgs.length; i++) {
+    var im = imgs[i];
+    if (im.complete && !im.naturalWidth && im.parentNode) { im.parentNode.className += ' noimg'; im.parentNode.removeAttribute('aria-hidden'); }
+  }
+})();
 // The account menu (made by the server, see src/header.mjs): a button that opens a panel. Esc and a click outside close it,
 // arrow keys move between the rows, and focus goes back to the button. Sign out is a POST, then the reviewer page.
 (function () {
