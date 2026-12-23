@@ -2,17 +2,6 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/). Dates are Europe/London. The API is `v1`, additive only (see docs/API.md).
 
-## [Unreleased]
-
-The API stays `v1` and additive: nothing was removed or changed in meaning.
-
-- A Sponsor page (`/sponsor`). Its link to a funding platform appears only when the operator sets `FUNDING_URL`.
-- Service status: checks every five minutes (a second cron), a 90-day history per component on `/status`, incident notes the owner writes by hand,
-  `GET /api/v1/status/history` and an Atom feed at `/status.atom`. New migration `0010_status_stats.sql`.
-- `GET /api/v1/status` also carries `software`, `openRegistrations` and `updatedAt`.
-- Docs: a reference rendered from the OpenAPI description (`/api-docs/reference`), a Types page, a changelog page and a guide to running your own copy.
-- Stats: the last 52 weeks, reports handled, time to a decision and the share of appeals upheld, as counts only, with a "data last updated" line.
-
 ## [1.0.0] - first release
 
 GuardianSupportBlock is a community-reviewed shared block list for GuardianTube and any other app that wants it.
@@ -23,6 +12,15 @@ GuardianSupportBlock is a community-reviewed shared block list for GuardianTube 
 - Nothing is listed until a reviewer approves it. Every decision is logged and the owner can revert it.
 - The published list at `/list/manifest.json` and `/list/rules-v1.json` (SHA-256 checked) and open data under CC BY-SA 4.0.
 - Limits on every public write route, a shared daily write budget, and a daily tidy-up that deletes data on a schedule.
+
+### Also in 1.0.0
+The API stays `v1` and additive.
+- A Sponsor page (`/sponsor`). Its link to a funding platform appears only when the operator sets `FUNDING_URL`.
+- Service status: checks every five minutes (a second cron), a 90-day history per component on `/status`, incident notes the owner writes by hand,
+  `GET /api/v1/status/history` and an Atom feed at `/status.atom`. New migration `0010_status_stats.sql`.
+- `GET /api/v1/status` also carries `software`, `openRegistrations` and `updatedAt`.
+- Docs: a reference rendered from the OpenAPI description (`/api-docs/reference`), a Types page, a changelog page and a guide to running your own copy.
+- Stats: the last 52 weeks, reports handled, time to a decision and the share of appeals upheld, as counts only, with a "data last updated" line.
 
 ### Reviewers
 - Reviewers and the owner sign in with GitHub (OAuth web flow, PKCE, scope `read:user` only). Applying needs a GitHub account of a minimum age.
