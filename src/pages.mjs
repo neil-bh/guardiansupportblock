@@ -957,7 +957,7 @@ const NOINDEX = 'A page for reviewers of the GuardianSupportBlock shared list.';
 const moderatePage = (c) => shell(c, 'Reviewing', moderateMain(c.me, fallbackOn(c.env)), { heading: false, script: '/assets/moderate.js', cache: 'no-store', kind: 'mod', here: '/moderate', frames: true, noindex: true, desc: NOINDEX });
 const applyPage = (c) => shell(c, 'Become a reviewer', APPLY_MAIN, { script: '/assets/accounts.js', kind: 'mod', here: '/apply',
   desc: 'Apply to become a volunteer reviewer of the GuardianSupportBlock shared list: what a reviewer does, the code of conduct and the request form.' });
-const accountPage = (c) => shell(c, 'My account', ACCOUNT_MAIN, { script: '/assets/accounts.js', kind: 'mod', cache: 'no-store', here: '/moderate/account', noindex: true, desc: NOINDEX });
+const accountPage = (c) => shell(c, 'My reviewer profile', ACCOUNT_MAIN, { script: '/assets/accounts.js', kind: 'mod', cache: 'no-store', here: '/moderate/account', noindex: true, desc: NOINDEX });
 async function notesPage(c) {
   if (!c.me) return shell(c, 'Notifications', NOTES_SIGNED_OUT, { kind: 'mod', cache: 'no-store', here: '/moderate/notifications', noindex: true, desc: NOINDEX });
   const w = await who(c.request, c.env, c.now);
