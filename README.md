@@ -77,10 +77,15 @@ The service is one Cloudflare Worker with two D1 databases. It has no npm depend
     node --test tests/*.test.js # the tests alone
     tools/pool-dev              # run it at http://127.0.0.1:8787 with in-memory databases
 
-- [CONTRIBUTING.md](CONTRIBUTING.md): how to propose a change. [SECURITY.md](SECURITY.md): how to report a vulnerability. [Code of conduct](CODE_OF_CONDUCT.md).
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): data flow and what is stored where. [docs/SELF-HOSTING.md](docs/SELF-HOSTING.md): run your own copy.
 - The list is not built from this repository: proposing a channel is done through the app and the reviewers, not a pull request.
 - The app that uses the list is [GuardianTube](https://github.com/neil-bh/guardiantube).
+
+## Contributing
+
+Volunteers are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md), and please follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+Questions and ideas go in [Discussions](https://github.com/neil-bh/guardiansupportblock/discussions) ([SUPPORT.md](SUPPORT.md)); bugs, features and category
+proposals use the [issue forms](https://github.com/neil-bh/guardiansupportblock/issues/new/choose). Security problems: [SECURITY.md](SECURITY.md).
 
 ## Licence
 

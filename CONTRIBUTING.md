@@ -19,6 +19,18 @@ dependencies to install.
 files, no private hostnames or paths, deploy settings never tracked) and runs every test. CI runs it on each push and
 pull request. A change is ready when the gate passes.
 
+## Code style
+
+- ES modules in `src/` (`.mjs`), CommonJS in `tests/` and `tools/`; two-space indent, double quotes where the surrounding file uses them, semicolons. Follow the file you are editing; `.editorconfig` covers whitespace.
+- Every file starts with the SPDX line, then at most a one-line note on what the module is for.
+- Comments explain why, not what, and never record history: git does that. No commented-out code.
+- Prefer small functions and plain names. No new dependencies without discussing it first.
+
+## Proposing a change
+
+Open an issue first for anything large, so effort is not wasted. Then fork, branch, make the change with a test, and
+open a pull request using the template. Reviewers are chosen as described on the service's `/moderators/handbook` page.
+
 ## Pull requests
 
 - One logical change per pull request, with a test.

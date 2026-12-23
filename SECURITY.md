@@ -15,10 +15,9 @@ encrypted family backups, so reports are taken seriously. For what it protects a
 
 **Do not open a public issue** and do not post details in public.
 
-Write to **onedevelopment.uk+guardiansupportblock@gmail.com** (One Development). The same address is on the service's
-**`/security` page** and in its `/.well-known/security.txt`. If the repository offers GitHub **private vulnerability
-reporting** ("Report a vulnerability" under its Security tab), you may use that instead. This repository takes no blank
-issues, and a public issue is the wrong place for details.
+Use GitHub's private reporting: the **Security** tab, then **Report a vulnerability**
+([direct link](https://github.com/neil-bh/guardiansupportblock/security/advisories/new)). The service's **`/security` page**
+and `/.well-known/security.txt` list the same route and an email address if you cannot use GitHub.
 
 ## What to include
 

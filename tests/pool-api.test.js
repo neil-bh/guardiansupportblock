@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// GuardianSupportBlock: the public contract (every documented endpoint answers as documented), and the
-// regressions from the December 2026 review: no database writes on a refused request, sign-in that cannot be locked
-// from outside, undo from the server's own record, reason codes, limits per reviewer, sizes, headers.
+// GuardianSupportBlock: the public contract (every documented endpoint answers as documented), plus no database
+// writes on a refused request, sign-in that cannot be locked from outside, undo from the server's own record,
+// reason codes, limits per reviewer, sizes and headers.
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
@@ -331,7 +331,7 @@ test('a reviewer can undo only their own recent decision, only while it is still
   const sam = await moderator(e, 'sam', '9.1.1.1'), kim = await moderator(e, 'kim', '9.1.1.2');
   const s = { type: 'video', id: V('v') };
   const a = await (await decide(e, { ...s, decision: 'approve', category: 'adult_themes' }, sam.headers)).json();
-  // The forged "earlier label" from the review: publish anything, in any category, back-dated.
+  // A forged "earlier label": publish anything, in any category, back-dated.
   const forged = await decide(e, { type: 'video', id: V('x'), decision: 'restore', to: { state: 'published', category: 'violence_horror', ts: 1000, evidence: [] } }, sam.headers);
   assert.equal(forged.status, 400);
   assert.equal(count(e, 'labels'), 1);
@@ -416,7 +416,7 @@ test('History and the queue refuse odd parameters instead of failing', async () 
   assert.equal((await decide(e, { type: 'video', id: V('v'), decision: 'approve', category: 'adult_themes', pad: 'x'.repeat(70000) })).status, 413);
 });
 
-// ---------- the sign-off review (18 Dec 2026) ----------
+// ---------- refusals, undo and limits ----------
 
 test('a parallel burst cannot get more done than a limit allows (bound: the limit itself, no overshoot)', async () => {
   // 200 requests at once from one address, ten never-seen videos each, against 30 new subjects a day.
@@ -567,7 +567,7 @@ test('the backup tidy-up never takes a time in seconds for a very old backup', a
   assert.deepEqual(e.BACKUPS.raw.prepare('SELECT id_hash FROM backups ORDER BY id_hash').all().map((r) => r.id_hash), ['old-but-read', 'recent', 'seconds']);
 });
 
-// ---------- round 2 (18 Dec 2026) ----------
+// ---------- further limits and ownership ----------
 
 test('a sustained flood, from one address or from fifty, stays inside the write budget (counted in rows written)', async () => {
   // One address, 20 installs, the same ten videos over and over: after the first time nothing new is stored.
@@ -794,7 +794,7 @@ test('History offers Undo only where it would work', async () => {
   assert.deepEqual(rows.filter((x) => x.actor === 'sam').map((x) => [x.id, x.canUndo]), [[V('i'), true], [V('h'), false]]);
 });
 
-// ---------- round 2, security sign-off ----------
+// ---------- security checks ----------
 
 test('the write budget cannot be spent by one source: nothing stored draws nothing, and one network or allocation has a share', async () => {
   const w = (e, key = 'w:all') => (e.DB.raw.prepare('SELECT COALESCE(SUM(n), 0) AS n FROM rate WHERE key LIKE ?').get(key) || { n: 0 }).n;
@@ -896,7 +896,7 @@ test('a reviewer\'s own report does not make an entry "reported", and an undo ba
   assert.equal(undo.status, 429, 'the move used the one un-listing of the day; moving it back is another');
 });
 
-// ---------- round 3, developer review ----------
+// ---------- developer checks ----------
 
 test('the API description names the author and the source (the defaults, or the settings when usable); a 429 says which limit', async () => {
   const doc = async (over) => (await call(env(over), 'GET', '/openapi.json')).json();
@@ -931,7 +931,7 @@ test('the API description names the author and the source (the defaults, or the 
   assert.equal(limitName('zz:' + 'c'.repeat(64)), 'limit', 'an unknown counter never shows its key');
 });
 
-// ---------- round 3, the community review: H1, M2, M3, M4, M5, M6 ----------
+// ---------- community routes ----------
 
 test('the owner is told of every channel a reviewer listed this week; a reviewer sees no report of their own', async () => {
   const { hashPassword } = await import('../src/password.mjs');
@@ -1010,7 +1010,7 @@ test('a paused reviewer\'s contact goes after 90 days, and the log says so', asy
   assert.doesNotMatch(JSON.stringify(e.DB.raw.prepare('SELECT * FROM audit').all()), /someone@example/);
 });
 
-// ---------- round 3, the security review: M1 to M4, L1 ----------
+// ---------- security checks, continued ----------
 
 test('a burst of a thousand parallel requests from one address writes only what its accepted requests cost', async () => {
   for (const body of [(i) => ({ video: V('a') }), (i) => ({ kind: 'word', category: undefined, video: String(i).padStart(11, 'w') })]) {
@@ -1230,7 +1230,7 @@ test('a refusal is recognised by reading again, not by the wording of the databa
   assert.equal(e.DB.rows, rows, 'nothing written');
 });
 
-// ---------- round 4, the security sign-off: N1 to N3 and the lows ----------
+// ---------- security checks, further cases ----------
 
 test('a burst of restores writes only what the counted ones cost; the day\'s budget spent, a restore still answers', async () => {
   const e = env({ BACKUPS: backups() });

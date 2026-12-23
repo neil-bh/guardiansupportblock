@@ -617,7 +617,7 @@ test('an applicant confirms they are an adult; their contact stays with the acco
   assert.equal(e.DB.raw.prepare('SELECT contact FROM moderators').get().contact, null);
 });
 
-// ---------- security review of the GitHub sign-in (19 Dec 2026) ----------
+// ---------- security of the GitHub sign-in ----------
 
 const approveVideo = (e, cookie, c) => call(e, 'POST', '/admin/decide', { type: 'video', id: V(c), decision: 'approve', category: 'violence_horror' }, as(cookie));
 

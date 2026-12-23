@@ -486,7 +486,7 @@ test('the status is remembered for a minute: a second page, the history and the 
 
 test('the five-minute check adds to today once per slot, and the daily roll-up of a past day does not count it twice', async () => {
   const e = env();
-  const old = NOWMS - 12 * DAY, slot = old - (old % 300000);
+  const slot = Math.floor((NOWMS - 12 * DAY) / DAY) * DAY + 12 * 3600000;
   await cron(e, CHECKS, slot); await cron(e, CHECKS, slot); await cron(e, CHECKS, slot + 300000);
   const d = new Date(slot).toISOString().slice(0, 10);
   assert.deepEqual({ ...e.DB.raw.prepare("SELECT up, degraded, down FROM probe_days WHERE day = ? AND component = 'api'").get(d) }, { up: 2, degraded: 0, down: 0 });

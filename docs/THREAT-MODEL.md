@@ -1,7 +1,6 @@
 # Threat model
 
-Last reviewed 18 Dec 2026 (overnight review, rounds 1 to 3). Sources: the three review rounds (finding codes D, H, M, L, R2-1 to R2-6, N1, N2, kept by the project
-owner, not published) and the code as reviewed. Evidence levels: E1 read, E2 a local test, E4
+The threats the project considers and what is done about them. Evidence levels: E1 read, E2 a local test, E4
 seen live, E5 a person used it. **Nothing in this file has been proven on a real TV unless it says E5.**
 
 ## What is protected, and from whom

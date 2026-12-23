@@ -275,7 +275,7 @@ test('posting is rate-limited and capped at twenty live announcements', async ()
   assert.equal(res.status, 409); assert.equal((await res.json()).code, 'too_many');
 });
 
-// ---------- 8. the page, the migration, an old database ----------
+// ---------- 8. the page, the migration, an older database ----------
 test('the notifications page: signed out asks to sign in; signed in lists items with actions; an empty list says so', async () => {
   const e = env();
   assert.match(await (await page(e, '/moderate/notifications')).text(), /Sign in with GitHub|Continue with GitHub/);

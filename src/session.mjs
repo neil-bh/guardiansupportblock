@@ -1,23 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Sign-in. Reviewers and the owner sign in with GitHub (github.mjs); that gives a random session id, kept in a cookie. Only the
-// SHA-256 of the id is stored, so a copy of the database cannot be used to sign in. This file holds the sessions, and the owner's
-// BREAK-GLASS password / token form (POST /admin/login), which works only while GitHub sign-in is not set up or ALLOW_PASSWORD_FALLBACK=1.
-// The bearer token for the tools is unaffected. The limits below count the break-glass tries.
+// Sessions, and the owner's break-glass password / token sign-in (POST /admin/login), which works only while GitHub
+// sign-in (github.mjs) is not set up or ALLOW_PASSWORD_FALLBACK=1. A session id is random and kept in a cookie; only its
+// SHA-256 is stored, so a copy of the database cannot be used to sign in. The owner's bearer token for the tools is not
+// a sign-in and is never limited here.
 //
-// Limits, all per 15 minutes (the numbers are the constants below). Every try is ONE row, written before the password
-// is checked, by a statement that also counts, so parallel tries cannot slip past and a refused try writes nothing:
-//   - one network (an IPv4 address, an IPv6 /64): 10 tries, at any name.
-//   - one allocation (an IPv6 /48, an IPv4 /24): 30 tries, so a customer's many /64s do not each get ten.
-//   - the whole service: 200 tries on the ordinary path; one reviewer name: 100 from all networks together.
-//   - when either of those last two is used up, sign-in does not close at once: a network still under its own limits
-//     gets 2 more tries on a slow path, so the owner or a reviewer with the RIGHT password still gets in from their
-//     own address while others are guessing. The slow path has a ceiling too: 40 tries for the whole service.
-//   - every try is counted as 15 billed rows against the accounts side's own daily allowance (5,000 rows, shared with
-//     the password requests and applications), of which one network has a tenth (33 tries a day, right or wrong) and
-//     one allocation a fifth: a source that uses its share up answers 429 until midnight UTC, and nobody else does.
-// So guessing is bounded at 10 per network and 30 per allocation, and in all at 240 per 15 minutes (200 + 40), 140
-// against one reviewer name, from however many networks. A flood that uses all 240 makes cookie sign-in wait for
-// up to 15 minutes; the owner's bearer token (the tools) is not a sign-in and is never limited by any of this.
+// Every password try is one row, written before the password is checked by a statement that also counts, so parallel
+// tries cannot slip past and a refused try writes nothing. Limits per 15 minutes (see the constants below):
+// one network, one allocation, one reviewer name, and the whole service, plus a slow path with its own ceiling so the
+// owner still gets in from their own address while others are guessing. Each try also counts against the accounts
+// side's daily write allowance, shared out per network so one source cannot use it up for everyone.
 import { json, sha256, day, signInKey, signInWideKey, rateKey, wideKey, auditRow, readJson, slowDown, adminBudgets, githubOn, fallbackOn, ownerLogin, ownerNames } from './common.mjs';
 import { parseHash, verifyPassword, same, DEFAULT_ITERATIONS } from './password.mjs';
 import { tidyGithub } from './github.mjs';
