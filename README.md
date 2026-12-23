@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/banner-dark.svg">
-  <img src="docs/images/banner.svg" alt="GuardianSupportBlock: a shared block list for YouTube apps, built by people." width="880">
+  <img src="docs/images/banner.svg" alt="GuardianSupportBlock: a shared block list for YouTube apps, built by the community." width="880">
 </picture>
 
 **A free, community-reviewed block list that YouTube apps can share, so a parent's careful "no" helps every family that uses it.**

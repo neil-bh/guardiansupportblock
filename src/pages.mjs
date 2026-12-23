@@ -161,7 +161,7 @@ const TWO_NAMES = 'GuardianSupportBlock is a community-driven block-list service
 
 async function home(c) {
   const n = await counts(c);
-  return html(c, 'GuardianSupportBlock', '<div class="hero"><div class="hero-text"><h1>A shared block list for YouTube apps, built by people</h1>' +
+  return html(c, 'GuardianSupportBlock', '<div class="hero"><div class="hero-text"><h1>A shared block list for YouTube apps, built by the community</h1>' +
   '<p class="lead">GuardianSupportBlock is a free, community-driven service: parents report channels and videos that are not right for young children, volunteer reviewers check each report against public guidelines, and any app can use the resulting list.</p>' +
   '<p><a class="btn" href="/how-it-works">How it works</a><a class="btn ghost" href="/api-docs">For developers</a><a class="btn ghost" href="/apply">Become a reviewer</a></p></div>' + blocks() + '</div>' +
   '<h2>The short answers</h2>' +

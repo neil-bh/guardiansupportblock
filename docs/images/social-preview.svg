@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-labelledby="t d">
-<title id="t">GuardianSupportBlock</title><desc id="d">GuardianSupportBlock, a shared block list for YouTube apps built by people: a violet hexagon mark beside a stylised review queue with approved, needs-review and declined reports.</desc>
+<title id="t">GuardianSupportBlock</title><desc id="d">GuardianSupportBlock, a shared block list for YouTube apps built by the community: a violet hexagon mark beside a stylised review queue with approved, needs-review and declined reports.</desc>
 <style>text{font-family:'Nimbus Sans','Helvetica Neue',Helvetica,Arial,'Segoe UI',Roboto,sans-serif}</style>
 <defs>
 <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a2b92"/><stop offset=".55" stop-color="#261a6e"/><stop offset="1" stop-color="#130d38"/></linearGradient>
@@ -9,10 +9,11 @@
 <rect width="1280" height="640" fill="url(#bg)"/>
 <circle cx="970" cy="320" r="360" fill="url(#gl)"/>
 <g fill="none" stroke="#fff" stroke-opacity=".07" stroke-width="2"><path d="M1180 -60l190 110v220l-190 110-190-110V50z"/><path d="M1060 -20l130 75v150l-130 75-130-75V55z"/></g>
+<g transform="translate(0 -14)">
 <g transform="translate(80 100) scale(4.125)"><path fill="#b9a8ff" stroke="#b9a8ff" stroke-width="2" stroke-linejoin="round" d="M16 2 28 9v14L16 30 4 23V9z"/><path fill="none" stroke="#150f3a" stroke-width="1.8" stroke-linejoin="round" d="M16 10.5 11.5 18h9z"/><g fill="#150f3a"><circle cx="16" cy="10.5" r="2.5"/><circle cx="11.5" cy="18" r="2.5"/><circle cx="20.5" cy="18" r="2.5"/></g></g>
 <text x="80" y="326" font-size="60" font-weight="700" fill="#fff" letter-spacing="-1">GuardianSupportBlock</text>
 <text x="82" y="388" font-size="32" fill="#e4dcff">A shared block list for YouTube apps,</text>
-<text x="82" y="430" font-size="32" fill="#e4dcff">built by people.</text>
+<text x="82" y="430" font-size="32" fill="#e4dcff">built by the community.</text>
 <rect x="80" y="484" width="258" height="46" rx="23" fill="none" stroke="#8f7df0" stroke-width="1.5"/><text x="209.0" y="515" text-anchor="middle" font-size="20" font-weight="600" fill="#ece6ff">Reviewed by volunteers</text><rect x="352" y="484" width="142" height="46" rx="23" fill="none" stroke="#8f7df0" stroke-width="1.5"/><text x="423.0" y="515" text-anchor="middle" font-size="20" font-weight="600" fill="#ece6ff">Open data</text><rect x="508" y="484" width="150" height="46" rx="23" fill="none" stroke="#8f7df0" stroke-width="1.5"/><text x="583.0" y="515" text-anchor="middle" font-size="20" font-weight="600" fill="#ece6ff">No accounts</text>
 <g filter="url(#sh)"><rect x="740" y="112" width="460" height="420" rx="18" fill="#2b2078"/></g>
 <rect x="740" y="112" width="460" height="420" rx="18" fill="none" stroke="#5b49c4" stroke-width="1.5"/>
@@ -45,6 +46,8 @@
 <text x="830" y="472" font-size="22" font-weight="700" fill="#fff">Spam channel</text>
 <text x="830" y="494" font-size="16" fill="#cfc4ff">Reported by a parent</text>
 <rect x="1060" y="462" width="104" height="28" rx="14" fill="#4a1626" stroke="#fb7185" stroke-width="1.2"/><text x="1112" y="481" text-anchor="middle" font-size="15" font-weight="600" fill="#fecdd3">Declined</text>
-<text x="1192" y="596" text-anchor="end" font-size="22" font-weight="700" fill="#ffffff">One Development</text>
 
+
+</g>
+<rect x="0" y="584" width="1280" height="56" fill="#0a0626" fill-opacity=".38"/><rect x="0" y="584" width="1280" height="1" fill="#ffffff" fill-opacity=".16"/><text x="80" y="618" font-size="17" fill="#e4dcff">A One Development project</text><text x="1200" y="618" text-anchor="end" font-size="16" fill="#b9a8ff" fill-opacity=".9">guardiansupportblock.onedev-uk.workers.dev</text>
 </svg>
