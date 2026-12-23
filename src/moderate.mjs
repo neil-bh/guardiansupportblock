@@ -316,9 +316,10 @@ body.mod { padding-bottom: 7rem; }
 .mod .whynote textarea { min-height: 3.5rem; padding: .5rem .7rem; margin-top: .2rem; }
 .mod .row .whyline { grid-column: 2 / -1; }
 .mod .row .whyline input { min-height: 2.4rem; }
-.mod .log .what { min-width: 0; overflow-wrap: anywhere; }
-.mod .log .what .note { margin: .15rem 0 0; }
-.mod .log .what button { min-height: 2.2rem; margin-top: .3rem; }
+.mod .log .what { min-width: 0; overflow-wrap: anywhere; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: .2rem 0; }
+.mod .log .what > span { grid-column: 1; }
+.mod .log .what .note { grid-column: 1 / -1; margin: 0; }
+.mod .log .what button { grid-column: 2; grid-row: 1; min-height: 2.2rem; margin: 0 0 0 .8rem; }
 .mod .dleft .more { margin: .6rem 0 0; }
 .mod .dleft .more button { min-height: 2.2rem; }
 .mod .hint-line { margin: .4rem 0 0; }
