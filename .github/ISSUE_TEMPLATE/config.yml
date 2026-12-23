@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Ask a question or share an idea
+    url: https://github.com/neil-bh/guardiansupportblock/discussions
+    about: Questions, ideas and general help.
+  - name: The GuardianSupportBlock website
+    url: https://guardiansupportblock.onedev-uk.workers.dev/
+    about: Reviewer guidelines, appeals and the public list.
+  - name: Report a security problem privately
+    url: https://github.com/neil-bh/guardiansupportblock/security/advisories/new
+    about: Please do not open a public issue for security problems.

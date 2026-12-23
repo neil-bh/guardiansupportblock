@@ -1,0 +1,31 @@
+name: Category or policy proposal
+description: Propose a new block-list category, or a change to how a category or the review policy works.
+title: "[category] "
+labels: ["policy"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. Do not include anything about a child or a family. To suggest a single channel, do not
+        use this form: see CONTRIBUTING.md.
+  - type: input
+    id: name
+    attributes:
+      label: Category or policy
+      description: The name of the new category, or the existing one you want changed.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it is needed
+      description: What parents are trying to avoid, and why the current categories do not cover it.
+    validations:
+      required: true
+  - type: textarea
+    id: rule
+    attributes:
+      label: Proposed definition
+      description: What belongs in it, what does not, and what evidence a reviewer should look for.
+    validations:
+      required: true
