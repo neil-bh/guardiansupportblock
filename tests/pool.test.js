@@ -103,11 +103,11 @@ test('the published files are what the TV checks: version matches and the SHA-25
   assert.equal(JSON.parse(text).version, manifest.version);
   // and the TV's own parser accepts it (needs the app repository)
   if (!fs.existsSync(APP + '/clients/tizen/loader.js')) return;
-  const YTG = require(APP + '/clients/tizen/loader.js');
+  const GT = require(APP + '/clients/tizen/loader.js');
   const store = { data: {}, getItem(k) { return this.data[k] ?? null; }, setItem(k, v) { this.data[k] = v; } };
   const fetched = (u) => Promise.resolve({ ok: true, text: () => Promise.resolve(u.split('?')[0].endsWith('manifest.json') ? JSON.stringify(manifest) : text) });
-  assert.equal(await YTG.updateList('https://pool.test/list/', { store, fetch: fetched, now: Date.now(), parse: JSON.parse }), 'updated');
-  assert.equal(YTG.decide(ID('e'), YTG.loadRules(store, null, 1)), 'block');
+  assert.equal(await GT.updateList('https://pool.test/list/', { store, fetch: fetched, now: Date.now(), parse: JSON.parse }), 'updated');
+  assert.equal(GT.decide(ID('e'), GT.loadRules(store, null, 1)), 'block');
 });
 
 test('votes alone publish nothing while automatic publishing is off', async () => {
