@@ -1,7 +1,7 @@
 # Operations
 
 For whoever runs a copy of the service. Setup is in [SELF-HOSTING.md](SELF-HOSTING.md). Commands run from the
-repository root; secrets live in mode-600 files under `~/.config/yt-guardian/` and are never printed.
+repository root; secrets live in mode-600 files under `~/.config/guardiantube/` and are never printed.
 Replace `<service>` with your service's address and `<wrangler>` with `npx --yes wrangler@4.176.0` (the version
 `tools/pool-deploy` uses; it takes another through `GSB_WRANGLER`) run from the repository root.
 
@@ -29,7 +29,7 @@ What the tool checks, in order, so a bad deploy stops before it hurts:
    every migration, reads the live database's columns, and stops with "the live database lacks ...: add a migration.
    Not deploying." if any is missing (the old Worker keeps running). If it cannot read the live columns it says so and
    carries on without the comparison.
-4. **The salt.** If `pool.url` exists (the service is already live) but `~/.config/yt-guardian/pool-salt` is missing,
+4. **The salt.** If `pool.url` exists (the service is already live) but `~/.config/guardiantube/pool-salt` is missing,
    the deploy stops with exit 2 rather than invent a new salt, because a new salt changes every stored household hash.
    Restore the file from your backup, or run again with `GSB_NEW_SALT=1` to accept a new one on purpose.
 5. **The address.** The Worker's `workers.dev` address is read from the deploy output. If you serve the Worker on your
@@ -123,10 +123,10 @@ sent nothing but requests to public addresses). Put that page's address in `EXTE
 
 | Secret | How | Consequence |
 |---|---|---|
-| `ADMIN_TOKEN` | delete `~/.config/yt-guardian/pool-admin.token`, run `tools/pool-deploy` | the old token stops working at once; update anything that held it |
+| `ADMIN_TOKEN` | delete `~/.config/guardiantube/pool-admin.token`, run `tools/pool-deploy` | the old token stops working at once; update anything that held it |
 | `ADMIN_PASSWORD_HASH` | `tools/pool-set-password` | the owner's break-glass password changes and every signed-in session ends |
 | `GITHUB_CLIENT_SECRET` | make a new secret in the GitHub OAuth app, `wrangler secret put GITHUB_CLIENT_SECRET`, delete the old one | sign-ins in progress fail once; nobody is signed out |
-| `SALT` | delete `~/.config/yt-guardian/pool-salt`, run `tools/pool-deploy` | **every install and network hash changes**: existing reports stop matching their installs (a TV's votes no longer count as the same voter, withdrawals stop working), and all rate-limit memory resets. The list and decisions are unaffected. Only rotate for a real compromise. |
+| `SALT` | delete `~/.config/guardiantube/pool-salt`, run `tools/pool-deploy` | **every install and network hash changes**: existing reports stop matching their installs (a TV's votes no longer count as the same voter, withdrawals stop working), and all rate-limit memory resets. The list and decisions are unaffected. Only rotate for a real compromise. |
 | Cloudflare API token | create a new token, replace the file, revoke the old one in Cloudflare | none for visitors |
 
 Never paste a secret into chat or a command line; write it to a mode-600 file.

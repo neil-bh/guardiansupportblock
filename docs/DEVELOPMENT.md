@@ -30,7 +30,7 @@ test `pool-service` keeps the guidelines' wording equal to it) · `APP_VERSION` 
 
 ## The app repository
 
-GuardianTube (the TV app) is a sibling repository, `../yt-guardian` on the owner's machine (override with `GT_APP_DIR`).
+GuardianTube (the TV app) is a sibling repository, `../guardiantube` on the owner's machine (override with `GT_APP_DIR`).
 Two contract tests read the app's client code (`clients/tizen/pool.js`, `loader.js`) to prove the service accepts what the
 app sends; they skip when the app is not next to this repository. When the app's `VERSION` or `data/categories.json`
 changes, copy the new value to `APP_VERSION` / `data/categories.json` here and bump `APP_VERSION` in `src/pages.mjs`.

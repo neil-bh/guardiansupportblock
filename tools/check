@@ -45,9 +45,9 @@ fi
 rm -f "$tlog"
 
 # 3c. Private material never goes in a tracked file (a /home/<user>/ path, a *.ts.net name, and the names listed one
-#     regex per line in ${GT_PRIVATE_PATTERNS:-$HOME/.config/yt-guardian-private-patterns}, a file outside the repository).
+#     regex per line in ${GT_PRIVATE_PATTERNS:-$HOME/.config/guardiantube-private-patterns}, a file outside the repository).
 private='/home/[a-z][a-z0-9_-]*/|[a-z0-9-]+\.ts\.net'
-pf="${GT_PRIVATE_PATTERNS:-$HOME/.config/yt-guardian-private-patterns}"
+pf="${GT_PRIVATE_PATTERNS:-$HOME/.config/guardiantube-private-patterns}"
 [ -f "$pf" ] && private="$private|$(grep -v '^[[:space:]]*\(#\|$\)' "$pf" | paste -sd'|')"
 while IFS= read -r f; do
   case "$f" in tools/check) continue ;; esac
@@ -60,7 +60,7 @@ main="$(sed -n 's/^main *= *"\(.*\)".*/\1/p' wrangler.example.toml | head -1)"
 [ -n "$main" ] && [ -f "$main" ] || { echo "FAIL wrangler main entry missing: ${main:-<none>}"; fail=1; }
 
 # 5. The deploy tool still deploys the same Worker from the same token location (stable names the live service relies on).
-grep -q 'yt-guardian-pool' tools/pool-deploy && grep -q '\.config/yt-guardian/cloudflare\.token' tools/pool-deploy || { echo "FAIL tools/pool-deploy lost the database name or the token location"; fail=1; }
+grep -q 'yt-guardian-pool' tools/pool-deploy && grep -q '\.config/guardiantube/cloudflare\.token' tools/pool-deploy || { echo "FAIL tools/pool-deploy lost the database name or the token location"; fail=1; }
 
 # 6. Every source file carries an SPDX licence line (first lines of the file).
 while IFS= read -r f; do

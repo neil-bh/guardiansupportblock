@@ -335,8 +335,8 @@ test('the stylesheet carries the shared One Development base, marked, with only 
 });
 
 test('the base is byte-identical to the one in the GuardianTube repository (skipped when that checkout is not next to this one)', async (t) => {
-  const other = require('node:path').join(__dirname, '..', '..', 'yt-guardian', 'site', 'src', 'style.css');
-  if (!fs.existsSync(other)) return t.skip('no ../yt-guardian checkout');
+  const other = require('node:path').join(__dirname, '..', '..', 'guardiantube', 'site', 'src', 'style.css');
+  if (!fs.existsSync(other)) return t.skip('no ../guardiantube checkout');
   const css = await (await get(env(), '/assets/style.css')).text();
   const mine = css.match(BASE_RE), theirs = fs.readFileSync(other, 'utf8').match(BASE_RE);
   assert.ok(mine && theirs, 'both carry the marked block');

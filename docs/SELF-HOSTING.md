@@ -16,7 +16,7 @@ path of a mode-600 file holding the admin token for that run (and the `tools/poo
 ## Deploy
 
 1. **Create a Cloudflare API token** with permissions "Workers Scripts: Edit" and "D1: Edit" (account level), and put
-   it in a mode-600 file: `~/.config/yt-guardian/cloudflare.token` (override the path with `CF_TOKEN_FILE`). Never put
+   it in a mode-600 file: `~/.config/guardiantube/cloudflare.token` (override the path with `CF_TOKEN_FILE`). Never put
    it in git, a chat or a command line.
 2. **Copy the configuration:** `cp wrangler.example.toml wrangler.toml`. It is git-ignored. Edit `[vars]`: at
    least `SOURCE_URL` (your fork's address), `OPERATOR` and `CONTACT` if you want pages to name them.
@@ -24,21 +24,21 @@ path of a mode-600 file holding the admin token for that run (and the `tools/poo
    markers, creates the two D1 databases (`yt-guardian-pool`, `yt-guardian-backups`), writes their ids into your
    `wrangler.toml`, applies the schemas and migrations (saving a copy of the database before each migration),
    deploys the Worker, sets the secrets `ADMIN_TOKEN` and `SALT` (random, kept in mode-600 files under
-   `~/.config/yt-guardian/`) and writes the Worker's address to `pool.url`.
+   `~/.config/guardiantube/`) and writes the Worker's address to `pool.url`.
    If `wrangler.toml` is missing, the script copies the example first, so step 2 is only needed to edit `[vars]`.
    Before the Worker goes out the tool compares the live database's columns with what the code expects and stops if
    one is missing (the old Worker keeps running). On a service that is already live, a missing
-   `~/.config/yt-guardian/pool-salt` stops the deploy rather than make a new salt (a new one changes every stored
+   `~/.config/guardiantube/pool-salt` stops the deploy rather than make a new salt (a new one changes every stored
    household hash): restore the file, or set `GSB_NEW_SALT=1` on purpose. If you serve the Worker on your own domain
    it prints no `workers.dev` address: run it as `GSB_URL=https://your.domain tools/pool-deploy`. Every migration is applied once (a saved copy of the database is made first). Details:
    [OPERATIONS.md](OPERATIONS.md).
-4. **Optional secret `YOUTUBE_API_KEY`:** a YouTube Data API key in `~/.config/yt-guardian/youtube-api.key` (mode 600)
+4. **Optional secret `YOUTUBE_API_KEY`:** a YouTube Data API key in `~/.config/guardiantube/youtube-api.key` (mode 600)
    gives the reviewer page video titles. Without it everything works; titles are missing.
 5. **Set up GitHub sign-in.** The owner and every reviewer sign in at `/moderate` with their GitHub account: there are no
    reviewer passwords. Register the GitHub OAuth app and set its two secrets and `SITE_URL`, as "GitHub sign-in" below says, then sign in as the owner (the login you set in `OWNER_GITHUB`, which is required and has no default) once; that pins the owner.
    Reviewers apply at `/apply` with GitHub, or the owner invites them by GitHub username.
    **Break-glass only:** an owner password is optional, for when GitHub sign-in is down or not set up yet. Put a password
-   of at least 10 characters in a mode-600 file (`~/.config/yt-guardian/pool-password`, or `GSB_PASSWORD_FILE`), run
+   of at least 10 characters in a mode-600 file (`~/.config/guardiantube/pool-password`, or `GSB_PASSWORD_FILE`), run
    `tools/pool-set-password`, then delete the file. Only a salted hash is sent to the Worker (secret
    `ADMIN_PASSWORD_HASH`). The password form is shown at `/moderate` only while GitHub sign-in is not set up, or when
    `ALLOW_PASSWORD_FALLBACK=1`. The optional `GSB_ITERATIONS` (10,000 to 100,000, default 20,000) trades strength

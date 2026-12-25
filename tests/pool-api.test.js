@@ -10,7 +10,7 @@ const { DatabaseSync } = require('node:sqlite');
 const gh = require('./github-stub.js');
 
 // The app (GuardianTube) lives in a sibling repository; two contract tests read its client code and skip without it.
-const APP = process.env.GT_APP_DIR || __dirname + '/../../yt-guardian';
+const APP = process.env.GT_APP_DIR || __dirname + '/../../guardiantube';
 const sql = (file) => fs.readFileSync(__dirname + (/\.mjs$/.test(file) ? '/../src/' : '/../') + file, 'utf8');
 // The D1 stand-in counts every statement that is run and is not a SELECT: what the free plan's daily write allowance counts.
 // It also counts round trips (`calls`: a batch is one), hands back RETURNING rows from a batch as D1 does, and with
@@ -445,7 +445,7 @@ test('a parallel burst cannot get more done than a limit allows (bound: the limi
   assert.equal(e.BACKUPS.raw.prepare('SELECT COUNT(*) AS n FROM backups').get().n, 3);
 });
 
-test('the TV\'s own word batch is accepted: kind, vote and category once at the top, reports: [{video}]', { skip: !fs.existsSync(APP + '/clients/tizen/pool.js') && 'the app repository (GT_APP_DIR, default ../yt-guardian) is not next to this one' }, async () => {
+test('the TV\'s own word batch is accepted: kind, vote and category once at the top, reports: [{video}]', { skip: !fs.existsSync(APP + '/clients/tizen/pool.js') && 'the app repository (GT_APP_DIR, default ../guardiantube) is not next to this one' }, async () => {
   // The body exactly as clients/tizen/pool.js builds it.
   const tv = (videos, ip = '6.6.6.6') => call(e, 'POST', '/api/v1/report', { user: hex(1), kind: 'word', vote: 1, category: '', client: 'guardiantube', version: '0.22.3',
     reports: videos.map((video) => ({ video })) }, { 'cf-connecting-ip': ip, origin: 'https://www.youtube.com' });
