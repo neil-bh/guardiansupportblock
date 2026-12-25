@@ -10,12 +10,12 @@
 #     Dispute dismissed: meets_category channel_pattern not_an_appeal other. Approving a LISTED entry into another category needs one of
 #     wrong_category mistake other (wrong_category is sent when --reason is not given).
 #   pool-admin revert --actor NAME --since ISO-TIME [--dry-run]   (puts back everything that reviewer decided since then)
-# Environment: GSB_URL (service address, default: the contents of pool.url), GSB_ADMIN_TOKEN_FILE (default ~/.config/yt-guardian/pool-admin.token).
+# Environment: GSB_URL (service address, default: the contents of pool.url), GSB_ADMIN_TOKEN_FILE (default ~/.config/guardiantube/pool-admin.token).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 usage() { sed -n '3,13p' "$0" >&2; exit 2; }
-# GSB_URL and GSB_ADMIN_TOKEN_FILE override pool.url and ~/.config/yt-guardian/pool-admin.token (for tools/pool-dev).
-TOKEN_FILE="${GSB_ADMIN_TOKEN_FILE:-$HOME/.config/yt-guardian/pool-admin.token}"
+# GSB_URL and GSB_ADMIN_TOKEN_FILE override pool.url and ~/.config/guardiantube/pool-admin.token (for tools/pool-dev).
+TOKEN_FILE="${GSB_ADMIN_TOKEN_FILE:-$HOME/.config/guardiantube/pool-admin.token}"
 # The token goes to curl through a file descriptor, so it never shows in the process list.
 call() { curl -sS --fail-with-body -H @<(printf 'Authorization: Bearer %s' "$(cat "$TOKEN_FILE")") "$@"; echo; }
 subject() {

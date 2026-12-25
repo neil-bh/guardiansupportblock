@@ -1,21 +1,21 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: AGPL-3.0-only
 # pool-deploy — put the community pool (src/worker.mjs) on your (free) Cloudflare account, then point the app at it.
-# Needs: a Cloudflare API token (Workers + D1 edit) in a mode-600 file, default ~/.config/yt-guardian/cloudflare.token
+# Needs: a Cloudflare API token (Workers + D1 edit) in a mode-600 file, default ~/.config/guardiantube/cloudflare.token
 #        (create it in the Cloudflare dashboard; it is never printed or committed).
 # Writes: pool.url (the public address the app is built with; git-ignored) and the Worker's two secrets
-#        (ADMIN_TOKEN for moderation, SALT for hashing networks), kept in ~/.config/yt-guardian/pool-admin.token (mode 600).
-#        If ~/.config/yt-guardian/youtube-api.key (mode 600) exists it becomes the YOUTUBE_API_KEY secret.
+#        (ADMIN_TOKEN for moderation, SALT for hashing networks), kept in ~/.config/guardiantube/pool-admin.token (mode 600).
+#        If ~/.config/guardiantube/youtube-api.key (mode 600) exists it becomes the YOUTUBE_API_KEY secret.
 # Backups: a second database, yt-guardian-backups (binding BACKUPS), created once; backups-schema.sql every time.
 # Database: schema.sql every time; each file in migrations/ (before the Worker) and migrations/after/ (after it) once (recorded in the `migrations` table), after
-#        a copy of the database has been saved in ~/.config/yt-guardian/ (mode 600).
+#        a copy of the database has been saved in ~/.config/guardiantube/ (mode 600).
 set -euo pipefail
 cd "$(dirname "$0")/.."
-TOKEN_FILE="${CF_TOKEN_FILE:-$HOME/.config/yt-guardian/cloudflare.token}"
+TOKEN_FILE="${CF_TOKEN_FILE:-$HOME/.config/guardiantube/cloudflare.token}"
 [ -f "$TOKEN_FILE" ] || { echo "pool-deploy: no Cloudflare token at $TOKEN_FILE (mode 600). Create one in the Cloudflare dashboard (Workers Scripts edit, D1 edit) and save it there." >&2; exit 2; }
 [ "$(stat -c %a "$TOKEN_FILE")" = "600" ] || { echo "pool-deploy: $TOKEN_FILE must be mode 600" >&2; exit 2; }
 export CLOUDFLARE_API_TOKEN="$(cat "$TOKEN_FILE")"
-mkdir -p "$HOME/.config/yt-guardian"; chmod 700 "$HOME/.config/yt-guardian"
+mkdir -p "$HOME/.config/guardiantube"; chmod 700 "$HOME/.config/guardiantube"
 # An exact version, the one already proven here: a new wrangler is taken on purpose (GSB_WRANGLER), never by surprise.
 W="npx --yes wrangler@${GSB_WRANGLER:-4.176.0}"
 [ -f wrangler.toml ] || cp wrangler.example.toml wrangler.toml   # first run of a self-hosted copy
@@ -57,7 +57,7 @@ local m name backup
 for m in "$@"; do
   name="$(basename "$m" .sql)"
   grep -q "\"$name\"" <<<"$applied" && continue
-  backup="$HOME/.config/yt-guardian/pool-before-$name-$(date +%Y%m%d-%H%M%S).sql"
+  backup="$HOME/.config/guardiantube/pool-before-$name-$(date +%Y%m%d-%H%M%S).sql"
   ( umask 077; $W d1 export yt-guardian-pool --remote --output "$backup" >/dev/null ) ||
     { echo "pool-deploy: could not save a copy of the database, so not migrating" >&2; exit 1; }
   chmod 600 "$backup"
@@ -108,8 +108,8 @@ url="${GSB_URL:-$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' <<<"$out" | head 
 [ -n "$url" ] || { echo "pool-deploy: deploy gave no address (set GSB_URL to your own domain's address)" >&2; exit 1; }
 migrate migrations/after/*.sql
 # Secrets go in after the first deploy (a Worker must exist to hold them).
-ADMIN="$HOME/.config/yt-guardian/pool-admin.token"
-SALT="$HOME/.config/yt-guardian/pool-salt"
+ADMIN="$HOME/.config/guardiantube/pool-admin.token"
+SALT="$HOME/.config/guardiantube/pool-salt"
 # A missing salt on a service that is already live must never be replaced silently: a new salt changes every stored
 # household hash. Restore the file from your backup, or set GSB_NEW_SALT=1 to accept a new one.
 if [ -f pool.url ] && [ ! -f "$SALT" ] && [ "${GSB_NEW_SALT:-}" != "1" ]; then
@@ -118,7 +118,7 @@ fi
 for f in "$ADMIN" "$SALT"; do [ -f "$f" ] || ( umask 077; head -c 24 /dev/urandom | base64 | tr -d '=+/\n' > "$f" ); done
 tr -d '\n' < "$ADMIN" | $W secret put ADMIN_TOKEN >/dev/null
 tr -d '\n' < "$SALT" | $W secret put SALT >/dev/null
-YT="$HOME/.config/yt-guardian/youtube-api.key"
+YT="$HOME/.config/guardiantube/youtube-api.key"
 if [ -f "$YT" ]; then
   if [ "$(stat -c %a "$YT")" = "600" ]; then tr -d '\r\n' < "$YT" | $W secret put YOUTUBE_API_KEY >/dev/null
   else echo "pool-deploy: $YT is not mode 600, so the YouTube key was not set" >&2; fi

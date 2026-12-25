@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const { DatabaseSync } = require('node:sqlite');
 
 // The app (GuardianTube) lives in a sibling repository; the TV-parser check below skips without it.
-const APP = process.env.GT_APP_DIR || __dirname + '/../../yt-guardian';
+const APP = process.env.GT_APP_DIR || __dirname + '/../../guardiantube';
 const sql = (file) => fs.readFileSync(__dirname + (/\.mjs$/.test(file) ? '/../src/' : '/../') + file, 'utf8');
 
 // D1 stand-in: the same prepare/bind/run/all/first calls, over an in-memory SQLite.
