@@ -37,10 +37,17 @@ for f in wrangler.toml pool.url .dev.vars; do
 done
 [ -f wrangler.example.toml ] && grep -q 'REPLACE_AT_DEPLOY' wrangler.example.toml || { echo "FAIL wrangler.example.toml must keep the REPLACE_AT_DEPLOY placeholder (no real database id)"; fail=1; }
 
-# 3. Tests. Their output is kept and shown when they fail.
+# 3. Tests. When they fail, every failing test is named with its own error; with none named (a crash), the end of the output.
 tlog="$(mktemp)"
-if ! node --test tests/*.test.js >"$tlog" 2>&1; then
-  echo "FAIL tests: node --test tests/*.test.js; the last of its output:"; tail -n 60 "$tlog"; fail=1
+if ! node --test --test-reporter=tap tests/*.test.js >"$tlog" 2>&1; then
+  fail=1
+  if grep -Eq '^ *not ok ' "$tlog"; then
+    grep -E '^ *not ok ' "$tlog" | sed -E 's/^ *not ok [0-9]+ - /FAIL test: /'
+    echo "Details:"; awk '/^ *not ok /{printf "%s", said; p=1} p{print} /^ *\.\.\.$/{p=0; said=""}
+      /^# /&&!/^# Subtest:/{said=said $0 "\n"}' "$tlog" | head -n 200   # "# " lines: what a test file printed, such as a load error
+  else
+    echo "FAIL tests: node --test tests/*.test.js; the last of its output:"; tail -n 60 "$tlog"
+  fi
 fi
 rm -f "$tlog"
 
