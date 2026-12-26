@@ -1211,8 +1211,9 @@ test('a refusal is recognised by reading again, not by the wording of the databa
   const tries = (await Promise.all(Array.from({ length: 16 }, () => call(e, 'POST', '/admin/login', { password: 'wrong' }, { ...mine, 'cf-connecting-ip': '6.6.6.6' })))).map((r) => r.status);
   assert.deepEqual([tries.filter((c) => c === 401).length, tries.filter((c) => c === 429).length], [10, 6]);
   assert.equal(e.DB.rows - rows, 50, 'five rows for each try let in (its row and four counters), none for the others');
-  // Two reviewers deciding the same entry at once: one is written, the other gets 409.
-  const both = await Promise.all([sam, kim].map((m) => decide(e, { type: 'video', id: V('a'), decision: 'approve', category: 'violence_horror' }, m.headers)));
+  // Two reviewers deciding the same entry at once: one is written, the other gets 409. Both say, as the page does, that they
+  // saw no decision (`expect: null`), so the slower one gets 409 whether it reads before or after the other's write.
+  const both = await Promise.all([sam, kim].map((m) => decide(e, { type: 'video', id: V('a'), decision: 'approve', category: 'violence_horror', expect: null }, m.headers)));
   assert.deepEqual(both.map((r) => r.status).sort(), [200, 409]);
   assert.equal(count(e, 'labels'), 1);
   // The extra read is on the refusal path only: an accepted report makes the same trips with or without the rewording.
