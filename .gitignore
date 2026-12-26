@@ -4,7 +4,7 @@
 .superpowers/
 .worktrees/
 
-# >>> baseline: secrets and sensitive data never go in git
+# Secrets and sensitive data never go in git
 .env
 .env.*
 !.env.example
@@ -30,7 +30,6 @@ credentials.json
 token.json
 service-account*.json
 *.secret
-# <<< baseline: secrets
 
 # This project's own secret-shaped files (tools/pool-deploy keeps database copies and tokens near the repository)
 *.token
