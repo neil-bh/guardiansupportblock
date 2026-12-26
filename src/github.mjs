@@ -9,7 +9,7 @@
 // sign-in, so renaming a GitHub account escapes nothing and a stranger who takes a freed login inherits nothing.
 // Nothing is kept of GitHub's token: it is used for one /user call and dropped. Every refusal is a redirect to a page with a short code
 // (?signin=<code>), the same whether an account exists or not.
-import { sha256, rateKey, wideKey, limits, adminBudgets, auditRow, configured, githubOn, ownerLogin, isOwnerOrReserved, siteOrigin, GITHUB_LOGIN, SAFE } from './common.mjs';
+import { sha256, rateKey, wideKey, signInKey, limits, adminBudgets, auditRow, configured, githubOn, ownerLogin, isOwnerOrReserved, siteOrigin, GITHUB_LOGIN, SAFE } from './common.mjs';
 import { SESSION_MS, cookies, randomId, cookieOf } from './session.mjs';
 
 export const STATE_COOKIE = '__Host-gsb_gh', APPLY_COOKIE = '__Host-gsb_ap';
@@ -57,7 +57,15 @@ function hop(to, list) {
 // Per-network limits, for every start and every finish: they cost the shared allowance nothing, so a flood cannot spend it.
 // The shared daily allowance and the service-wide hourly cap are charged only for a callback whose state was valid (see `service`), and
 // never for the owner, so a flood of made-up requests cannot lock out the owner or anyone with a real sign-in under way.
+// Before them, Cloudflare's own rate limiter (the SIGNIN_RATE binding, 20 a minute per network for starts and finishes together) turns a
+// burst away without touching the database. It is approximate and per Cloudflare location, so the exact limits here stay. A copy without
+// the binding, or a limiter that fails, goes on to those limits.
+async function burst(request, env) {
+  if (!env.SIGNIN_RATE) return false;
+  try { return (await env.SIGNIN_RATE.limit({ key: await signInKey(request, env) })).success === false; } catch (e) { return false; }
+}
 async function counted(request, env, now, name, per, perWide) {
+  if (await burst(request, env)) return false;
   const ip = await rateKey(request, env, now), wk = await wideKey(request, env, now);
   const gate = await limits(env, [[name + ':' + ip, per, 'hour'], [name + '48:' + wk, perWide, 'hour']], now);
   return gate.ok && await gate.take();
