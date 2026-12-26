@@ -854,7 +854,8 @@ test('two reviewers deciding the same entry at the same moment: one decision is 
   for (let round = 0; round < 5; round++) {
     const s = { type: 'video', id: String(round).padStart(11, 'c') };
     const audits = count(e, 'audit');
-    const both = await Promise.all([decide(e, { ...s, decision: 'approve', category: 'adult_themes' }, sam.headers), decide(e, { ...s, decision: 'reject', reason: 'duplicate' }, kim.headers)]);
+    // Each says it saw no decision (`expect: null`), as a signed-in page does; without it a loser that reads after the winner has written gets 400 expect_required, not 409.
+    const both = await Promise.all([decide(e, { ...s, decision: 'approve', category: 'adult_themes', expect: null }, sam.headers), decide(e, { ...s, decision: 'reject', reason: 'duplicate', expect: null }, kim.headers)]);
     assert.deepEqual(both.map((r) => r.status).sort(), [200, 409], 'round ' + round);
     assert.equal(count(e, 'audit'), audits + 1, 'and one row in History, not two');
     const winner = both[0].status === 200 ? 'sam' : 'kim';
@@ -1214,7 +1215,7 @@ test('a refusal is recognised by reading again, not by the wording of the databa
   // Two reviewers deciding the same entry at once: one is written, the other gets 409. Both say, as the page does, that they
   // saw no decision (`expect: null`), so the slower one gets 409 whether it reads before or after the other's write.
   const both = await Promise.all([sam, kim].map((m) => decide(e, { type: 'video', id: V('a'), decision: 'approve', category: 'violence_horror', expect: null }, m.headers)));
-  assert.deepEqual(both.map((r) => r.status).sort(), [200, 409]);
+  assert.deepEqual(both.map((r) => r.status).sort(), [200, 409], JSON.stringify(await Promise.all(both.map((r) => r.clone().text()))));
   assert.equal(count(e, 'labels'), 1);
   // The extra read is on the refusal path only: an accepted report makes the same trips with or without the rewording.
   e.DB.yields = false;
@@ -1312,7 +1313,10 @@ test('two reviewers settling one appeal at once: one is written; a "should not b
     const both = await Promise.all([
       call(e, 'POST', '/admin/dispute', { n, outcome: 'upheld', reason: 'mistake' }, sam.headers),
       call(e, 'POST', '/admin/dispute', { n, outcome: 'dismissed', reason: 'meets_category', note: 'Watched it again, it fits.' }, kim.headers)]);
-    assert.deepEqual(both.map((r) => r.status).sort(), [200, 409], 'round ' + round);
+    // The loser is told 409 if the winner's write lands between its read and its own write, or 404 (no open dispute: the contract for a
+    // settled appeal) if it reads afterwards. Which one depends on timing, so both count as refused.
+    const codes = both.map((r) => r.status).sort();
+    assert.ok(codes[0] === 200 && (codes[1] === 409 || codes[1] === 404), 'round ' + round + ': ' + codes);
     const d = e.DB.raw.prepare('SELECT state FROM disputes WHERE n = ?').get(n), label = e.DB.raw.prepare('SELECT state FROM labels WHERE id = ?').get(V('a'));
     assert.equal(label.state === 'published', d.state === 'dismissed', 'the dispute and the entry agree');
     assert.equal(count(e, 'audit') - logged, 1, 'one line in the log');
