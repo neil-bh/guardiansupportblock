@@ -26,6 +26,8 @@ node -e '
   const crons = (f) => { const m = fs.readFileSync(f, "utf8").match(/^\s*crons\s*=\s*\[([^\]]*)\]/m); return m ? [...m[1].matchAll(/"([^"]*)"/g)].map((x) => x[1]) : []; };
   const have = crons("wrangler.toml");
   for (const c of crons("wrangler.example.toml")) if (!have.includes(c)) console.error("pool-deploy: WARNING: wrangler.toml has no cron trigger \"" + c + "\" (wrangler.example.toml has it). Add it to crons = [...], or that job will not run.");
+  // The same for the sign-in rate limiter: without its block the Worker runs, but bursts reach the database limits.
+  if (!/^\s*name\s*=\s*"SIGNIN_RATE"/m.test(fs.readFileSync("wrangler.toml", "utf8"))) console.error("pool-deploy: WARNING: wrangler.toml has no SIGNIN_RATE rate limiter (wrangler.example.toml has it). Copy its [[ratelimits]] block, or sign-in bursts are not turned away early.");
 ' || true
 if grep -q REPLACE_AT_DEPLOY wrangler.toml; then
   out="$($W d1 create yt-guardian-pool 2>&1)" || { echo "$out" | tail -5; exit 1; }

@@ -718,6 +718,25 @@ test('OWNER_GITHUB has no default: with GitHub configured but no valid owner log
   assert.ok((await call(ok, 'GET', '/auth/github')).headers.get('location').startsWith('https://github.com/'));
 });
 
+test('Cloudflare\'s rate limiter, when bound, turns a burst away before the database; without it, or when it fails, the limits in the database apply', async () => {
+  const e = env();
+  const hits = new Map(), ip = (a) => ({ 'cf-connecting-ip': a });
+  e.SIGNIN_RATE = { limit: async ({ key }) => { hits.set(key, (hits.get(key) || 0) + 1); return { success: hits.get(key) <= 3 }; } };
+  // Starts and finishes share one allowance.
+  for (let i = 0; i < 2; i++) assert.ok((await gh.begin(call, e, '', ip('41.0.0.1'))).to);
+  assert.equal((await call(e, 'GET', '/auth/github/callback?code=abcdefgh&state=' + 'f'.repeat(64), undefined, ip('41.0.0.1'))).headers.get('location'), '/moderate?signin=expired');
+  const real = e.DB;
+  e.DB = new Proxy({}, { get() { throw new Error('the database was touched'); } });
+  assert.equal((await call(e, 'GET', '/auth/github', undefined, ip('41.0.0.1'))).headers.get('location'), '/moderate?signin=busy');
+  assert.equal((await call(e, 'GET', '/auth/github?intent=apply', undefined, ip('41.0.0.1'))).headers.get('location'), '/apply?signin=busy');
+  assert.equal((await call(e, 'GET', '/auth/github/callback?code=abcdefgh&state=' + 'f'.repeat(64), undefined, ip('41.0.0.1'))).headers.get('location'), '/moderate?signin=busy');
+  e.DB = real;
+  assert.ok((await gh.begin(call, e, '', ip('41.0.0.2'))).to, 'another network is not affected');
+  assert.ok([...hits.keys()].every((k) => /^[0-9a-f]{64}$/.test(k)), 'the limiter is given a hash, never an address');
+  e.SIGNIN_RATE = { limit: async () => { throw new Error('down'); } };
+  assert.ok((await gh.begin(call, e, '', ip('41.0.0.3'))).to, 'a limiter that fails does not close sign-in');
+});
+
 test('a flood of starts or of made-up callbacks cannot lock the owner out, and the shared allowance is spent only by a valid state', async () => {
   const e = env();
   const ipOf = (i) => '40.' + (i % 250) + '.' + Math.floor(i / 250) + '.1';

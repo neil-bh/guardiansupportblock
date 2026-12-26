@@ -15,6 +15,8 @@ GuardianSupportBlock is a community-reviewed shared block list for GuardianTube 
 
 ### Also in 1.0.0
 The API stays `v1` and additive.
+- GitHub sign-in: bursts from one network are turned away by Cloudflare's rate limiter before the database is touched (the optional
+  `SIGNIN_RATE` binding, see `wrangler.example.toml`).
 - A Sponsor page (`/sponsor`). Its link to a funding platform appears only when the operator sets `FUNDING_URL`.
 - Service status: checks every five minutes (a second cron), a 90-day history per component on `/status`, incident notes the owner writes by hand,
   `GET /api/v1/status/history` and an Atom feed at `/status.atom`. New migration `0010_status_stats.sql`.

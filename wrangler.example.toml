@@ -69,6 +69,14 @@ binding = "BACKUPS"
 database_name = "yt-guardian-backups"
 database_id = "REPLACE_BACKUPS_AT_DEPLOY"
 
+# Cloudflare's own rate limiter for the GitHub sign-in (/auth/github*): 20 requests a minute per network, in each Cloudflare location,
+# checked before the database is touched. Optional: without it only the hourly limits in the database apply. period must be 10 or 60;
+# namespace_id is any whole number no other rate limiter in your Cloudflare account uses.
+[[ratelimits]]
+name = "SIGNIN_RATE"
+namespace_id = "1001"
+simple = { limit = 20, period = 60 }
+
 # Secrets are NOT set here. tools/pool-deploy sets ADMIN_TOKEN and SALT; tools/pool-set-password sets
 # ADMIN_PASSWORD_HASH (the owner's break-glass password); GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET (the OAuth app) are put with
 # `wrangler secret put`; YOUTUBE_API_KEY (optional, gives the moderator page titles) is set by pool-deploy if you keep

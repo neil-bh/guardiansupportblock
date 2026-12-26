@@ -87,7 +87,7 @@ Status: **closed** = fixed and tested (E2); **reduced** = harder, not gone; **op
 ## Owner actions that no code can do
 
 1. Name an operator and a security contact (`OPERATOR`, `CONTACT`), so `/.well-known/security.txt` has an address.
-2. Add a Cloudflare rate-limiting rule for POST routes and a request alert (dashboard).
+2. Add a Cloudflare rate-limiting rule for POST routes (it needs the service on a domain of your own; it cannot be set on a `workers.dev` address) and a request alert (dashboard).
 3. Narrow the Cloudflare API token to this account (Workers Scripts edit, D1 edit) with an expiry.
 4. Decide on a second factor for the owner (Cloudflare Access in front of `/moderate` and `/admin`).
 5. Credential rotations are tracked in the owner's own register, not here.
