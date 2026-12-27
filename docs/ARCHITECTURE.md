@@ -79,6 +79,7 @@ everyone on the TV for a limited time (15 minutes to 2 hours; changing profile e
 | `moderators.mjs`, `accounts.mjs` | reviewer accounts, applications, invites; their pages |
 | `header.mjs`, `notifications.mjs` | the signed-in header (bell and account menu, made on the server) and the notification system (computed items, owner announcements, per-person state; table `announcements`, `notification_state`, migration 0008) |
 | `moderate.mjs` | the `/moderate` queue page |
+| `usage.mjs` | anonymous usage counts from the app (`/api/v1/count`) and the owner's App usage page |
 | `stats.mjs`, `status.mjs`, `titles.mjs`, `links.mjs` | aggregate counts; service status checks and history; video titles via the YouTube API (optional); evidence links |
 | `pages.mjs`, `docs.mjs`, `sponsor.mjs`, `changelog.mjs`, `assets.mjs`, `art.mjs`, `site.mjs` | the public website (the service only: the app has its own site), the API pages, the Sponsor page, the changelog data, stylesheet and scripts, inline artwork, the site's constants. `pages.mjs` is known to be too large: a split is a welcome contribution, for instance the shared layout and helpers in one file and the reviewer pages in another |
 | `public.mjs` | transparency data and the OpenAPI document |

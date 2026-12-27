@@ -14,6 +14,7 @@ import { tidy } from './session.mjs';
 import { tidyNotifications } from './notifications.mjs';
 import { tidyStatus, runProbes, cachedStatus, historyJson, atomFeed } from './status.mjs';
 import { snapshotDay, tidyCounts } from './stats.mjs';
+import { count, tidyUsage } from './usage.mjs';
 import { apply, MAX_PENDING_APPLICATIONS } from './moderators.mjs';
 import { start as githubStart, callback as githubCallback } from './github.mjs';
 import { cachedTransparency, openapi, securityTxt, robotsTxt, sitemapXml, FAVICON_SVG, REASONS, VERSION_INFO } from './public.mjs';
@@ -25,7 +26,7 @@ export const DAILY_CRON = '17 3 * * *';
 // How long things are kept (the privacy page states these; change them here and there together).
 export const KEEP = { reportsDays: 365, wordHitsDays: 365, decidedDisputesDays: 365, disputeContactDays: 30, titlesDays: 30, decidedApplicationsDays: 90,
   waitingApplicationsDays: 60, resetLinksDays: 1, signInLogDays: 90, suspendedContactDays: 90, countersDays: 2, backupsUnusedDays: 397,
-  healthDays: 90, healthDetailDays: 7, dailyCountsDays: 400 };
+  healthDays: 90, healthDetailDays: 7, dailyCountsDays: 400, usageCountsDays: 400 };
 
 const STALE_CONTACT = "status = 'suspended' AND contact IS NOT NULL AND COALESCE((SELECT MAX(a.ts) FROM audit a WHERE a.action = 'moderator suspended' AND a.type = 'moderator' AND a.id = moderators.username), 0) < ?";
 // Daily tidy-up: what is no longer needed is not kept.
@@ -60,12 +61,12 @@ export async function prune(env, now) {
   ]);
   // Service health and the daily figures live in tables that a copy one migration behind may not have yet: a failure here
   // must not stop the rest of the tidy-up, so each has its own try.
-  for (const more of [() => env.DB.batch(tidyStatus(env, now)), () => snapshotDay(env, now), () => env.DB.batch(tidyCounts(env, now))]) {
+  for (const more of [() => env.DB.batch(tidyStatus(env, now)), () => snapshotDay(env, now), () => env.DB.batch(tidyCounts(env, now)), () => env.DB.batch(tidyUsage(env, now))]) {
     try { await more(); } catch (e) { console.error(e && e.stack || e); }
   }
 }
 
-const POSTS = ['/api/v1/report', '/api/v1/apply', '/api/v1/backup', '/api/v1/backup/get', '/api/v1/backup/delete'];
+const POSTS = ['/api/v1/report', '/api/v1/count', '/api/v1/apply', '/api/v1/backup', '/api/v1/backup/get', '/api/v1/backup/delete'];
 const GETS = ['/list/manifest.json', '/list/rules-v1.json', '/list/export.json', '/list/export.csv', '/api/v1/status', '/api/v1/transparency', '/openapi.json',
   '/api/v1/openapi.json', '/api/v1/status/history', '/status.atom', '/.well-known/security.txt', '/robots.txt', '/sitemap.xml', '/favicon.svg', '/favicon.ico'];
 const LOOPBACK = ['localhost', '127.0.0.1', '[::1]'];
@@ -148,6 +149,7 @@ async function route(request, env, ctx, url, path, now) {
     // No secret salt, no stored network hashes: they could be turned back into addresses.
     if (!configured(env)) return json({ error: 'not configured' }, 503);
     if (path === '/api/v1/report') return report(request, env, now);
+    if (path === '/api/v1/count') return count(request, env, now);
     if (path === '/api/v1/apply') return apply(request, env, now);
     if (path === '/api/v1/disputes') return dispute(request, env, now);
     return backup(request, env, now, { '/api/v1/backup': 'save', '/api/v1/backup/get': 'get', '/api/v1/backup/delete': 'delete' }[path]);
