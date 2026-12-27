@@ -170,3 +170,5 @@ CREATE TABLE IF NOT EXISTS incidents (id INTEGER PRIMARY KEY AUTOINCREMENT, star
   kind TEXT NOT NULL DEFAULT 'incident', state TEXT NOT NULL, title TEXT NOT NULL, body TEXT NOT NULL DEFAULT '', author TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS incidents_started ON incidents (started);
 CREATE TABLE IF NOT EXISTS daily_counts (day TEXT NOT NULL, metric TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, metric));
+-- Anonymous usage counts: one number per total per UTC day ('all' = the running total of first-time TVs). Never a row per TV.
+CREATE TABLE IF NOT EXISTS usage_counts (day TEXT NOT NULL, metric TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, metric)) WITHOUT ROWID;

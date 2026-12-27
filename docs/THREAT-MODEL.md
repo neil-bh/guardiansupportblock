@@ -74,6 +74,8 @@ Status: **closed** = fixed and tested (E2); **reduced** = harder, not gone; **op
 | P1 | A network address recovered from its hash | Salted SHA-256; public writes refuse to run without a salt of 16+ characters; counters use a per-day hash | closed E2 (D6), reduced (D13): report rows still share one network hash so households can be counted |
 | P2 | Data kept for ever | Reports 12 months; sign-in, skip and limit rows 90 days; applications 90 days after the decision, 60 if undecided; dispute contact 30 days after the decision; backups 13 months unused; decision history kept | reduced (D12). Local database copies made by `tools/pool-deploy` are not pruned |
 | P3 | A blocked word leaves the TV | Words are never sent: only a video ID with kind `word` | closed (E1, E2) |
+| P5 | Usage counts used to follow a TV or a family | The message has no identifier, the TV itself says first/week/month, and only totals per UTC day are stored; the network hash lives in the limit counters alone (about 2 days). Feature counts need a parent's agreement | closed (E2) |
+| P6 | False counts | Version and values are checked against fixed forms, at most 30 version names a day, limits per network and allocation, and an allowance of its own, so counts cannot spend the reports' budget | reduced: the figures are a guide, not proof |
 | P4 | Backup contents read by the operator | Encrypted on the TV (PBKDF2 100,000, AES-256-GCM); the code is never sent | reduced (D5): one fixed salt and a 55-bit code |
 
 ### Supply chain

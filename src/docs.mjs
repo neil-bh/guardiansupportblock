@@ -206,7 +206,7 @@ export function selfHostMain(h) {
     '<p>The long guides are <code>docs/SELF-HOSTING.md</code> (set-up, variables, free-plan limits) and <code>docs/OPERATIONS.md</code> (deploy checks, roll-back, backups, quotas) in the repository.</p>' +
     '<h2 id="rules">Rules for a copy that other people use</h2><ul>' +
     '<li><strong>Say who runs it</strong> and how to reach them, and do not use the name or mark of this service as if it were this one.</li>' +
-    '<li><strong>No analytics and no advertising.</strong> Nothing on a family\'s device or on a page should be tracked.</li>' +
+    '<li><strong>No tracking and no advertising.</strong> No family, device or visitor may be followed. The app\'s anonymous counts are totals only: tell people about them, honour the off switch, and use them for nothing but improving the app.</li>' +
     '<li><strong>Link to the source.</strong> The licence is AGPL-3.0-only: offer the code of what you run, changes included, to the people who use it.</li>' +
     '<li><strong>Keep the same promises</strong> or state yours plainly: a person decides every entry, and entries are removable.</li>' +
     '<li><strong>Credit the list</strong> as CC BY-SA 4.0 asks, and share what you make from it the same way.</li>' +

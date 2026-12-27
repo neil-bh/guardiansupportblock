@@ -2,6 +2,17 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/). Dates are Europe/London. The API is `v1`, additive only (see docs/API.md).
 
+## [1.1.0]
+
+### Added
+- Anonymous usage counts: `POST /api/v1/count`, for the GuardianTube app. A TV says at most once a day whether it is its first count ever,
+  this week or this month, and the service adds to totals. No identifier and no record per TV. New migration `0012_usage_counts.sql`.
+- App usage, an owner-only page (`/moderate/usage`): active and first-time TVs, app and TV software versions, features in use where a parent
+  agreed, the service's own counts, and download counts read from GitHub.
+
+### Changed
+- The privacy page explains the counts and how to switch them off. "No analytics" on the home page now says "no tracking".
+
 ## [1.0.0] - first release
 
 GuardianSupportBlock is a community-reviewed shared block list for GuardianTube and any other app that wants it.

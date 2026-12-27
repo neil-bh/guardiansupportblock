@@ -145,7 +145,7 @@ test('the changelog page and CHANGELOG.md carry the same version headings', asyn
 test('the run-your-own page gives rules, advises downloading the list and keeps no list of copies', async () => {
   const body = plain(await text(env(), '/api-docs/self-host'));
   assert.match(body, /Download the list, or run a copy/);
-  assert.match(body, /No analytics and no advertising/);
+  assert.match(body, /No tracking and no advertising/);
   assert.match(body, /keeps no list of other copies/);
 });
 

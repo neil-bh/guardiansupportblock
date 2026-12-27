@@ -4,10 +4,11 @@
 import { CATEGORIES, CATEGORY_NAMES, DAY_MS, budget, sourceOf, edge, remember, remembered } from './common.mjs';
 import { LIMITS, MAX_BATCH, MAX_REPORT_BYTES } from './report.mjs';
 import { BACKUP_LIMITS, MAX_DATA, BACKUP_KEEP_MS } from './backup.mjs';
+import { COUNT_LIMITS, FEATURES, BLOCK_SIZES } from './usage.mjs';
 import { LICENCE, LICENCE_URL, ATTRIBUTION, ABOUT } from './list.mjs';
 import { AUTHOR, CONTACT_EMAIL, ACCENT } from './site.mjs';
 
-export const VERSION_INFO = { api: 'v1', service: '1.0.0' };
+export const VERSION_INFO = { api: 'v1', service: '1.1.0' };
 // The day this code was written; security.txt expires one year after it, so a forgotten service stops vouching for itself.
 export const BUILD_DATE = '2026-12-18';
 
@@ -141,7 +142,7 @@ const slow = (text) => errorOf('A limit is used up (`limit` names which). ' + te
 // The OpenAPI document for every public endpoint, as a plain object. The numbers come from the same settings the
 // handlers read, so the document cannot drift from the service it describes.
 export function openapi(origin, env = {}) {
-  const L = LIMITS(env), B = BACKUP_LIMITS(env);
+  const L = LIMITS(env), B = BACKUP_LIMITS(env), U = COUNT_LIMITS(env);
   const channelId = { type: 'string', pattern: '^UC[0-9A-Za-z_-]{22}$', description: 'A YouTube channel ID.', examples: ['UCaaaaaaaaaaaaaaaaaaaaaa'] };
   const videoId = { type: 'string', pattern: '^[0-9A-Za-z_-]{11}$', description: 'A YouTube video ID.', examples: ['dQw4w9WgXcQ'] };
   const category = { type: 'string', enum: CATEGORIES, description: CATEGORIES.map((c) => c + ': ' + CATEGORY_NAMES[c]).join('; ') };
@@ -239,6 +240,13 @@ export function openapi(origin, env = {}) {
       parameters: [{ name: 'ref', in: 'query', required: true, schema: { type: 'string', pattern: '^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$' }, example: 'K7QF-2MPD-X9TB' }],
       responses: { '200': answer('The state.', ref('DisputeStatus'), { state: 'dismissed', reason: 'meets_category', reasonText: REASONS.meets_category, decided: '2026-12-20T10:00:00.000Z' }, CORS_HEADER),
         '400': errorOf('Not a reference code.', ['bad ref'], { error: 'bad ref' }), '404': errorOf('No dispute has that code (or disputes are switched off).', ['not found'], { error: 'not found' }) } } },
+    '/api/v1/count': { post: { tags: ['Service'], summary: 'Add one install to the anonymous usage totals', operationId: 'count',
+      description: 'For the GuardianTube app, at most once a day per install. The device works out itself whether this is its first count ever, this week or this month, and sends no identifier; the service adds to daily totals and stores nothing else from the message. ' +
+        '`features` is sent only when a parent agreed to it. Limits per UTC day: ' + U.networkDaily + ' per network and ' + U.wideDaily + ' per allocation (an IPv4 /24, an IPv6 /48), and a daily allowance of its own for the whole service.',
+      requestBody: { required: true, content: jsonBody(ref('Count'), { client: 'guardiantube', version: '1.1.0', tizen: '9.0', first: false, week: true, month: false }) },
+      responses: withWriteErrors({ '200': answer('Counted.', ref('Ok'), { ok: true }, CORS_HEADER),
+        '400': errorOf('The body is not a count.', ['bad json', 'bad client', 'bad version', 'bad tizen', 'bad flag', 'bad features'], { error: 'bad version' }),
+        '429': slow('Do not retry before the next day.') }) } },
     '/api/v1/backup': { post: { tags: ['Backups'], summary: 'Save (or replace) an encrypted backup', operationId: 'backupSave',
       description: 'The device encrypts before sending; the service cannot read a backup. `data` is base64, at most ' + MAX_DATA + ' characters. ' +
         'A backup neither saved nor read for ' + Math.round(BACKUP_KEEP_MS / DAY_MS) + ' days (13 months) is deleted.',
@@ -337,6 +345,9 @@ export function openapi(origin, env = {}) {
         reason: { type: ['string', 'null'], enum: [...Object.keys(REASONS), null] }, reasonText: { type: ['string', 'null'] }, decided: { type: ['string', 'null'], format: 'date-time' },
         relisted: { type: 'boolean', description: 'Only with state upheld, and only when true: the entry is on the list again (listed again, or the decision was undone).' },
         note: { type: 'string', maxLength: 500, description: 'Only with state dismissed, when the reviewer wrote one: their note, as plain text.' } } },
+      Count: { type: 'object', required: ['client', 'version'], properties: { client: { const: 'guardiantube' }, version: { type: 'string', pattern: '^\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}$' },
+        tizen: { type: 'string', pattern: '^\\d{1,2}\\.\\d$' }, first: { type: 'boolean' }, week: { type: 'boolean' }, month: { type: 'boolean' },
+        features: { type: 'object', required: ['blocks', ...FEATURES.map(([k]) => k)], properties: { blocks: { enum: BLOCK_SIZES }, ...Object.fromEntries(FEATURES.map(([k]) => [k, { type: 'boolean' }])) } } } },
       BackupId: { type: 'object', required: ['id'], properties: { id: backupId } },
       BackupSave: { type: 'object', required: ['id', 'data'], properties: { id: backupId, data: { type: 'string', maxLength: MAX_DATA, pattern: '^[A-Za-z0-9+/]+={0,2}$' } } },
       BackupData: { type: 'object', required: ['ok', 'data', 'updated'], properties: { ok: { const: true }, data: { type: 'string' }, updated: { type: 'integer', description: 'When it was last saved, Unix milliseconds.' } } }

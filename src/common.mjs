@@ -169,7 +169,7 @@ export async function allowAll(env, checks, now, window = 'day', n = 1) {
 const LIMIT_NAMES = { h: 'reports_network', u: 'reports_install', wh: 'word_reports_network', wu: 'word_reports_install', ns: 'new_subjects_network',
   ns48: 'new_subjects_allocation', 'ns:all': 'new_subjects_service', nw: 'new_word_videos_network', 'nw:all': 'new_word_videos_service', wb: 'write_budget_network',
   wb48: 'write_budget_allocation', 'w:all': 'write_budget_service', bw: 'backup_saves_network', br: 'backup_reads_network', bd: 'backup_deletes_network',
-  bnn: 'backup_new_allocation', 'bn:all': 'backup_new_service', d: 'disputes_network', 'd:all': 'disputes_service', 'w:admin': 'write_budget_accounts', wa: 'write_budget_accounts_network', wa48: 'write_budget_accounts_allocation' };
+  bnn: 'backup_new_allocation', 'bn:all': 'backup_new_service', uc: 'counts_network', uc48: 'counts_allocation', 'w:count': 'counts_service', d: 'disputes_network', 'd:all': 'disputes_service', 'w:admin': 'write_budget_accounts', wa: 'write_budget_accounts_network', wa48: 'write_budget_accounts_allocation' };
 export const limitName = (key) => {
   const k = String(key || '');
   return LIMIT_NAMES[k] || LIMIT_NAMES[k.split(':')[0]] || (/^[a-z_]+$/.test(k) ? k : 'limit');

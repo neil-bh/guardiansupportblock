@@ -130,6 +130,19 @@ CORS is open (`*`) for the read routes and `GET` status. `HEAD` works on every `
 
 Nothing reported is listed until a reviewer decides.
 
+## Anonymous counts
+
+`POST /api/v1/count` is for the GuardianTube app, at most once a day per install:
+
+```json
+{"client":"guardiantube","version":"1.1.0","tizen":"9.0","first":false,"week":true,"month":false}
+```
+
+The device keeps the dates and works out `first`, `week` and `month` itself; never send an identifier. `features` (four yes/no values and
+`blocks`: `0`, `1-9`, `10-49` or `50+`) is sent only when a parent agreed to it. The answer is `{"ok":true}`, or `400` with `bad client`,
+`bad version`, `bad tizen`, `bad flag` or `bad features`. Limits: `counts_network`, `counts_allocation` and `counts_service`. After a
+refusal wait for the next day. A client must tell the person before the first count and offer an off switch.
+
 ## Backup format
 
 Optional, off by default. `POST /api/v1/backup` `{id, data}` saves or replaces; `/api/v1/backup/get` `{id}` ->

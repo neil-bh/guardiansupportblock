@@ -12,6 +12,7 @@ const PATHS = {
   bell: 'M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z M10 21h4',
   user: 'M12 4a4 4 0 1 0 0 8a4 4 0 0 0 0-8z M4.5 20a7.5 7.5 0 0 1 15 0z',
   queue: 'M4 6h16 M4 12h16 M4 18h10',
+  chart: 'M4 20h16 M7 20v-6 M12 20V6 M17 20v-9',
   people: 'M9 11a3 3 0 1 0 0-6a3 3 0 0 0 0 6z M3 20v-1a5 5 0 0 1 10 0v1 M16 5.5a3 3 0 0 1 0 5.5 M18 14a5 5 0 0 1 3 5v1',
   history: 'M4 12a8 8 0 1 0 2.5-5.8 M4 4v4h4 M12 8v4l3 2',
   help: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1 1-1.1 1.8 M12 17v.01',
@@ -62,7 +63,7 @@ export function headerEnd(me, here) {
     row('/moderate', 'Review queue', 'queue') +
     row('/moderate/account', 'My reviewer profile', 'user') +
     row('/moderate/notifications', 'Notifications', 'bell', '<span class="mi-n" data-unread' + (n ? '' : ' hidden') + '>' + (n ? countText(n) : '') + '</span>') +
-    (me.role === 'owner' ? row('/moderate/moderators', 'Reviewers', 'people') + row('/moderate/incidents', 'Status notes', 'history') : '') +
+    (me.role === 'owner' ? row('/moderate/moderators', 'Reviewers', 'people') + row('/moderate/usage', 'App usage', 'chart') + row('/moderate/incidents', 'Status notes', 'history') : '') +
     row('/moderate#history', 'History', 'history') +
     row('/moderators/handbook', 'Help and handbook', 'help') +
     '<hr class="avsep">' +
