@@ -5,7 +5,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Dates are Europe/London
 ## [Unreleased]
 
 ### Added
-- `COFFEE_URL`, an optional second address for giving. The Sponsor page shows a button for each address set, `COFFEE_URL` first.
+- `COFFEE_URL`, an optional second address for giving. The Sponsor page shows a button for each address set, `COFFEE_URL` first, then one for
+  starring the repository on GitHub.
 
 ## [1.1.0]
 

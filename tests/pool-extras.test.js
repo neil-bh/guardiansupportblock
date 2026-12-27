@@ -100,26 +100,29 @@ test('/sponsor shows the button and the footer link only for a valid https FUNDI
 
 test('/sponsor shows COFFEE_URL first and FUNDING_URL second, and each works alone', async () => {
   const COFFEE_URL = 'https://buymeacoffee.com/one.development', FUNDING_URL = 'https://github.com/sponsors/neil-bh';
+  const STAR = ['btn ghost', 'https://github.com/neil-bh/guardiansupportblock', 'Star it on GitHub'];
   const buttons = (html) => [...html.matchAll(/<a class="(btn(?: ghost)?)" href="([^"]+)" rel="noopener noreferrer">.*?<span>([^<]+)<\/span>/gs)].map((m) => m.slice(1));
   const both = await text(env({ COFFEE_URL, FUNDING_URL }), '/sponsor');
-  assert.deepEqual(buttons(both), [['btn', COFFEE_URL, 'Buy me a coffee'], ['btn ghost', FUNDING_URL, 'Sponsor on GitHub']]);
+  assert.deepEqual(buttons(both), [['btn', COFFEE_URL, 'Buy me a coffee'], ['btn ghost', FUNDING_URL, 'Sponsor on GitHub'], STAR]);
   assert.match(plain(both), /These open buymeacoffee\.com and github\.com in your browser\. Payment is handled there, never on this site\./);
   assert.match(plain(both), /Payments are handled by buymeacoffee\.com or github\.com, separate sites/);
   assert.doesNotMatch(both, /<form|<iframe|<script[^>]*src="https?:|<img[^>]*src="https?:/);
 
   const alone = env({ COFFEE_URL });
   const one = await text(alone, '/sponsor');
-  assert.deepEqual(buttons(one), [['btn', COFFEE_URL, 'Buy me a coffee']]);
+  assert.deepEqual(buttons(one), [['btn', COFFEE_URL, 'Buy me a coffee'], STAR]);
   assert.match(plain(one), /This opens buymeacoffee\.com in your browser/);
   assert.match(foot(await text(alone, '/')), /<a href="\/sponsor">Sponsor<\/a>/);
 
   const same = await text(env({ COFFEE_URL: FUNDING_URL, FUNDING_URL }), '/sponsor');
-  assert.deepEqual(buttons(same), [['btn', FUNDING_URL, 'Sponsor on GitHub']], 'one address in both settings is one button');
+  assert.deepEqual(buttons(same), [['btn', FUNDING_URL, 'Sponsor on GitHub'], STAR], 'one address in both settings is one button');
   assert.match(await text(env({ COFFEE_URL: 'https://www.buymeacoffee.com/x' }), '/sponsor'), /<span>Buy me a coffee<\/span>/);
 
   const bad = await text(env({ COFFEE_URL: 'javascript:alert(1)', FUNDING_URL }), '/sponsor');
-  assert.deepEqual(buttons(bad), [['btn', FUNDING_URL, 'Sponsor on GitHub']]);
-  assert.doesNotMatch(await text(env({ COFFEE_URL: 'http://buymeacoffee.com/x' }), '/sponsor'), /class="btn/);
+  assert.deepEqual(buttons(bad), [['btn', FUNDING_URL, 'Sponsor on GitHub'], STAR]);
+  const none = await text(env({ COFFEE_URL: 'http://buymeacoffee.com/x' }), '/sponsor');
+  assert.deepEqual(buttons(none), [STAR], 'the star needs no funding address');
+  assert.deepEqual(buttons(await text(env({ SOURCE_URL: 'https://git.example.org/copy' }), '/sponsor')), [], 'no star for source kept elsewhere');
 });
 
 // ---------- 2 and 3. Docs pages, reference, status fields ----------
