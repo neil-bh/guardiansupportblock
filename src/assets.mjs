@@ -399,17 +399,18 @@ label + .fhint { margin-top: -.5rem; }
 @media (max-width: 56.25rem) { .rules { grid-template-columns: 1fr; } .kv { grid-template-columns: 1fr; } .kv dd { border-top: 0; padding-top: 0; } }
 @media (max-width: 40rem) { .endpoint { padding: .8rem; } pre { font-size: .8rem; padding: .7rem; } }
 /* SPONSOR-PAGE START */
-/* The Sponsor page only. The same in both One Development sites; colours come only from the shared variables. */
+/* The Sponsor page only. Colours come only from the shared variables. */
 .sp-hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--sp-5) var(--sp-6); align-items: center; margin: var(--sp-4) 0; padding: 2rem clamp(1rem, 4vw, 2.5rem); border: 1px solid var(--border); border-radius: var(--radius-lg); background: linear-gradient(145deg, var(--accent-tint), var(--surface)); }
 .sp-hero > * { min-width: 0; }
 .sp-eyebrow { margin: 0 0 .4rem; font-size: .85rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent-strong); }
 .sp-hero h1 { margin: 0 0 .6rem; }
 .sp-hero .lead { margin: 0 0 var(--sp-4); color: var(--text); }
-.sp-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-4); }
-.sp-actions .btn { margin: 0; padding: .85rem 1.5rem; font-size: 1.1rem; gap: .6rem; }
+.sp-actions { display: grid; width: fit-content; max-width: 100%; gap: var(--sp-2); }
+.sp-actions .btn { margin: 0; justify-content: center; padding: .85rem 1.5rem; font-size: 1.1rem; gap: .6rem; }
 .sp-actions .btn svg { width: 1.25rem; height: 1.25rem; flex: none; fill: currentColor; }
 .sp-actions .btn .sp-heart { width: .95rem; height: .95rem; }
-.sp-actions a.sp-quiet { color: var(--accent-strong); font-weight: 500; }
+.sp-give .note { margin-bottom: 0; }
+.sp-give a.sp-quiet { display: inline-block; margin-top: var(--sp-4); color: var(--accent-strong); font-weight: 500; }
 .sp-art { width: 100%; max-width: 22rem; height: auto; margin: 0 auto; overflow: visible; }
 .sp-art .sp-shield { fill: var(--accent); }
 .sp-art .sp-ring { fill: none; stroke: var(--border); stroke-width: 2; stroke-dasharray: 3 8; stroke-linecap: round; }
@@ -437,7 +438,9 @@ a.sp-card h3 { color: var(--accent-strong); }
 .sp-know h2 { margin: 0 0 .5rem; font-size: 1.2rem; }
 .sp-know ul { margin: 0; padding-left: 1.2rem; }
 .sp-know li { margin: .3rem 0; }
-@media (max-width: 56.25rem) { .sp-hero { grid-template-columns: minmax(0, 1fr); padding-top: var(--sp-5); } .sp-art { max-width: 15rem; } }
+/* Wide: words and picture side by side, the buttons in one row under both, each as wide as its words. Narrower: one column, buttons stacked at one width. */
+@media (min-width: 64rem) { .sp-give { grid-row: 2; grid-column: 1 / -1; } .sp-actions { grid-auto-flow: column; gap: var(--sp-4); } .sp-actions .btn { font-size: 1rem; padding: .85rem 1.25rem; } .sp-hero .sp-art { max-width: 17rem; } }
+@media (max-width: 63.99rem) { .sp-hero .lead { margin-bottom: 0; } .sp-hero { grid-template-columns: minmax(0, 1fr); padding-top: var(--sp-5); } .sp-art { max-width: 15rem; } }
 @media (prefers-reduced-motion: reduce) { .sp-art .sp-bob, .sp-art .sp-float { animation: none !important; } .sp-art .sp-float { opacity: .6; } }
 /* SPONSOR-PAGE END */
 @media print { header.top nav, .nav-btn, .nav-open, .skip, footer.bottom .foot-links { display: none !important; } body { max-width: none; } .todo > li::before { border-color: #000; } }

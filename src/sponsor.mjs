@@ -39,8 +39,9 @@ const art = () => '<svg class="sp-art" viewBox="0 0 240 240" aria-hidden="true" 
 const card = (icon, title, text, href) => (href ? '<a class="sp-card" href="' + href + '">' : '<div class="sp-card">') + ICON(ICONS[icon]) + '<h3>' + title + '</h3><p>' + text + '</p>' + (href ? '</a>' : '</div>');
 
 const HEART_SVG = '<svg class="sp-heart" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 14.5C-4 7 2.5-.5 8 4.2 13.5-.5 20 7 8 14.5z"/></svg>';
+const STAR_SVG = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 1l2.1 4.4 4.9.7-3.5 3.4.8 4.8L8 12l-4.3 2.3.8-4.8L1 6.1l4.9-.7z"/></svg>';
 const PLATFORMS = {
-  'buymeacoffee.com': { label: 'Buy me a coffee', icon: '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 5h10v1h.5a2.5 2.5 0 0 1 0 5h-.8A4 4 0 0 1 8 13.5H6a4 4 0 0 1-4-4zm10 2.5v2h.5a1 1 0 0 0 0-2zM4.3 1h1.4v2.6H4.3zm3.5 0h1.4v2.6H7.8z"/></svg>' },
+  'buymeacoffee.com': { label: 'Buy me a coffee', heart: '', icon: '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 5h10v1h.5a2.5 2.5 0 0 1 0 5h-.8A4 4 0 0 1 8 13.5H6a4 4 0 0 1-4-4zm10 2.5v2h.5a1 1 0 0 0 0-2zM4.3 1h1.4v2.6H4.3zm3.5 0h1.4v2.6H7.8z"/></svg>' },
   'github.com': { label: 'Sponsor on GitHub', icon: '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>' },
 };
 
@@ -52,12 +53,15 @@ export function sponsorMain({ env, esc, out, sourceUrl }) {
   const button = urls.map((u, i) => {
     const host = new URL(u).hostname;
     const p = PLATFORMS[host.replace(/^www\./, '')] || { label: 'Sponsor on ' + host, icon: '' };
-    return '<a class="btn' + (i ? ' ghost' : '') + '" href="' + esc(u) + '" rel="noopener noreferrer">' + p.icon + '<span>' + esc(p.label) + '</span>' + (i ? '' : HEART_SVG) + '</a>';
+    const heart = p.heart === undefined ? HEART_SVG : p.heart;
+    return '<a class="btn' + (i ? ' ghost' : '') + '" href="' + esc(u) + '" rel="noopener noreferrer">' + p.icon + '<span>' + esc(p.label) + '</span>' + heart + '</a>';
   }).join('');
+  // A star costs nothing, so it is offered with or without a place to give. A copy whose source is not on GitHub has none.
+  const star = /^https:\/\/github\.com\//.test(sourceUrl) ? '<a class="btn ghost" href="' + esc(sourceUrl) + '" rel="noopener noreferrer">' + STAR_SVG + '<span>Star it on GitHub</span></a>' : '';
   const hero = '<section class="sp-hero"><div><p class="sp-eyebrow">Sponsor</p><h1>Help keep it free</h1>' +
     '<p class="lead">GuardianSupportBlock is a free, open block list for YouTube apps, run by volunteers. Sponsors help keep it that way.' +
-    (url ? '' : ' There is nothing to pay for today.') + '</p>' +
-    '<div class="sp-actions">' + button + '<a class="sp-quiet" href="#help">Other ways to help</a></div>' +
+    (url ? '' : ' There is nothing to pay for today.') + (star ? ' A star on GitHub costs nothing and helps others find it.' : '') + '</p></div>' +
+    '<div class="sp-give"><div class="sp-actions">' + button + star + '</div><a class="sp-quiet" href="#help">Other ways to help</a>' +
     (url ? '<p class="note">' + (urls.length > 1 ? 'These open ' : 'This opens ') + esc(hosts.join(' and ')) + ' in your browser. Payment is handled there, never on this site.</p>' : '') +
     '</div>' + art() + '</section>';
   const goes = '<h2 class="sp-h2" id="goes">Where your support goes</h2><div class="sp-cards">' +
