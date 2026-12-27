@@ -98,6 +98,30 @@ test('/sponsor shows the button and the footer link only for a valid https FUNDI
   }
 });
 
+test('/sponsor shows COFFEE_URL first and FUNDING_URL second, and each works alone', async () => {
+  const COFFEE_URL = 'https://buymeacoffee.com/one.development', FUNDING_URL = 'https://github.com/sponsors/neil-bh';
+  const buttons = (html) => [...html.matchAll(/<a class="(btn(?: ghost)?)" href="([^"]+)" rel="noopener noreferrer">.*?<span>([^<]+)<\/span>/gs)].map((m) => m.slice(1));
+  const both = await text(env({ COFFEE_URL, FUNDING_URL }), '/sponsor');
+  assert.deepEqual(buttons(both), [['btn', COFFEE_URL, 'Buy me a coffee'], ['btn ghost', FUNDING_URL, 'Sponsor on GitHub']]);
+  assert.match(plain(both), /These open buymeacoffee\.com and github\.com in your browser\. Payment is handled there, never on this site\./);
+  assert.match(plain(both), /Payments are handled by buymeacoffee\.com or github\.com, separate sites/);
+  assert.doesNotMatch(both, /<form|<iframe|<script[^>]*src="https?:|<img[^>]*src="https?:/);
+
+  const alone = env({ COFFEE_URL });
+  const one = await text(alone, '/sponsor');
+  assert.deepEqual(buttons(one), [['btn', COFFEE_URL, 'Buy me a coffee']]);
+  assert.match(plain(one), /This opens buymeacoffee\.com in your browser/);
+  assert.match(foot(await text(alone, '/')), /<a href="\/sponsor">Sponsor<\/a>/);
+
+  const same = await text(env({ COFFEE_URL: FUNDING_URL, FUNDING_URL }), '/sponsor');
+  assert.deepEqual(buttons(same), [['btn', FUNDING_URL, 'Sponsor on GitHub']], 'one address in both settings is one button');
+  assert.match(await text(env({ COFFEE_URL: 'https://www.buymeacoffee.com/x' }), '/sponsor'), /<span>Buy me a coffee<\/span>/);
+
+  const bad = await text(env({ COFFEE_URL: 'javascript:alert(1)', FUNDING_URL }), '/sponsor');
+  assert.deepEqual(buttons(bad), [['btn', FUNDING_URL, 'Sponsor on GitHub']]);
+  assert.doesNotMatch(await text(env({ COFFEE_URL: 'http://buymeacoffee.com/x' }), '/sponsor'), /class="btn/);
+});
+
 // ---------- 2 and 3. Docs pages, reference, status fields ----------
 const DOCS = ['/api-docs', '/api-docs/reference', '/api-docs/types', '/api-docs/self-host', '/api-docs/changelog'];
 test('the developer pages exist, share one nav, are in the sitemap, and refuse other methods', async () => {
@@ -133,9 +157,9 @@ test('the reference lists every path and method of the OpenAPI description, and 
   for (const k of [...CATEGORIES, ...Object.keys(REASONS)]) assert.ok(types.includes('<code>' + k + '</code>'), k);
 });
 
-test('the changelog page and CHANGELOG.md carry the same version headings', async () => {
+test('the changelog page and CHANGELOG.md carry the same released version headings', async () => {
   const e = env();
-  const heads = [...sql('CHANGELOG.md').matchAll(/^## \[([^\]]+)\]/gm)].map((m) => m[1]);
+  const heads = [...sql('CHANGELOG.md').matchAll(/^## \[([^\]]+)\]/gm)].map((m) => m[1]).filter((v) => v !== 'Unreleased');
   const { CHANGELOG } = await import('../src/changelog.mjs');
   assert.deepEqual(CHANGELOG.map((r) => r.version), heads);
   const body = await text(e, '/api-docs/changelog');

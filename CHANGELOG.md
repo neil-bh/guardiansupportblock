@@ -2,6 +2,11 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/). Dates are Europe/London. The API is `v1`, additive only (see docs/API.md).
 
+## [Unreleased]
+
+### Added
+- `COFFEE_URL`, an optional second address for giving. The Sponsor page shows a button for each address set, `COFFEE_URL` first.
+
 ## [1.1.0]
 
 ### Added

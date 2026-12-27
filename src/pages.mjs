@@ -16,7 +16,7 @@ import { LIMITS as REPORT_LIMITS, MAX_REPORT_BYTES, MAX_DISPUTE_BYTES } from './
 import { BACKUP_LIMITS } from './backup.mjs';
 import { AUTHOR, CONTACT_EMAIL, GT_SITE_URL } from './site.mjs';
 import { headerEnd, AVATAR_HOST, esc } from './header.mjs';
-import { fundingUrl, sponsorMain, httpsUrl } from './sponsor.mjs';
+import { fundingUrls, sponsorMain, httpsUrl } from './sponsor.mjs';
 import { cachedStatus, incidentRows, statusSections, incidentsMain, INCIDENTS_SIGNED_OUT, INCIDENTS_JS, STATUS_STYLE } from './status.mjs';
 import { docsNav, DOCS_STYLE, referenceMain, typesMain, changelogMain, selfHostMain } from './docs.mjs';
 import { headerMe, feed, identity, notesMain, NOTES_SIGNED_OUT, NOTES_STYLE, NOTES_JS } from './notifications.mjs';
@@ -107,7 +107,7 @@ function shell(c, title, main, { script, cache, kind, here, heading = true, fram
     '<link rel="icon" href="/favicon.svg" type="image/svg+xml">';
   const flinks = [['/privacy', 'Privacy'], ['/security', 'Security'], ['/guidelines', 'Guidelines'], ['/transparency', 'Transparency'], ['/stats', 'Stats'], ['/status', 'Status'], ['/api-docs', 'API']]
     .map(([h, n]) => '<a href="' + h + '">' + n + '</a>');
-  if (fundingUrl(env)) flinks.splice(7, 0, '<a href="/sponsor">Sponsor</a>');
+  if (fundingUrls(env).length) flinks.splice(7, 0, '<a href="/sponsor">Sponsor</a>');
   flinks.push('<a class="gh-link" href="' + esc(sourceOf(env)) + '" rel="noopener noreferrer" aria-label="GuardianSupportBlock on GitHub">' + githubMark('gh') + '<span>GitHub</span></a>');
   flinks.push('<a href="mailto:' + esc(reachOf(env)) + '">Contact</a>');
   const foot = '<p class="foot-tag">GuardianSupportBlock is a community-driven block-list service that apps can use.</p>' +

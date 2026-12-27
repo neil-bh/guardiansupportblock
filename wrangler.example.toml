@@ -43,7 +43,8 @@ ADMIN_WRITE_BUDGET_DAILY = "5000" # billed rows a day for the routes that need n
 REREPORT_HOUSEHOLDS = "5"        # new households after a "Don't block" that bring an entry back to the queue
 SOURCE_URL = ""                  # where the source code is (a plain https:// address, else ignored): /api/v1/status, the list export, the pages, externalDocs in /openapi.json
 CONTACT = ""                     # contact (mailto:, a bare address or https://): /.well-known/security.txt and info.contact in /openapi.json
-FUNDING_URL = ""                 # where people can give (a plain https:// address, else ignored): /sponsor shows a button and the footer a Sponsor link only when it is set
+COFFEE_URL = ""                  # where people can give, the preferred way, e.g. a Buy Me a Coffee page (a plain https:// address, else ignored): the first button on /sponsor
+FUNDING_URL = ""                 # another way to give, e.g. GitHub Sponsors (same rule): the second button, or the only one when COFFEE_URL is empty. The footer shows a Sponsor link when either is set
 EXTERNAL_STATUS_URL = ""         # an outside monitor's public status page (https://, else ignored): /status links to it as "Independent status page"
 OPERATOR = ""                    # who runs this copy: the pages, and info.contact.name in /openapi.json
 # Sign in with GitHub (see README, "Sign-in"). The OAuth app's id and secret are SECRETS: set GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET with
