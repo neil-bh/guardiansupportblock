@@ -141,7 +141,7 @@ Nothing reported is listed until a reviewer decides.
 The device keeps the dates and works out `first`, `week` and `month` itself; never send an identifier. `features` (four yes/no values and
 `blocks`: `0`, `1-9`, `10-49` or `50+`) is sent only when a parent agreed to it. The answer is `{"ok":true}`, or `400` with `bad client`,
 `bad version`, `bad tizen`, `bad flag` or `bad features`. Limits: `counts_network`, `counts_allocation` and `counts_service`. After a
-refusal wait for the next day. A client must tell the person before the first count and offer an off switch.
+refusal wait for the next day. A client must say in the app that it is counted, wait a day before the first count, and offer an off switch.
 
 ## Backup format
 
