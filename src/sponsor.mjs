@@ -60,8 +60,8 @@ export function sponsorMain({ env, esc, out, sourceUrl }) {
   const star = /^https:\/\/github\.com\//.test(sourceUrl) ? '<a class="btn ghost" href="' + esc(sourceUrl) + '" rel="noopener noreferrer">' + STAR_SVG + '<span>Star it on GitHub</span></a>' : '';
   const hero = '<section class="sp-hero"><div><p class="sp-eyebrow">Sponsor</p><h1>Help keep it free</h1>' +
     '<p class="lead">GuardianSupportBlock is a free, open block list for YouTube apps, run by volunteers. Sponsors help keep it that way.' +
-    (url ? '' : ' There is nothing to pay for today.') + (star ? ' A star on GitHub costs nothing and helps others find it.' : '') + '</p>' +
-    '<div class="sp-actions">' + button + star + '<a class="sp-quiet" href="#help">Other ways to help</a></div>' +
+    (url ? '' : ' There is nothing to pay for today.') + (star ? ' A star on GitHub costs nothing and helps others find it.' : '') + '</p></div>' +
+    '<div class="sp-give"><div class="sp-actions">' + button + star + '</div><a class="sp-quiet" href="#help">Other ways to help</a>' +
     (url ? '<p class="note">' + (urls.length > 1 ? 'These open ' : 'This opens ') + esc(hosts.join(' and ')) + ' in your browser. Payment is handled there, never on this site.</p>' : '') +
     '</div>' + art() + '</section>';
   const goes = '<h2 class="sp-h2" id="goes">Where your support goes</h2><div class="sp-cards">' +
