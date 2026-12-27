@@ -147,5 +147,5 @@ test('the privacy page says what is counted, for how long and how to stop it', a
   const html = await (await call(env(), 'GET', '/privacy', undefined, { accept: 'text/html' })).text();
   const { KEEP } = await import('../src/worker.mjs'), { KEEP_USAGE_DAYS } = await import('../src/usage.mjs');
   assert.equal(KEEP.usageCountsDays, KEEP_USAGE_DAYS);
-  for (const say of ['id="counts"', 'at most once a day', 'Send anonymous counts', 'Share feature counts', 'kept for ' + KEEP_USAGE_DAYS + ' days', 'No install code', 'sends the first count the day after']) assert.ok(html.includes(say), say);
+  for (const say of ['id="counts"', 'at most once a day', 'Share usage anonymously', 'Send anonymous counts', 'Share feature counts', 'kept for ' + KEEP_USAGE_DAYS + ' days', 'No install code', 'sends the first count the day after']) assert.ok(html.includes(say), say);
 });

@@ -166,7 +166,7 @@ test('the limits table on the developer page shows the numbers the service enfor
   }
 });
 
-test('the parent journey matches the TV: a parent account sets the PIN, the shared list starts on, Lock now is on the main menu', async () => {
+test('the parent journey matches the TV: a parent account sets the PIN, the shared list starts on, no app set-up text', async () => {
   const e = env(), page = async (p) => (await (await get(e, p)).text()).replace(/<[^>]+>/g, '');
   const { PUBLIC_PATHS } = await pagesModule();
   for (const path of PUBLIC_PATHS) {

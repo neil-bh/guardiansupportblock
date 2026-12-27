@@ -155,7 +155,7 @@ deleted. The backups database has a quarter of the daily write budget to itself;
 answers, it is just not noted.
 
 The key never leaves the client:
-- The **restore code** is 12 symbols from `0123456789ABCDEFGHJKMNPQRSTVWXYZ` (no I, L, O, U), shown `XXXX-XXXX-XXXX`:
+- The **restore code** is 12 symbols from `0123456789ABCDEFGHJKMNPQRSTVWXYZ` (no I, L, O, U; an app may leave out more look-alikes when it makes a code, but must accept all 32), shown `XXXX-XXXX-XXXX`:
   11 random symbols (a cryptographic random source) plus one check symbol = `sum((2i+1) * value_i) mod 32`
   (i from 0 over the first 11). Validate the check symbol before any network call.
 - Derive 512 bits with PBKDF2-HMAC-SHA-256 over the code (dashes removed, upper case), salt the ASCII string
