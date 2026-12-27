@@ -438,8 +438,8 @@ a.sp-card h3 { color: var(--accent-strong); }
 .sp-know h2 { margin: 0 0 .5rem; font-size: 1.2rem; }
 .sp-know ul { margin: 0; padding-left: 1.2rem; }
 .sp-know li { margin: .3rem 0; }
-/* Wide: words and picture side by side, the buttons in one row of equal widths under both. Narrower: one column, buttons stacked. */
-@media (min-width: 64rem) { .sp-give { grid-row: 2; grid-column: 1 / -1; } .sp-actions { grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--sp-4); } .sp-actions .btn { font-size: 1rem; padding: .85rem 1.25rem; } .sp-hero .sp-art { max-width: 17rem; } }
+/* Wide: words and picture side by side, the buttons in one row under both, each as wide as its words. Narrower: one column, buttons stacked at one width. */
+@media (min-width: 64rem) { .sp-give { grid-row: 2; grid-column: 1 / -1; } .sp-actions { grid-auto-flow: column; gap: var(--sp-4); } .sp-actions .btn { font-size: 1rem; padding: .85rem 1.25rem; } .sp-hero .sp-art { max-width: 17rem; } }
 @media (max-width: 63.99rem) { .sp-hero .lead { margin-bottom: 0; } .sp-hero { grid-template-columns: minmax(0, 1fr); padding-top: var(--sp-5); } .sp-art { max-width: 15rem; } }
 @media (prefers-reduced-motion: reduce) { .sp-art .sp-bob, .sp-art .sp-float { animation: none !important; } .sp-art .sp-float { opacity: .6; } }
 /* SPONSOR-PAGE END */
