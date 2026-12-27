@@ -32,7 +32,7 @@ const ICONS = {
 
 // The four-step journey: a parent blocks a channel, a person reviews it, it joins the shared list, apps hide it.
 export const flow = () => '<ol class="flow" aria-label="From one parent\'s block to every app that uses the list">' +
-  [['parent', 'A parent blocks a channel', 'In an app such as GuardianTube. Telling other families is a separate switch (Share my blocks), off until they turn it on.', 'Sends an ID and a category'],
+  [['parent', 'A parent blocks a channel', 'In an app such as GuardianTube. Telling other families is a separate switch (Suggest my blocks for review), off until they turn it on.', 'Sends an ID and a category'],
     ['review', 'A person reviews it', 'A volunteer reviewer checks the report against the guidelines. More reports move it up the queue. Reports never list anything by themselves.', 'A human decision, every time'],
     ['list', 'It joins the shared list', 'A small file of channel and video IDs, each with a category. Apps check that the file arrived undamaged before they use it.', 'IDs and categories only'],
     ['apps', 'Apps that use the list hide it', 'An app such as GuardianTube hides listed entries in the categories a parent has left on. A parent can switch off a category, or the whole shared list, at any time.', 'Your switches decide']]
