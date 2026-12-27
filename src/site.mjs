@@ -12,6 +12,8 @@ export const SOURCE_URL = 'https://github.com/neil-bh/guardiansupportblock';
 // GuardianTube is the app, a separate project with its own website and repository.
 // Every link to the GuardianTube site comes from GT_SITE_URL.
 export const GT_SITE_URL = 'https://guardiantube.onedev-uk.workers.dev';
+// The app's repository on GitHub: the owner's usage page reads its download counts.
+export const APP_REPO = 'neil-bh/guardiantube';
 
 // The accent of this site's mark and favicon (indigo/violet; GuardianTube uses teal/green).
 export const ACCENT = '#5b3fd1';

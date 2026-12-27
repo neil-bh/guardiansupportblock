@@ -38,6 +38,7 @@ MOD_LIST_DAILY = "200"           # entries one moderator may list a day ...
 MOD_NEW_LIST_DAILY = "25"        # ... while their account is under 14 days old ...
 MOD_UNREPORTED_DAILY = "20"      # ... and of those, entries nobody reported
 WRITE_BUDGET_DAILY = "30000"     # billed rows (the table and its indexes) the public routes may write a day in all (the free plan allows 100,000 for the account); one network a fifth, one allocation a quarter; past it they answer 429 until midnight UTC
+COUNT_BUDGET_DAILY = "10000"     # billed rows a day for the app's anonymous counts, apart from the budget above (a count is about 8 to 20 rows); past it they answer 429 and the owner's App usage page says so
 ADMIN_WRITE_BUDGET_DAILY = "5000" # billed rows a day for the routes that need no sign-in on the accounts side (sign-in tries at 15 each, password requests, applications); one network a tenth, one allocation a fifth
 REREPORT_HOUSEHOLDS = "5"        # new households after a "Don't block" that bring an entry back to the queue
 SOURCE_URL = ""                  # where the source code is (a plain https:// address, else ignored): /api/v1/status, the list export, the pages, externalDocs in /openapi.json

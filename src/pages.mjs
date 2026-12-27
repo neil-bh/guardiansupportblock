@@ -21,12 +21,13 @@ import { cachedStatus, incidentRows, statusSections, incidentsMain, INCIDENTS_SI
 import { docsNav, DOCS_STYLE, referenceMain, typesMain, changelogMain, selfHostMain } from './docs.mjs';
 import { headerMe, feed, identity, notesMain, NOTES_SIGNED_OUT, NOTES_STYLE, NOTES_JS } from './notifications.mjs';
 import { who } from './session.mjs';
+import { usageMain, usageData, serviceData, downloads, USAGE_SIGNED_OUT, USAGE_STYLE } from './usage.mjs';
 import { APPLY_MAIN, ACCOUNT_MAIN, MODERATORS_MAIN, ACCOUNTS_STYLE, ACCOUNTS_JS } from './accounts.mjs';
 
 // The TV app version these pages describe (tests/pool-pages.test.js keeps it equal to the APP_VERSION file), and the
 // day the copy was last checked against the software.
 export const APP_VERSION = '1.0.0';
-export const UPDATED = '23 Dec 2026';
+export const UPDATED = '27 Dec 2026';
 // The open-source app GuardianTube's TV version is built on, named on /privacy as its licence asks.
 const UPSTREAM = 'TizenTube';
 
@@ -152,7 +153,7 @@ async function home(c) {
   '<h2>The short answers</h2>' +
   '<div class="grid"><div class="card"><h3>What is it?</h3><p>A small web service and an open list of YouTube channel and video IDs, each with a category. Apps download the list and hide what is on it, if their user wants that.</p></div>' +
   '<div class="card"><h3>Who decides?</h3><p>A person. Reports only join a queue. Nothing is listed until a volunteer reviewer has checked it against the <a href="/guidelines">guidelines</a>, and the <a href="/transparency">transparency page</a> shows what they did.</p></div>' +
-  '<div class="card"><h3>What does it cost?</h3><p>Nothing. No charge, no adverts, no analytics, and no account for families. The list is open data under CC BY-SA 4.0.</p></div>' +
+  '<div class="card"><h3>What does it cost?</h3><p>Nothing. No charge, no adverts, no tracking, and no account for families. The list is open data under CC BY-SA 4.0.</p></div>' +
   '<div class="card"><h3>Which apps use it?</h3><p>GuardianTube today. The <a href="/api-docs">API</a> is open, so any other app can use the list.</p></div></div>' +
   '<h2>How a block gets onto the list</h2><p>A parent blocks a channel in an app and, only if they choose, shares that block. A reviewer checks it. If it fits a category it joins the list, and apps that use the list hide it. <a href="/how-it-works">The four steps in pictures</a>.</p>' +
   '<h2>A growing community</h2><p class="early">The list grows with the families who share and the reviewers who check. ' + sizeLine(n) + ' ' +
@@ -578,6 +579,13 @@ call('backup/delete', {'id': backup_id})`);
     '<li><code>400</code> with one of: <code>bad json</code>, <code>bad user</code>, <code>bad client</code>, <code>bad batch</code>, <code>bad report</code>, <code>bad kind</code>, <code>bad word report</code>, <code>bad channel</code>, <code>bad video</code>, <code>need a channel or a video</code>, <code>bad vote</code>, <code>bad category</code></li>' +
     '<li><code>403 origin not allowed</code>, <code>413 too large</code>, <code>415 json only</code>, <code>429 slow down</code></li></ul>' +
     '<p>What each means is under <a href="#errors">Errors</a>.</p>' + reportEx) +
+  ep('POST', '/api/v1/count', '<p>An anonymous "count me" from an install of the GuardianTube app, at most once a day. The service only adds to totals and stores nothing about the sender.</p>' +
+    pre('{"client":"guardiantube","version":"1.1.0","tizen":"9.0","first":false,"week":true,"month":false}', 'wrap') +
+    '<ul><li><code>first</code>, <code>week</code>, <code>month</code>: whether this is the install\'s first count ever, this week, this month. The device works these out itself; send no identifier.</li>' +
+    '<li><code>tizen</code> (optional): the TV software version.</li><li><code>features</code> (optional, only when a parent agreed): four yes/no values and a rough block-list size.</li></ul>' +
+    '<p>A client must tell the person first and offer an off switch. Other apps are not counted.</p>' +
+    '<h4>Answers</h4><ul><li><code>200 {"ok":true}</code></li><li><code>400</code> with one of: <code>bad json</code>, <code>bad client</code>, <code>bad version</code>, <code>bad tizen</code>, <code>bad flag</code>, <code>bad features</code></li>' +
+    '<li><code>413 too large</code>, <code>415 json only</code>, <code>429 slow down</code></li></ul>') +
   ep('POST', '/api/v1/backup', '<p>Three calls for a client to keep an encrypted copy of its own settings:</p>' +
     '<ul><li><code>/api/v1/backup</code>: save or replace</li><li><code>/api/v1/backup/get</code></li><li><code>/api/v1/backup/delete</code></li></ul>' +
     '<p>The client encrypts before sending and never sends its restore code, so the service stores a blob it cannot read.</p><p>All three are <code>POST</code>, so the id stays out of addresses and logs.</p>' +
@@ -651,10 +659,12 @@ function privacy(c) {
   '<div class="card"><h2>Who is responsible</h2><p>The service is run by ' + esc(operatorOf(env)) + ', who decides how the information below is used. ' +
   'For any question or request about your information, write to ' + contactHtml(env) + '. No postal address is published. ' +
   'The GuardianTube app has its own ' + gtLink('/privacy', 'privacy page') + ', which says what the app does on your TV. This notice has not had a legal review.</p></div>' +
-  toc([['leaves', 'What leaves the TV'], ['check', 'The list check and the install code'], ['reports', 'Reports'], ['words', 'Word-hidden videos'], ['backups', 'Backups'], ['health', 'Service health checks'], ['appeals', 'Appeals'], ['applications', 'Applying to be a reviewer'], ['reviewers', 'Reviewer accounts'], ['others', 'Other services involved'], ['choices', 'Your choices']]) +
+  toc([['leaves', 'What leaves the TV'], ['check', 'The list check and the install code'], ['reports', 'Reports'], ['words', 'Word-hidden videos'], ['backups', 'Backups'], ['counts', 'Anonymous counts'], ['health', 'Service health checks'], ['appeals', 'Appeals'], ['applications', 'Applying to be a reviewer'], ['reviewers', 'Reviewer accounts'], ['others', 'Other services involved'], ['choices', 'Your choices']]) +
   '<h2 id="leaves">What leaves the TV, and when</h2>' +
   '<div class="scroll"><table class="data"><caption>Everything the GuardianTube app sends to this service</caption><thead><tr><th scope="col">What</th><th scope="col">When</th><th scope="col">What is sent</th><th scope="col">Kept for</th></tr></thead><tbody>' +
   '<tr><th scope="row">List check</th><td>Always: when the app starts and about every 15 minutes while it is on, even with all sharing off</td><td>A request for the list file. No install code, nothing about your family.</td><td>Not stored by us</td></tr>' +
+  '<tr><th scope="row">Anonymous count</th><td>On by default, at most once a day, starting the day after the app has told a parent about it on the TV. A parent can switch it off at any time in the app\'s settings</td><td>The app name and version, the TV\'s software version, and whether this is the TV\'s first count ever, this week or this month. No install code.</td><td>Added to daily totals, kept for 400 days; the total number of TVs is kept with no end date</td></tr>' +
+  '<tr><th scope="row">Feature counts</th><td>Only with <strong>Share feature counts</strong> on, once a month</td><td>Yes or no for sharing, blocked words, backup and Shorts hiding, and roughly how many blocks the TV has (none, 1 to 9, 10 to 49, 50 or more)</td><td>Added to daily totals, kept for 400 days</td></tr>' +
   '<tr><th scope="row">A report</th><td>Only with <strong>Share my blocks</strong> on, when you block or unblock</td><td>The install code, a channel ID or video ID, a category, the app name and version</td><td>365 days</td></tr>' +
   '<tr><th scope="row">A word-hidden video</th><td>Only with <strong>Share word-hidden videos</strong> on</td><td>The install code and the 11-character video ID. Never the word.</td><td>365 days</td></tr>' +
   '<tr><th scope="row">A backup</th><td>Only with backup on</td><td>Your blocks, filter settings, blocked words and the channels each profile allows, encrypted on the TV with a key the service never has, and an identifier derived from your backup code</td><td>Until you delete it, or 13 months without use</td></tr></tbody></table></div>' +
@@ -673,6 +683,11 @@ function privacy(c) {
   '<p>We store the encrypted data, a one-way hash of an identifier derived from the code, and the time last saved. A salted hash of the network ' +
   'address is kept in daily limit counters for about 2 days. A backup is kept until you choose Delete backup on the TV, which removes it from ' +
   'the database, or until it has not been saved or restored for 13 months, when it is deleted. Cloudflare\'s database recovery history may hold the encrypted copy for up to 30 days after that.</p>' +
+  '<h2 id="counts">Anonymous counts</h2><p>We count how many TVs use GuardianTube, and which versions, for one purpose: to decide what to fix and improve. The counts are used for nothing else, and are not sold or shared. Only the owner of this service sees them.</p>' +
+  '<p>The TV itself remembers when it was last counted, and tells us only whether this is its first count ever, this week or this month. We add one to a few totals and keep nothing else from the message: no install code, no time, and no record of any one TV. ' +
+  'Like any web request it arrives with a network address. We do not store the address. To stop false counts, a salted hash of it is kept in daily limit counters for about 2 days, apart from the totals.</p>' +
+  '<p>The app tells a parent about this on the TV the day before it sends the first count. To object, switch off <strong>Send anonymous counts</strong> in the app\'s settings at any time; nothing else in the app changes. ' +
+  'Feature counts are separate, are off unless a parent switches on <strong>Share feature counts</strong>, and rely on that agreement. We never count what was watched, searched for or blocked, and never a profile name. Because the totals hold nothing about any one TV, we cannot pick out or remove one TV\'s part in them.</p>' +
   '<h2 id="health">Service health checks</h2><p>Every five minutes the service asks its own pages and its database whether they answer. It stores which part, the time, whether it answered and how long it took, and nothing about any visitor. ' +
   'Each check is kept for 7 days, then only as a count per day, for 90 days in all. The service also keeps one number a day for each of a few counts (reports received, decisions made, appeals decided) for 400 days; none of them names a person. Incident notes the owner writes are plain text and are deleted 90 days after they end.</p>' +
   '<h2 id="appeals">Appeals against a listing</h2><p>' + (env.PUBLIC_DISPUTES === '1'
@@ -688,8 +703,9 @@ function privacy(c) {
   '<li><strong>YouTube, for titles in the review queue.</strong> So that a reviewer can see what a report is about, this service can ask YouTube\'s public data service for the title of a reported channel or video. It does so only when the operator has set it up with a YouTube key. The request holds the channel or video ID and nothing about the family that reported it; the title is kept for up to 30 days.</li>' +
   '<li><strong>The app GuardianTube is built on</strong> (' + UPSTREAM + ') has features of its own that are separate from GuardianTube, some of which ask other servers about the video being played, and it checks for its own updates. They can be switched off in that app\'s settings on the TV. This service receives nothing from them.</li>' +
   '<li><strong>GitHub, for a reviewer\'s picture.</strong> While a reviewer is signed in, each page they open loads their GitHub profile picture from avatars.githubusercontent.com, so GitHub sees their network address. Visitors who are not signed in load nothing from GitHub.</li>' +
-  '<li>These pages carry no advertising and no analytics, and load nothing from other sites for visitors who are not signed in.</li></ul>' +
-  '<h2 id="choices">Your choices</h2><ul><li>Leave sharing off: the app works fully without it, and nothing but the list check is sent.</li>' +
+  '<li>These web pages carry no advertising and no analytics (the counts above come from the app on the TV), and load nothing from other sites for visitors who are not signed in.</li></ul>' +
+  '<h2 id="choices">Your choices</h2><ul><li>Leave sharing off: the app works fully without it, and only the list check and the anonymous count are sent.</li>' +
+  '<li>Switch off <strong>Send anonymous counts</strong> on the TV to stop the count.</li>' +
   '<li>Switch sharing off at any time. Unblocking a channel withdraws and deletes its report.</li>' +
   '<li>Choose <strong>Delete backup</strong> on the TV to remove a backup at once.</li>' +
   '<li>' + 'To ask what is held against your install, or to have it deleted, write to ' + contactHtml(env) + '. Because we hold only a hash, you will need to tell us the install code from your device.' + '</li></ul>' +
@@ -970,6 +986,12 @@ async function incidentsPage(c) {
   if (!c.me || c.me.role !== 'owner') return shell(c, 'Status notes', INCIDENTS_SIGNED_OUT, kind);
   return shell(c, 'Status notes', incidentsMain({ esc, london }, await incidentRows(c.env, 50)), { ...kind, script: '/assets/incidents.js' });
 }
+async function usagePage(c) {
+  const kind = { kind: 'mod', cache: 'no-store', here: '/moderate/usage', noindex: true, desc: NOINDEX };
+  if (!c.me || c.me.role !== 'owner') return shell(c, 'App usage', USAGE_SIGNED_OUT, kind);
+  const [u, s, d] = await Promise.all([usageData(c.env, c.now).catch(() => null), serviceData(c.env, c.now), downloads(c.env, c.now)]);
+  return shell(c, 'App usage', usageMain({ esc, bar }, u, s, d), kind);
+}
 const moderatorsPage = (c) => shell(c, 'Reviewers', MODERATORS_MAIN, { script: '/assets/accounts.js', kind: 'mod', cache: 'no-store', here: '/moderate/moderators', noindex: true, desc: NOINDEX });
 
 // Full pages for a wrong address and for a fault. The worker serves them to browsers; scripts get JSON.
@@ -1006,7 +1028,7 @@ async function dump(env, now) {
 }
 
 export async function page(env, path, now, origin, ctx, request) {
-  if (path === '/assets/style.css') return text(STYLE + MODERATE_STYLE + ACCOUNTS_STYLE + NOTES_STYLE + DOCS_STYLE + STATUS_STYLE, 'text/css', 'no-cache');
+  if (path === '/assets/style.css') return text(STYLE + MODERATE_STYLE + ACCOUNTS_STYLE + NOTES_STYLE + DOCS_STYLE + STATUS_STYLE + USAGE_STYLE, 'text/css', 'no-cache');
   if (path === '/assets/site.js') return text(SITE_JS, 'text/javascript');
   if (path === '/assets/accounts.js') return text(ACCOUNTS_JS, 'text/javascript', 'no-cache');
   if (path === '/assets/continue.js') return text(CONTINUE_JS, 'text/javascript');
@@ -1043,6 +1065,7 @@ export async function page(env, path, now, origin, ctx, request) {
   if (path === '/moderate/account') return accountPage(c);
   if (path === '/moderate/moderators') return moderatorsPage(c);
   if (path === '/moderate/incidents') return incidentsPage(c);
+  if (path === '/moderate/usage') return usagePage(c);
   if (path === '/moderate/notifications') return notesPage(c);
   if (env.PUBLIC_BROWSE === '1') {
     if (path === '/browse') return browse(c);
