@@ -14,6 +14,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Dates are Europe/London
 - The review queue shows more of each title, on up to two lines (three on a phone): Watch, Block, Don't block and Skip are icons
   (phones keep the words), the Key explains them, and dates have a two-digit year. Don't block is now a tick, so it does not look like Block.
 
+### Fixed
+- Migration `0008_notifications` records itself, so a deploy no longer runs it, and saves a copy of the database, every time.
+
 ## [1.1.0]
 
 ### Added

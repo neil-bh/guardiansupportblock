@@ -19,3 +19,4 @@ CREATE TABLE IF NOT EXISTS notification_state (
   PRIMARY KEY (who, nkey)
 );
 CREATE INDEX IF NOT EXISTS notification_state_ts ON notification_state (ts);
+INSERT OR IGNORE INTO migrations (name, ts) VALUES ('0008_notifications', CAST(strftime('%s', 'now') AS INTEGER) * 1000);

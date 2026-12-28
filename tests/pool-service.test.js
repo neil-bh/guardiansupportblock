@@ -81,8 +81,15 @@ test('a first-version database is carried over with its rows, and running the mi
   assert.equal(count(e, 'audit'), 3);
   assert.deepEqual((await rules(e)).channels, {}, 'a removed label does not come back');
   assert.equal(count(e, "sqlite_master WHERE name IN ('reports', 'decisions')"), 0);
-  assert.equal(count(e, 'migrations'), 6);
+  assert.equal(count(e, 'migrations'), 7);
   assert.throws(() => db.exec(sql('migrations/0004_review.sql')), /duplicate column/, 'the column migration runs once: pool-deploy records it');
+});
+
+test('every migration records its own name, so tools/pool-deploy runs it only once', () => {
+  const fs = require('node:fs'), root = require('node:path').join(__dirname, '..');
+  const files = ['migrations', 'migrations/after'].flatMap((d) => fs.readdirSync(root + '/' + d).filter((f) => f.endsWith('.sql')).map((f) => d + '/' + f));
+  assert.ok(files.length >= 11);
+  for (const f of files) assert.ok(sql(f).includes("INTO migrations (name, ts) VALUES ('" + f.split('/').pop().replace('.sql', '') + "'"), f + ' does not record itself');
 });
 
 test('reports may name a video alone, or a channel with a video as evidence; withdrawing names the same subject', async () => {
