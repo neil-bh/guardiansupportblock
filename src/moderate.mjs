@@ -31,7 +31,6 @@ const ICONS = {
   check: 'M4 12.5l5 5L20 6.5',
   people: 'M9 11a3 3 0 1 0 0-6a3 3 0 0 0 0 6z M3 20v-1a5 5 0 0 1 10 0v1 M16 5.5a3 3 0 0 1 0 5.5 M18 14a5 5 0 0 1 3 5v1',
   book: 'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z M5 17a3 3 0 0 1 3-3h11',
-  dismiss: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z M9 9l6 6 M15 9l-6 6',
   sort: 'M8 4v16 M4 16l4 4 4-4 M16 20V4 M12 8l4-4 4 4',
   bell: 'M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z M10 21h4'
 };
@@ -71,7 +70,8 @@ const MODERATE_MAIN =
   '<button type="button" id="welcome-ok" class="primary">Got it</button></section>' +
   '<div class="toolbar"><form class="search" id="searchform" role="search">' + svg('search') +
   '<input id="q" type="search" maxlength="80" placeholder="Search title, channel or ID" aria-label="Search by title, channel name or ID" autocomplete="off"></form>' +
-  '<div class="tool-btns"><a class="btnlink" id="handbook" href="/moderators/handbook" target="_blank" rel="noopener">' + svg('book') + '<span>Handbook</span></a><details class="keybox"><summary>' + svg('key') + '<span>Key</span></summary><div class="legend" aria-label="Icon key"><span class="k-video">' + svg('video') + 'Video</span><span class="k-channel">' + svg('channel') + 'Channel</span><span class="k-word">' + svg('word') + 'Contains blocked word</span></div></details><button type="button" id="add">' + svg('plus') + '<span>Add links</span></button>' +
+  '<div class="tool-btns"><a class="btnlink" id="handbook" href="/moderators/handbook" target="_blank" rel="noopener">' + svg('book') + '<span>Handbook</span></a><details class="keybox"><summary>' + svg('key') + '<span>Key</span></summary><div class="legend" aria-label="Icon key"><span class="k-video">' + svg('video') + 'Video</span><span class="k-channel">' + svg('channel') + 'Channel</span><span class="k-word">' + svg('word') + 'Contains blocked word</span>' +
+  '<span>' + svg('play') + 'Watch</span><span class="k-block">' + svg('ban') + 'Block</span><span class="k-keep">' + svg('check') + 'Don\'t block</span><span>' + svg('skip') + 'Skip</span></div></details><button type="button" id="add">' + svg('plus') + '<span>Add links</span></button>' +
     '<button type="button" id="reload" aria-label="Refresh">' + svg('refresh') + '<span class="hide-s">Refresh</span></button></div></div>' +
   '<div class="views" role="tablist" aria-label="Lists">' + viewButton('pending', 'To review') + viewButton('listed', 'Blocked') +
   viewButton('rejected', 'Not blocked') + viewButton('disputes', 'Disputes') + viewButton('history', 'History') + '</div>' +
@@ -83,7 +83,7 @@ const MODERATE_MAIN =
   '<div class="histfilters" id="histfilters" hidden><label>Show <select id="hgroup"><option value="decisions">Decisions</option><option value="accounts">Account changes</option><option value="signins">Sign-ins</option><option value="skips">Skips</option></select></label><label>Reviewer <select id="hactor"><option value="">Everyone</option></select></label>' +
   '<label>Action <select id="haction"><option value="">All decisions and changes</option></select></label><p id="hid" class="note" hidden></p></div>' +
   '<div id="failures" class="card warn" role="alert" hidden></div>' +
-  '<div class="colhead" id="colhead"><button type="button" id="bulk" class="soft sortbtn">' + svg('dismiss') + '<span>Don\'t block all on this page</span></button><button type="button" id="sortadded" class="soft sortbtn" aria-label="Sort by date added">' + svg('sort') + '<span id="sorttext">Added: newest first</span></button></div>' +
+  '<div class="colhead" id="colhead"><button type="button" id="bulk" class="soft sortbtn">' + svg('check') + '<span>Don\'t block all on this page</span></button><button type="button" id="sortadded" class="soft sortbtn" aria-label="Sort by date added">' + svg('sort') + '<span id="sorttext">Added: newest first</span></button></div>' +
   '<div id="items" class="queue"></div>' +
   '<nav class="pager" id="pager" aria-label="Pages"><button type="button" id="prev">' + svg('prev') + '<span>Previous</span></button>' +
   '<span id="where" role="status"></span><button type="button" id="next"><span>Next</span>' + svg('next') + '</button></nav>' +
@@ -154,7 +154,7 @@ body.mod { padding-bottom: 7rem; }
 .mod .item { position: relative; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
 .mod .item:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
 .mod .item.open { border-color: var(--accent); }
-.mod .rowline { display: grid; grid-template-columns: 1.7rem 2.7rem minmax(0, 1fr) 8.4rem 14.5rem 2.6rem max-content; align-items: center; gap: .4rem; min-height: 2.3rem; padding: .1rem .5rem; }
+.mod .rowline { display: grid; grid-template-columns: 1.7rem 2.7rem minmax(0, 1fr) 7.2rem 12.5rem 2.6rem max-content; align-items: center; gap: .4rem; min-height: 2.3rem; padding: .1rem .5rem; }
 .mod .rowline.plain { grid-template-columns: 1.7rem 2.7rem minmax(0, 1fr) auto 8.4rem auto; }
 .mod .added { text-align: right; font-size: .82rem; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .mod .colhead { display: flex; justify-content: flex-end; margin: .2rem 0; }
@@ -173,7 +173,7 @@ body.mod { padding-bottom: 7rem; }
 .mod .legend > span { display: inline-flex; align-items: center; gap: .3rem; }
 .mod .legend .ico { width: 1rem; height: 1rem; }
 .mod .legend .k-video, .mod .legend .k-channel { color: var(--k); }
-.mod .legend .k-word { color: var(--warn); }
+.mod .legend .k-word { color: var(--warn); } .mod .legend .k-block { color: var(--block); } .mod .legend .k-keep { color: var(--keep); }
 .mod .kind-ico .ico { width: 1.05rem; height: 1.05rem; }
 .mod .ttl-btn { display: flex; width: 100%; align-items: baseline; gap: .5rem; min-width: 0; min-height: 1.85rem; padding: 0 .2rem; justify-content: flex-start; border: 0; background: none; color: var(--ink); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
 .mod .ttl-btn:hover { color: var(--accent); }
@@ -189,7 +189,6 @@ body.mod { padding-bottom: 7rem; }
 .mod .badge .ico { width: 1rem; height: 1rem; }
 .mod .rowline .actions { display: flex; gap: .3rem; margin: 0; max-width: none; }
 .mod .rowline .actions button, .mod .rowline .watch { min-height: 2rem; padding: 0 .5rem; gap: .3rem; font-size: .82rem; font-weight: 600; border-radius: 8px; }
-.mod .rowline .actions .ibtn { width: 2.5rem; padding: 0; }
 .mod .rowline .actions .ibtn .ico { width: 1.15rem; height: 1.15rem; }
 .mod .rowline .actions .pass, .mod .rowline .actions .watch { color: var(--muted); }
 .mod .rowline .actions .ico, .mod .rowline .watch .ico { width: 1rem; height: 1rem; }
@@ -221,7 +220,10 @@ body.mod { padding-bottom: 7rem; }
 .mod .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .mod .rowline { min-height: 3.6rem; padding: .45rem .7rem; }
 .mod .queue { gap: .6rem; }
-.mod .ttl { font-size: 1.02rem; }
+/* up to two lines of the title; the whole of it is in the tooltip and the open row */
+.mod .rowline .ttl-btn { padding: .2rem .6rem; }
+.mod .ttl { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow-wrap: anywhere; line-height: 1.25; font-size: 1rem; }
+.mod .rowline select { margin: 0; }
 .mod .psize { margin-left: auto; display: inline-flex; align-items: center; gap: .4rem; font-size: .85rem; color: var(--muted); }
 .mod .psize select { width: auto; min-height: 2.1rem; padding: 0 .4rem; }
 .mod .empty { padding: 2.5rem 1rem; text-align: center; color: var(--muted); }
@@ -270,7 +272,6 @@ body.mod { padding-bottom: 7rem; }
   .mod .rowline select { grid-column: 1 / 3; width: 100%; padding: 0 .3rem; font-size: .8rem; text-overflow: ellipsis; }
   .mod .rowline .num { display: none; }
   .mod .rowline .actions { grid-column: 3; display: flex; justify-content: flex-end; gap: .25rem; }
-  .mod .rowline .actions .ibtn { width: 2.3rem; }
   .mod .keybox .legend { right: auto; left: 0; }
   .mod .tool-btns { flex-wrap: wrap; }
   .mod .tool-btns > button, .mod .tool-btns > .keybox, .mod .tool-btns > a { flex: 1 1 6.5rem; min-width: 6rem; }
@@ -298,10 +299,10 @@ body.mod { padding-bottom: 7rem; }
 .mod .welcome p { max-width: none; }
 .mod .welcome h2 { margin: 0 0 .4rem; font-size: 1.1rem; }
 .mod .views .count.alert, .mod .count.alert { background: var(--accent); color: var(--on-accent); }
-.mod .btn-text { display: inline; }
-.mod .rowline .actions { gap: .5rem; }
+.mod .rowline .actions { gap: .35rem; }
 .mod .rowline .actions button, .mod .rowline .watch, .mod .rowline select { min-height: 2.75rem; }
-.mod .rowline .actions .ibtn { width: auto; padding: 0 .75rem; }
+.mod .rowline .actions .ibtn { width: 2.75rem; padding: 0; }
+@media (min-width: 40.01rem) { .mod .btn-text { display: none; } }
 .mod .colhead { gap: .5rem; flex-wrap: wrap; }
 .mod .reasonbox { margin: 0 0 .8rem; padding: .7rem .8rem; border: 1px solid var(--accent); border-radius: 12px; background: var(--surface); }
 .mod .reasonbox p { margin: 0 0 .4rem; }
@@ -331,14 +332,16 @@ body.mod { padding-bottom: 7rem; }
   .mod .toolbar .search { flex: 1 1 100%; }
   .mod .tool-btns { margin-left: 0; flex-wrap: wrap; }
   .mod .views, .mod .kinds { flex-wrap: wrap; }
-  .mod .rowline:not(.plain) { grid-template-columns: 1.7rem 2.7rem minmax(0, 1fr) 2.6rem; row-gap: .3rem; }
+  .mod .rowline:not(.plain) { grid-template-columns: 1.7rem 2.7rem minmax(0, 1fr) 2.6rem max-content; row-gap: .3rem; }
+  .mod .rowline:not(.plain) .ttl-btn { grid-column: 3 / -1; }
   .mod .rowline:not(.plain) select { grid-column: 1 / 4; width: 100%; }
-  .mod .rowline:not(.plain) .actions { grid-column: 1 / -1; justify-content: flex-end; flex-wrap: wrap; }
   .mod .rowline .ttl-btn { min-width: 0; }
 }
 @media (max-width: 40rem) {
   .mod .toast { left: .75rem; right: .75rem; translate: 0; max-width: none; }
   .mod .rowline select { grid-column: 1 / -1; width: 100%; min-height: 2.75rem; font-size: .95rem; }
+  .mod .rowline .actions .ibtn { width: auto; }
+  .mod .ttl { -webkit-line-clamp: 3; }
   .mod .rowline .actions { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, 1fr); gap: .5rem; }
   .mod .rowline.plain .actions { grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); }
   .mod .row .whyline { grid-column: 1 / -1; }
@@ -373,7 +376,7 @@ const SCRIPT = String.raw`
     b.addEventListener('click', onClick);
     return b;
   }
-  // An icon-only button: a clear icon, a name for screen readers and a tooltip.
+  // A row's button: an icon with a tooltip and a name for screen readers. The word shows on phones, which have no tooltips.
   function ibtn(parent, label, ico, onClick, cls) {
     var b = el('button', null, parent, 'ibtn ' + (cls || ''));
     b.type = 'button'; b.title = label; b.setAttribute('aria-label', label);
@@ -387,7 +390,7 @@ const SCRIPT = String.raw`
   function name(category) { return NAMES[category] || 'No category yet'; }
   function key(item) { return item.n !== undefined ? 'n:' + item.n : item.type + ':' + item.id; }
   function title(item) { return item.title || (item.type === 'video' ? 'Video ' : 'Channel ') + item.id; }
-  var LONDON = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  var LONDON = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
   function stamp(ts) {
     if (!ts) return '';
     var m = {};
@@ -800,8 +803,8 @@ const SCRIPT = String.raw`
     var blockBtn = ibtn(actions, 'Block', 'ban', function () { blockItem(item, select, r); }, 'block');
     blockBtn.disabled = !categoryOf(item);
     select.addEventListener('change', function () { picks[key(item)] = select.value; select.removeAttribute('aria-invalid'); blockBtn.disabled = !select.value; });
-    ibtn(actions, "Don't block", 'dismiss', function () {
-      reasonPanel(item, r, { set: 'reject', title: 'Why is this not blocked? It goes to Not blocked, and the reason is kept in History.', reason: 'not_unsuitable', label: "Don't block", icon: 'dismiss', cls: 'keep',
+    ibtn(actions, "Don't block", 'check', function () {
+      reasonPanel(item, r, { set: 'reject', title: 'Why is this not blocked? It goes to Not blocked, and the reason is kept in History.', reason: 'not_unsuitable', label: "Don't block", icon: 'check', cls: 'keep',
         run: function (extra) { return decide(item, subject(item, 'reject', extra), 'Not blocked'); } });
     }, 'keep');
     ibtn(actions, 'Skip', 'skip', function () { skipItem(item); }, 'pass');
@@ -1022,7 +1025,7 @@ const SCRIPT = String.raw`
     msg.setAttribute('role', 'status');
     var row = el('div', null, s, 'buttons'), go;
     button(row, 'Close', null, closeSheet);
-    go = button(row, "Don't block " + items.length, 'dismiss', function () {
+    go = button(row, "Don't block " + items.length, 'check', function () {
       var note = n.value.trim();
       if (pick.value === 'other' && note.length < NOTE_MIN) { msg.textContent = 'The reason \u201cOther\u201d needs a note of at least ' + NOTE_MIN + ' characters.'; return; }
       var jobs = items.slice(), done = 0, stop = '';

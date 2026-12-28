@@ -11,6 +11,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Dates are Europe/London
 ### Changed
 - New logo: a violet hexagon holding three linked rings and a tick. The website, the browser-tab icon, the README banner and the social
   preview all draw it from `src/mark.mjs`; `tools/make-art` redraws the pictures.
+- The review queue shows more of each title, on up to two lines (three on a phone): Watch, Block, Don't block and Skip are icons
+  (phones keep the words), the Key explains them, and dates have a two-digit year. Don't block is now a tick, so it does not look like Block.
 
 ## [1.1.0]
 
