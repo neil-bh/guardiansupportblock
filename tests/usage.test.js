@@ -118,6 +118,8 @@ test('the figures add up by day, week and month', async () => {
 test('the App usage page and its menu row are for the owner only', async () => {
   const e = env(), page = (cookie) => call(e, 'GET', '/moderate/usage', undefined, { accept: 'text/html', ...(cookie ? { cookie } : {}) });
   await send(e, { ...ONE, first: true, week: true, month: true });
+  // Early in a week the page splits by version for the week before, so that week has the same TV too: true on any day of the week.
+  e.DB.raw.exec("INSERT INTO usage_counts SELECT date(day, '-7 days'), metric, n FROM usage_counts WHERE metric LIKE 'v:%' OR metric LIKE 'os:%'");
   const out = await page();
   assert.equal(out.headers.get('cache-control'), 'no-store');
   const closed = await out.text();

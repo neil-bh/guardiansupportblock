@@ -101,7 +101,7 @@ test('/sponsor shows the button and the footer link only for a valid https FUNDI
 test('/sponsor shows COFFEE_URL first and FUNDING_URL second, and each works alone', async () => {
   const COFFEE_URL = 'https://buymeacoffee.com/one.development', FUNDING_URL = 'https://github.com/sponsors/neil-bh';
   const STAR = ['btn ghost', 'https://github.com/neil-bh/guardiansupportblock', 'Star it on GitHub'];
-  const buttons = (html) => [...html.matchAll(/<a class="(btn(?: ghost)?)" href="([^"]+)" rel="noopener noreferrer">.*?<span>([^<]+)<\/span>/gs)].map((m) => m.slice(1));
+  const buttons = (html) => [...html.matchAll(/<a class="(btn(?: ghost)?)" href="([^"]+)" rel="noopener noreferrer">(?:<svg class="sp-bmc"[^>]*role="img" aria-label="([^"]+)"|(?:(?!<\/a>).)*?<span>([^<]+)<\/span>)/gs)].map((m) => [m[1], m[2], m[3] || m[4]]);
   const both = await text(env({ COFFEE_URL, FUNDING_URL }), '/sponsor');
   assert.deepEqual(buttons(both), [['btn', COFFEE_URL, 'Buy me a coffee'], ['btn ghost', FUNDING_URL, 'Sponsor on GitHub'], STAR]);
   assert.match(plain(both), /These open buymeacoffee\.com and github\.com in your browser\. Payment is handled there, never on this site\./);
@@ -116,7 +116,9 @@ test('/sponsor shows COFFEE_URL first and FUNDING_URL second, and each works alo
 
   const same = await text(env({ COFFEE_URL: FUNDING_URL, FUNDING_URL }), '/sponsor');
   assert.deepEqual(buttons(same), [['btn', FUNDING_URL, 'Sponsor on GitHub'], STAR], 'one address in both settings is one button');
-  assert.match(await text(env({ COFFEE_URL: 'https://www.buymeacoffee.com/x' }), '/sponsor'), /<span>Buy me a coffee<\/span>/);
+  assert.match(await text(env({ COFFEE_URL: 'https://www.buymeacoffee.com/x' }), '/sponsor'), /class="sp-bmc"/);
+  assert.doesNotMatch(await text(env({ COFFEE_URL: 'https://ko-fi.com/x' }), '/sponsor'), /sp-bmc/, 'another platform gets a plain button');
+  assert.doesNotMatch(both, /img\.buymeacoffee/, 'the picture is drawn in the page, not fetched');
 
   const bad = await text(env({ COFFEE_URL: 'javascript:alert(1)', FUNDING_URL }), '/sponsor');
   assert.deepEqual(buttons(bad), [['btn', FUNDING_URL, 'Sponsor on GitHub'], STAR]);

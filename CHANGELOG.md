@@ -6,7 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Dates are Europe/London
 
 ### Added
 - `COFFEE_URL`, an optional second address for giving. The Sponsor page shows a button for each address set, `COFFEE_URL` first, then one for
-  starring the repository on GitHub.
+  starring the repository on GitHub. A Buy Me a Coffee address gets that site's own button picture, drawn in the page.
 
 ## [1.1.0]
 

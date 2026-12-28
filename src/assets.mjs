@@ -408,6 +408,7 @@ label + .fhint { margin-top: -.5rem; }
 .sp-actions { display: grid; width: fit-content; max-width: 100%; gap: var(--sp-2); }
 .sp-actions .btn { margin: 0; justify-content: center; padding: .85rem 1.5rem; font-size: 1.1rem; gap: .6rem; }
 .sp-actions .btn svg { width: 1.25rem; height: 1.25rem; flex: none; fill: currentColor; }
+.sp-actions .btn .sp-bmc { width: auto; height: 1.9em; margin: -.2em 0; }
 .sp-actions .btn .sp-heart { width: .95rem; height: .95rem; }
 .sp-give .note { margin-bottom: 0; }
 .sp-give a.sp-quiet { display: inline-block; margin-top: var(--sp-4); color: var(--accent-strong); font-weight: 500; }
