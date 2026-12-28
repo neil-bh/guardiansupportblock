@@ -2,6 +2,8 @@
 // The Sponsor page. Giving is a plain link to a platform the owner has chosen: COFFEE_URL (shown first) and FUNDING_URL,
 // each optional and https only. Nothing here takes payment details, loads a payment script or counts clicks. With no
 // address set, the page says plainly that there is nothing to give yet and where help is useful.
+import { mark } from './mark.mjs';
+import { PAGE_MARK } from './art.mjs';
 
 // The address when it is a plain https one (no credentials in it, no spaces), else ''. Used for EXTERNAL_STATUS_URL too.
 export function httpsUrl(value) {
@@ -30,11 +32,11 @@ const ICONS = {
   chat: '<path d="M4 5h16v11H9l-5 4z"/>',
   share: '<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/>',
 };
-// Decorative picture: a shield held up by a heart, with small hearts rising. Moves only for visitors who have not asked for less motion.
+// Decorative picture: our mark with a heart at its corner, and small hearts rising. Moves only for visitors who have not asked for less motion.
 const art = () => '<svg class="sp-art" viewBox="0 0 240 240" aria-hidden="true" focusable="false">' +
   '<circle class="sp-ring" cx="120" cy="124" r="108"/>' +
-  '<g class="sp-bob"><path class="sp-shield" transform="translate(36 28) scale(7)" d="M12 2l8 3v6c0 5-3.4 9.2-8 11-4.6-1.8-8-6-8-11V5z"/>' +
-  '<path class="sp-hold" d="' + heartPath(120, 108, 7) + '"/></g>' +
+  '<g class="sp-bob"><g transform="translate(36 36) scale(.382)">' + mark(PAGE_MARK) + '</g>' +
+  '<path class="sp-hold" d="' + heartPath(184, 176, 5) + '"/></g>' +
   '<g class="sp-hearts">' + [[48, 190, .8], [190, 200, 1], [30, 120, .6], [205, 130, .7], [150, 215, .6]].map(([x, y, k]) => '<path class="sp-float" d="' + heartPath(x, y, k) + '"/>').join('') + '</g></svg>';
 const card = (icon, title, text, href) => (href ? '<a class="sp-card" href="' + href + '">' : '<div class="sp-card">') + ICON(ICONS[icon]) + '<h3>' + title + '</h3><p>' + text + '</p>' + (href ? '</a>' : '</div>');
 

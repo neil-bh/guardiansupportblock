@@ -81,7 +81,7 @@ everyone on the TV for a limited time (15 minutes to 2 hours; changing profile e
 | `moderate.mjs` | the `/moderate` queue page |
 | `usage.mjs` | anonymous usage counts from the app (`/api/v1/count`) and the owner's App usage page |
 | `stats.mjs`, `status.mjs`, `titles.mjs`, `links.mjs` | aggregate counts; service status checks and history; video titles via the YouTube API (optional); evidence links |
-| `pages.mjs`, `docs.mjs`, `sponsor.mjs`, `changelog.mjs`, `assets.mjs`, `art.mjs`, `site.mjs` | the public website (the service only: the app has its own site), the API pages, the Sponsor page, the changelog data, stylesheet and scripts, inline artwork, the site's constants. `pages.mjs` is known to be too large: a split is a welcome contribution, for instance the shared layout and helpers in one file and the reviewer pages in another |
+| `pages.mjs`, `docs.mjs`, `sponsor.mjs`, `changelog.mjs`, `assets.mjs`, `art.mjs`, `mark.mjs` (the logo), `site.mjs` | the public website (the service only: the app has its own site), the API pages, the Sponsor page, the changelog data, stylesheet and scripts, inline artwork, the site's constants. `pages.mjs` is known to be too large: a split is a welcome contribution, for instance the shared layout and helpers in one file and the reviewer pages in another |
 | `public.mjs` | transparency data and the OpenAPI document |
 
 ### Databases and configuration
@@ -95,6 +95,7 @@ everyone on the TV for a limited time (15 minutes to 2 hours; changing profile e
 |---|---|
 | `check` | the gate |
 | `pool-dev` | run the service locally on `node:sqlite` |
+| `make-art`, `wordmark.mjs` | redraw the logo pictures in `docs/images` from `src/mark.mjs` |
 | `pool-deploy`, `pool-set-password`, `pool-admin` | deploy, set the owner's break-glass password, command-line moderation |
 
 ### `data/`

@@ -6,7 +6,8 @@ import { LIMITS, MAX_BATCH, MAX_REPORT_BYTES } from './report.mjs';
 import { BACKUP_LIMITS, MAX_DATA, BACKUP_KEEP_MS } from './backup.mjs';
 import { COUNT_LIMITS, FEATURES, BLOCK_SIZES } from './usage.mjs';
 import { LICENCE, LICENCE_URL, ATTRIBUTION, ABOUT } from './list.mjs';
-import { AUTHOR, CONTACT_EMAIL, ACCENT } from './site.mjs';
+import { AUTHOR, CONTACT_EMAIL } from './site.mjs';
+import { BOX, ON_LIGHT, small } from './mark.mjs';
 
 export const VERSION_INFO = { api: 'v1', service: '1.1.0' };
 // The day this code was written; security.txt expires one year after it, so a forgotten service stops vouching for itself.
@@ -118,9 +119,8 @@ export function sitemapXml(origin, paths) {
   return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
     list.map((p) => '  <url><loc>' + origin + p + '</loc></url>\n').join('') + '</urlset>\n';
 }
-// A violet hexagon with three linked nodes (GuardianTube's mark is a teal shield with a tick): one small file, nothing loaded from anywhere.
-export const FAVICON_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path fill="' + ACCENT + '" d="M16 2 28 9v14L16 30 4 23V9z" stroke-linejoin="round" stroke="' + ACCENT + '" stroke-width="2"/>' +
-  '<path fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" d="M16 10.5 11.5 18h9z"/><g fill="#fff"><circle cx="16" cy="10.5" r="2.5"/><circle cx="11.5" cy="18" r="2.5"/><circle cx="20.5" cy="18" r="2.5"/></g></svg>';
+// The browser-tab icon: our mark at its small size, one small file, nothing loaded from anywhere.
+export const FAVICON_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + BOX + ' ' + BOX + '">' + small(ON_LIGHT) + '</svg>';
 
 // ---- OpenAPI 3.1 ----
 const ref = (name) => ({ $ref: '#/components/schemas/' + name });

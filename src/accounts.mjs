@@ -2,13 +2,13 @@
 // Pages for reviewer accounts: /apply (public; GitHub sign-in first), /moderate/account
 // (who you are signed in as) and /moderate/moderators (owner). Reviewers sign in with GitHub: there are no passwords. The script is plain text: no backticks or dollar-braces inside it, textContent only.
 
-import { mark, githubMark } from './art.mjs';
+import { bigMark, githubMark } from './art.mjs';
 const wrap = (page, inner) => '<div id="acc" data-page="' + page + '">' + inner + '</div><noscript><p class="card warn">This page needs JavaScript.</p></noscript>';
 
 export const APPLY_MAIN = wrap('apply',
   '<p class="lead">GuardianSupportBlock is run by volunteers. A reviewer looks at what parents report and decides what goes on the shared list. ' +
   'If you would like to help, ask to join with your GitHub account. The owner reads every request.</p>' +
-  '<section id="gh-step" class="card login" aria-labelledby="gh-title"><div class="login-mark" aria-hidden="true">' + mark() + '</div><h2 id="gh-title">Sign in with GitHub to apply</h2>' +
+  '<section id="gh-step" class="card login" aria-labelledby="gh-title"><div class="login-mark" aria-hidden="true">' + bigMark() + '</div><h2 id="gh-title">Sign in with GitHub to apply</h2>' +
   '<p id="gh-note" class="login-note">Reviewers use their GitHub account. It must be at least 30 days old, and you may have one request waiting at a time.</p>' +
   '<p><a class="ghbtn" id="gh-apply" href="/auth/github?intent=apply">' + githubMark('gh') + '<span>Continue with GitHub</span></a></p>' +
   '<p class="login-fine">We only read your GitHub username, number and account age. No access to your code or email.</p><p id="gh-status" role="status"></p></section>' +

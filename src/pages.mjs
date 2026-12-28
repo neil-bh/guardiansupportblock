@@ -82,7 +82,7 @@ const gtLink = (path, label) => '<a href="' + esc(gt(path)) + '" rel="noopener">
 const london = (ts) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'short', year: 'numeric',
   hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(ts)) + ' (UK time)';
 
-// Our own mark: a violet hexagon with three linked nodes. Drawn here, so no image file and nothing from another site.
+// Our own mark, drawn in the page: no image file and nothing from another site.
 const MARK = mark();
 
 // The one layout every page uses (public pages, the reviewer page and its sign-in): the same header, menu and footer.
@@ -119,7 +119,7 @@ function shell(c, title, main, { script, cache, kind, here, heading = true, fram
     '<title>' + esc(full) + '</title>' + meta + '<link rel="stylesheet" href="/assets/style.css">' +
     '</head><body' + (kind ? ' class="' + kind + '"' : '') + '>' +
     '<a class="skip" href="#main">Skip to content</a>' +
-    '<header class="top"><a class="brand" href="/">' + MARK + 'GuardianSupportBlock</a>' + (me ? headerEnd(me, here) : '') +
+    '<header class="top"><a class="brand" href="/">' + MARK + '<span>Guardian<span class="brand-2">SupportBlock</span></span></a>' + (me ? headerEnd(me, here) : '') +
     '<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Menu"><label for="nav-toggle" class="nav-btn" aria-hidden="true"></label>' +
     '<button type="button" class="nav-open" id="nav-open" aria-expanded="false" aria-controls="nav" hidden><span class="sr">Menu</span></button>' +
     '<nav id="nav" aria-label="Main"><div class="nav-l">' + left.map(link).join('') + '</div><div class="nav-r">' + right.map(link).join('') +

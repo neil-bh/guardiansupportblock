@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The stylesheet, the appeal form's script and the small script every page loads (the reviewer page's script is in moderate.mjs), served from our own origin (the pages allow no inline code).
 // Scripts are plain text here: no backticks or dollar-braces inside them, and only textContent, never HTML.
+import { ON_LIGHT, ON_DARK } from './mark.mjs';
+
 export const STYLE = String.raw`
 /* One design for every page: public pages, the reviewer page and the sign-in. The shared base comes first, then this site's palette, then what only this site has. */
 /* ONE-DEV-BASE START */
@@ -28,7 +30,7 @@ a { color: var(--accent); text-underline-offset: 3px; }
 /* Header: brand left, plain links, a divider and the secondary links on the right, a hairline underneath. */
 header.top { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-4); min-height: 64px; padding: var(--sp-1) 0; border-bottom: 1px solid var(--border); }
 .brand { display: inline-flex; align-items: center; gap: .55rem; min-height: 2.75rem; font-size: 1.15rem; font-weight: 700; letter-spacing: -.01em; color: var(--text); text-decoration: none; white-space: nowrap; }
-.brand svg { width: 1.75rem; height: 1.75rem; fill: var(--accent); }
+.brand svg { width: 2rem; height: 2rem; } .brand .tube { color: var(--red); }
 header.top nav { flex: 1; display: flex; align-items: center; gap: var(--sp-1) var(--sp-3); min-width: 0; }
 header.top .nav-l, header.top .nav-r { display: flex; align-items: center; gap: .1rem; }
 header.top .nav-r { margin-left: auto; padding-left: var(--sp-3); border-left: 1px solid var(--border); }
@@ -104,6 +106,8 @@ pre code { padding: 0; background: none; }
 .steps li { counter-increment: s; position: relative; margin: .7rem 0; padding-left: 2.6rem; }
 .steps li::before { content: counter(s); position: absolute; left: 0; top: .05rem; width: 1.9rem; height: 1.9rem; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-weight: 700; text-align: center; line-height: 1.9rem; }
 .scroll { position: relative; overflow-x: auto; min-width: 0; max-width: 100%; }
+/* Keep words whole in a table of file names */
+table.whole td, table.whole th { overflow-wrap: normal; }
 table { border-collapse: collapse; width: 100%; }
 th, td { padding: .55rem .6rem; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
 thead th { background: var(--raised); }
@@ -147,6 +151,7 @@ footer.bottom .gh { width: 1rem; height: 1rem; fill: currentColor; }
   --bg: #f7f5fd; --surface: #ffffff; --raised: #ece8f8;
   --text: #1a1726; --muted: #565068; --border: #d9d3ec; --edge: #8179a0;
   --accent: #5b3fd1; --accent-strong: #3f27a8; --on-accent: #ffffff;
+  --mark: ${ON_LIGHT.hex}; --mark-disc: ${ON_LIGHT.disc};
   --keep: #0d6537; --block: #b3261e; --block-solid: #b3261e;
   --warn: #7a4f00; --shadow: 0 6px 24px #1a1f2e1f;
 }
@@ -155,12 +160,15 @@ footer.bottom .gh { width: 1rem; height: 1rem; fill: currentColor; }
     --bg: #100e18; --surface: #191623; --raised: #262236;
     --text: #ece9f5; --muted: #b0aac4; --border: #332e45; --edge: #8a84a3;
     --accent: #b9a8ff; --accent-strong: #d6ccff; --on-accent: #14101f;
+    --mark: ${ON_DARK.hex}; --mark-disc: ${ON_DARK.disc};
     --keep: #74d6a0; --block: #ff9d93; --block-solid: #c4372d;
     --warn: #f1c56a; --shadow: 0 6px 24px #00000080;
   }
 }
 
 /* This site only */
+.brand-2 { color: var(--accent); }
+.m-hex { fill: var(--mark); } .m-disc { fill: var(--mark-disc); }
 label { display: block; margin: .8rem 0; font-weight: 550; }
 input, select, textarea, button { font: inherit; padding: .5rem .7rem; max-width: 100%; color: var(--ink); }
 input, select, textarea { width: 100%; margin-top: .25rem; background: var(--surface); border: 1px solid var(--edge); border-radius: 8px; font-weight: 400; }
@@ -413,9 +421,8 @@ label + .fhint { margin-top: -.5rem; }
 .sp-give .note { margin-bottom: 0; }
 .sp-give a.sp-quiet { display: inline-block; margin-top: var(--sp-4); color: var(--accent-strong); font-weight: 500; }
 .sp-art { width: 100%; max-width: 22rem; height: auto; margin: 0 auto; overflow: visible; }
-.sp-art .sp-shield { fill: var(--accent); }
 .sp-art .sp-ring { fill: none; stroke: var(--border); stroke-width: 2; stroke-dasharray: 3 8; stroke-linecap: round; }
-.sp-art .sp-hold { fill: var(--on-accent); }
+.sp-art .sp-hold { fill: var(--accent); stroke: var(--bg); stroke-width: 7; paint-order: stroke; }
 .sp-art .sp-float { fill: var(--accent); opacity: 0; }
 .sp-art .sp-bob { animation: sp-bob 5s ease-in-out infinite; }
 .sp-art .sp-float { animation: sp-rise 7s ease-in infinite; }

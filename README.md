@@ -69,7 +69,7 @@ The service is one Cloudflare Worker with two D1 databases. It has no npm depend
 | `src/` | the Worker: routes, reports, list building, reviewer area, the website pages |
 | `migrations/` | database changes, applied once each by the deploy tool |
 | `tests/` | the test suite (`node:test`) |
-| `tools/` | `check` (the gate), `pool-dev`, `pool-deploy`, `pool-admin` |
+| `tools/` | `check` (the gate), `pool-dev`, `pool-deploy`, `pool-admin`, `make-art` (redraws the logo pictures) |
 | `docs/` | architecture, API, operations, security, self-hosting, testing |
 | `data/` | the category definitions |
 

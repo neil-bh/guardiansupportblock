@@ -7,7 +7,7 @@ import { CATEGORIES, CATEGORY_NAMES } from './common.mjs';
 import { MAX_LINKS } from './links.mjs';
 import { PAGE_SIZES, CHANNEL_EVIDENCE, CHANNEL_NOTE_MIN } from './admin.mjs';
 import { REASONS, REASONS_FOR, NOTE_MIN } from './public.mjs';
-import { mark, githubMark } from './art.mjs';
+import { bigMark, githubMark } from './art.mjs';
 
 // Our own line icons, 24 x 24, drawn with a stroke. One path each.
 const ICONS = {
@@ -53,7 +53,7 @@ const BREAK_GLASS =
 const MODERATE_MAIN =
   '<noscript><p class="card warn">The reviewer page needs JavaScript.</p></noscript>' +
   '<section id="signin-card" class="card login" aria-labelledby="signin-title" hidden>' +
-  '<div class="login-mark" aria-hidden="true">' + mark() + '</div><h2 id="signin-title">Sign in to GuardianSupportBlock</h2>' +
+  '<div class="login-mark" aria-hidden="true">' + bigMark() + '</div><h2 id="signin-title">Sign in to GuardianSupportBlock</h2>' +
   '<p id="login-note" class="login-note">Reviewers sign in with their GitHub account.</p>' +
   '<p><a id="github-login" class="ghbtn" href="/auth/github">' + githubMark('gh') + '<span>Continue with GitHub</span></a></p>' +
   '<p class="login-fine">We only read your GitHub username. No access to your code or email.</p>' +
@@ -111,7 +111,7 @@ body.mod { padding-bottom: 7rem; }
 
 .mod .login { max-width: 21rem; margin: 2.5rem auto 1rem; padding: 1.6rem 1.4rem; box-shadow: var(--shadow); text-align: center; }
 .mod .login h2 { margin: 0 0 .5rem; font-size: 1.3rem; }
-.mod .login-mark svg { width: 2.6rem; height: 2.6rem; fill: var(--accent); margin-bottom: .6rem; }
+.mod .login-mark svg { width: 3.4rem; height: 3.4rem; margin-bottom: .6rem; }
 .mod .login-note { margin: 0 0 1rem; }
 .mod .login-fine { margin: .8rem 0 0; font-size: .82rem; color: var(--muted); }
 .mod .ghbtn { display: flex; align-items: center; justify-content: center; gap: .6rem; width: 100%; min-height: 2.9rem; padding: .5rem 1rem; border-radius: 8px; border: 1px solid #1f2328; background: #1f2328; color: #fff; font-weight: 650; text-decoration: none; }
