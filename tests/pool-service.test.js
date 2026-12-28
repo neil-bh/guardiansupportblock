@@ -1093,13 +1093,17 @@ test('every page, the reviewer page included, has the same header and footer', a
   assert.match(base[0], /class="nav-l"[\s\S]*Home[\s\S]*How it works[\s\S]*Guidelines[\s\S]*FAQ[\s\S]*class="nav-r"[\s\S]*Stats[\s\S]*For developers[\s\S]*id="signin"/);
 });
 
-test('the reviewer page has no keyboard shortcuts or hints about them, icon-only decision buttons and a search box', async () => {
+test('the reviewer page has no keyboard shortcuts or hints about them, decision buttons that are icons with a name, and a search box', async () => {
   const e = env();
   const page = await (await call(e, 'GET', '/moderate')).text(), code = await (await call(e, 'GET', '/assets/moderate.js')).text();
   assert.doesNotMatch(page + code, /keydown|keyup|keypress|shortcut|press B|arrow keys|up and down to move/i);
   assert.match(code, /ibtn\(actions, 'Block'/);
   assert.match(code, /ibtn\(actions, "Don't block"/);
   assert.match(code, /ibtn\(actions, 'Skip'/);
+  assert.match(code, /b\.title = label; b\.setAttribute\('aria-label', label\)/, 'an icon button keeps its name');
+  assert.match(await (await call(e, 'GET', '/assets/moderate.css')).text() + await (await call(e, 'GET', '/assets/style.css')).text(), /min-width: 40\.01rem\) \{ \.mod \.btn-text \{ display: none; \} \}/);
+  for (const say of ['Watch', 'Block', "Don't block", 'Skip']) assert.ok(page.match(/<div class="legend"[\s\S]*?<\/div>/)[0].includes('</svg>' + say + '</span>'), 'the key explains ' + say);
+  assert.match(code, /year: '2-digit', hour/);
   assert.match(code, /Contains blocked word/);
   assert.match(page, /id="q" type="search" maxlength="80"/);
   assert.ok(page.indexOf('class="toolbar"') < page.indexOf('class="views"'), 'toolbar sits outside the tabs');
