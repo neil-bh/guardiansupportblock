@@ -1,0 +1,46 @@
+#!/usr/bin/env node
+// SPDX-License-Identifier: AGPL-3.0-only
+// Redraws every picture that shows the GuardianSupportBlock logo, from src/mark.mjs and tools/wordmark.mjs:
+//   docs/images/logo.svg, logo-dark.svg (mark, name and tagline); the parts between <!--mark--> and <!--/mark--> in the
+//   README banners and the social preview, and its PNG.
+// The website draws its own from src/mark.mjs. Usage: tools/make-art. Needs rsvg-convert and Pillow.
+'use strict';
+const fs = require('fs'), path = require('path'), crypto = require('crypto');
+const { execFileSync } = require('child_process');
+const at = (f) => path.join(__dirname, '..', 'docs', 'images', f);
+const put = (f, text) => { fs.writeFileSync(at(f), text); console.log('docs/images/' + f); };
+
+function between(file, parts) { // each part replaces the next <!--mark-->...<!--/mark-->
+  let n = 0;
+  const text = fs.readFileSync(at(file), 'utf8').replace(/<!--mark-->[\s\S]*?<!--\/mark-->/g, () => '<!--mark-->' + parts[n++] + '<!--/mark-->');
+  if (n !== parts.length) throw new Error(file + ': expected ' + parts.length + ' marked parts, found ' + n);
+  return text;
+}
+
+async function main() {
+  const { BOX, ON_LIGHT, ON_DARK, mark, small } = await import('../src/mark.mjs');
+  const { word, LIGHT, DARK } = await import('./wordmark.mjs');
+  const place = (x, y, size, inner) => '<g transform="translate(' + x + ' ' + y + ') scale(' + (size / BOX).toFixed(4) + ')">' + inner + '</g>';
+  const PULSE = ['0s', '.4s', '.8s'].map((d) => 'class="n" style="--d:' + d + '" ');
+
+  // The social preview, first: if a tool is missing, nothing has been written yet. Its foot (with the maker's picture) is not
+  // in the SVG: it is kept from the PNG already there. The PNG carries the SVG's hash, so a test can tell when it is out of date.
+  const social = between('social-preview.svg', [place(68, 90, 176, mark(ON_DARK)), word(80, 330, 600, '#ffffff', DARK.second), place(759, 124, 37, small(ON_DARK))]);
+  const drawn = execFileSync('rsvg-convert', [], { input: social, maxBuffer: 1 << 26 });
+  const png = execFileSync('python3', ['-I', '-c', 'import io, sys; from PIL import Image, PngImagePlugin\nnew = Image.open(io.BytesIO(sys.stdin.buffer.read())).convert("RGB"); old = Image.open(sys.argv[1]).convert("RGB")\n' +
+    'note = PngImagePlugin.PngInfo(); note.add_text("source-sha256", sys.argv[2])\n' +
+    'new.paste(old.crop((0, 585, 1280, 640)), (0, 585)); out = io.BytesIO(); new.save(out, "PNG", optimize=True, pnginfo=note); sys.stdout.buffer.write(out.getvalue())',
+  at('social-preview.png'), crypto.createHash('sha256').update(social).digest('hex')], { input: drawn, maxBuffer: 1 << 26 });
+  put('social-preview.svg', social);
+  put('social-preview.png', png);
+
+  for (const [end, c] of [['', { ...LIGHT, mark: ON_LIGHT }], ['-dark', { ...DARK, mark: ON_DARK }]]) {
+    put('logo' + end + '.svg', '<svg xmlns="http://www.w3.org/2000/svg" width="1066" height="264" viewBox="0 0 1066 264" role="img" aria-labelledby="t d"><title id="t">GuardianSupportBlock</title>' +
+      '<desc id="d">A violet hexagon holding three linked rings and a tick, the name GuardianSupportBlock and the words community-reviewed block list.</desc>' +
+      place(12, 22, 220, mark(c.mark)) + word(240, 134, 800, c.first, c.second) +
+      '<path stroke="' + c.second + '" stroke-width="4" d="M241 176h52M985 176h52"/>' +
+      '<text x="312" y="185" font-family="system-ui,-apple-system,\'Segoe UI\',Roboto,\'Helvetica Neue\',Arial,sans-serif" font-size="26" font-weight="600" textLength="654" fill="' + c.line + '">COMMUNITY-REVIEWED BLOCK LIST</text></svg>\n');
+    put('banner' + end + '.svg', between('banner' + end + '.svg', [place(46, 52, 216, mark(c.mark, PULSE)), word(286, 150, 580, c.first, c.second)]));
+  }
+}
+main().catch((e) => { console.error(e.message); process.exit(1); });

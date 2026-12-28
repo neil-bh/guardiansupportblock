@@ -8,6 +8,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Dates are Europe/London
 - `COFFEE_URL`, an optional second address for giving. The Sponsor page shows a button for each address set, `COFFEE_URL` first, then one for
   starring the repository on GitHub. A Buy Me a Coffee address gets that site's own button picture, drawn in the page.
 
+### Changed
+- New logo: a violet hexagon holding three linked rings and a tick. The website, the browser-tab icon, the README banner and the social
+  preview all draw it from `src/mark.mjs`; `tools/make-art` redraws the pictures.
+
 ## [1.1.0]
 
 ### Added
