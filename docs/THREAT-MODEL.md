@@ -82,7 +82,7 @@ Status: **closed** = fixed and tested (E2); **reduced** = harder, not gone; **op
 
 | # | Threat | Control | Status |
 |---|---|---|---|
-| C1 | Changed TizenTube | SHA-256 pin checked on every build | closed (sound, E1) |
+| C1 | Changed TizenTube | Built from source in the GuardianTube repository; upstream changes come in on a branch and are read first. TizenTube Cobalt (Android TV): SHA-256 pin checked on every build | closed (sound, E1) |
 | C2 | A changed `.wgt` handed to a parent | No public download exists | open (D15): publish checksums with any future download |
 | C3 | CI action moved to bad code | `permissions: contents: read`, no secrets in CI | reduced |
 

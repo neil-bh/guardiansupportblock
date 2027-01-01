@@ -26,9 +26,9 @@ import { APPLY_MAIN, ACCOUNT_MAIN, MODERATORS_MAIN, ACCOUNTS_STYLE, ACCOUNTS_JS 
 
 // The TV app version these pages describe (tests/pool-pages.test.js keeps it equal to the APP_VERSION file), and the
 // day the copy was last checked against the software.
-export const APP_VERSION = '1.0.0';
+export const APP_VERSION = '1.6.8';
 export const UPDATED = '27 Dec 2026';
-// The open-source app GuardianTube's TV version is built on, named on /privacy as its licence asks.
+// The open-source app GuardianTube is a fork of, named on /privacy as its licence asks.
 const UPSTREAM = 'TizenTube';
 
 // The wording of data/categories.json (tests/pool.test.js keeps them the same).
@@ -142,7 +142,7 @@ const counts = async (c) => (await cachedList(c.env, c.origin, c.now, c.ctx)).co
 const sizeLine = (n) => 'Today the shared list holds ' + plural(n.channels, 'channel', 'channels') + ' and ' + plural(n.videos, 'video', 'videos') + '.';
 
 // The wording about the two projects, used on the home page, About and the FAQ.
-const TWO_NAMES = 'GuardianSupportBlock is a community-driven block-list service that apps can use. GuardianTube is a separate project: an app (on Samsung TVs today; Android phones, tablets and TVs, Fire TV, Roku and others are planned) that is one of the apps using it. ' +
+const TWO_NAMES = 'GuardianSupportBlock is a community-driven block-list service that apps can use. GuardianTube is a separate project: an app (on Samsung TVs today, with an untested version for Android TV and Google TV; Android phones and tablets, Fire TV, Roku and others are planned) that is one of the apps using it. ' +
   'They have separate repositories and separate websites, and each links to the other.';
 
 async function home(c) {
@@ -663,7 +663,7 @@ function privacy(c) {
   '<h2 id="leaves">What leaves the TV, and when</h2>' +
   '<div class="scroll"><table class="data"><caption>Everything the GuardianTube app sends to this service</caption><thead><tr><th scope="col">What</th><th scope="col">When</th><th scope="col">What is sent</th><th scope="col">Kept for</th></tr></thead><tbody>' +
   '<tr><th scope="row">List check</th><td>Always: when the app starts and about every 15 minutes while it is on, even with all sharing off</td><td>A request for the list file. No install code, nothing about your family.</td><td>Not stored by us</td></tr>' +
-  '<tr><th scope="row">Anonymous count</th><td>On by default, at most once a day, starting the day after a parent first opens the app on their own profile. A parent can switch it off at any time in the app\'s settings</td><td>The app name and version, the TV\'s software version, and whether this is the TV\'s first count ever, this week or this month. No install code.</td><td>Added to daily totals, kept for 400 days; the total number of TVs is kept with no end date</td></tr>' +
+  '<tr><th scope="row">Anonymous count</th><td>On by default, at most once a day, starting the day after a parent first opens the app on their own profile. A parent can switch it off at any time under About GuardianTube in the app\'s settings</td><td>The app name and version, the TV\'s software version, and whether this is the TV\'s first count ever, this week or this month. No install code.</td><td>Added to daily totals, kept for 400 days; the total number of TVs is kept with no end date</td></tr>' +
   '<tr><th scope="row">Feature counts</th><td>Part of <strong>Share usage anonymously</strong>, once a month. On a TV set up before version 1.2.0: only with <strong>Share feature counts</strong> on, or after a parent switches Share usage anonymously off and on again</td><td>Yes or no for sharing, blocked words, backup and Shorts hiding, and roughly how many blocks the TV has (none, 1 to 9, 10 to 49, 50 or more)</td><td>Added to daily totals, kept for 400 days</td></tr>' +
   '<tr><th scope="row">A report</th><td>Only with <strong>Suggest my blocks for review</strong> on (before version 1.2.0: Share my blocks), when you block or unblock</td><td>The install code, a channel ID or video ID, a category, the app name and version</td><td>365 days</td></tr>' +
   '<tr><th scope="row">A word-hidden video</th><td>Only with <strong>Share word-hidden videos</strong> on</td><td>The install code and the 11-character video ID. Never the word.</td><td>365 days</td></tr>' +
@@ -701,7 +701,7 @@ function privacy(c) {
   '<h2 id="others">Other services involved</h2><ul><li><strong>Cloudflare</strong> delivers this site and stores its databases. It processes every request, including network addresses, to do that.</li>' +
   '<li><strong>YouTube and Google.</strong> GuardianTube shows YouTube, so the TV talks to YouTube as the ordinary app does, under the account you sign in with and Google\'s own privacy policy. This service is not part of that and sees none of it.</li>' +
   '<li><strong>YouTube, for titles in the review queue.</strong> So that a reviewer can see what a report is about, this service can ask YouTube\'s public data service for the title of a reported channel or video. It does so only when the operator has set it up with a YouTube key. The request holds the channel or video ID and nothing about the family that reported it; the title is kept for up to 30 days.</li>' +
-  '<li><strong>The app GuardianTube is built on</strong> (' + UPSTREAM + ') has features of its own that are separate from GuardianTube, some of which ask other servers about the video being played, and it checks for its own updates. They can be switched off in that app\'s settings on the TV. This service receives nothing from them.</li>' +
+  '<li><strong>The app GuardianTube is a fork of</strong> (' + UPSTREAM + ') has features of its own that are separate from GuardianTube, some of which ask other servers about the video being played. They can be switched off in TizenTube Settings on the TV, behind the same PIN. This service receives nothing from them.</li>' +
   '<li><strong>GitHub, for a reviewer\'s picture.</strong> While a reviewer is signed in, each page they open loads their GitHub profile picture from avatars.githubusercontent.com, so GitHub sees their network address. Visitors who are not signed in load nothing from GitHub.</li>' +
   '<li>These web pages carry no advertising and no analytics (the counts above come from the app on the TV), and load nothing from other sites for visitors who are not signed in.</li></ul>' +
   '<h2 id="choices">Your choices</h2><ul><li>Leave sharing off: the app works fully without it, and only the list check and the anonymous count are sent.</li>' +
