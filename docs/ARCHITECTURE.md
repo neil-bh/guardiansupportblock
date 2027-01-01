@@ -6,7 +6,7 @@
 
 GuardianTube has two halves that talk over HTTPS only when a parent allows it.
 
-- **The TV app**: ES5 JavaScript (`core/`, `clients/tizen/`) bundled in front of a pinned copy of TizenTube. It
+- **The TV app**: ES5 JavaScript (`core/`, `clients/tizen/`) bundled in front of TizenTube, of which GuardianTube is a fork. It
   filters YouTube's own TV responses on the device. It works fully offline and without the service.
 - **The service, GuardianSupportBlock** (`src/`): a Cloudflare Worker with two D1 (SQLite) databases. It takes
   opt-in reports, lets reviewers review them, publishes the reviewed list, stores encrypted backups and serves the

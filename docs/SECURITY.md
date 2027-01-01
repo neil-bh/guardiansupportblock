@@ -19,7 +19,7 @@ Family Link on.
 | What leaves the TV | The list check and the version check (no ID in either), and an anonymous count at most once a day, starting the day after the app is first open on a parent's profile and until a parent switches it off (the About screen says so): app version, TV software version, and whether it is the first count ever, this week or this month; no ID. From app version 1.2.0 the same switch also sends, once a month, which features are on (yes/no) and a rough number of blocks; a TV that started before sends that only after a parent switches it off and on. If a parent switches sharing on, channel or video IDs and a category (never names, titles, words, profiles or watch history) go to the service under a random install ID (the service stores only its hash). Backup is separate and off by default; the service stores only ciphertext. |
 | Backup | Encrypted on the TV with a key derived from a restore code that is never sent. See [API.md](API.md#backup-format). |
 | Channel names on screen | Written as text, never as HTML. |
-| Third-party code | TizenTube is pinned by checksum. It makes its own requests (SponsorBlock, DeArrow, update checks); see its documentation. |
+| Third-party code | GuardianTube is a fork of TizenTube and builds it from source; the Android TV version is a TizenTube Cobalt release pinned by checksum. TizenTube makes its own requests (SponsorBlock, DeArrow); see its documentation. |
 | Google account | No sign-in handling, no parental-control APIs touched. |
 
 Terms of service: unofficial clients and altering player responses are outside YouTube's terms of service. You
