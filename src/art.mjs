@@ -41,10 +41,10 @@ export const flow = () => '<ol class="flow" aria-label="From one parent\'s block
 export const promises = () => '<div class="panel tint"><h2>Your privacy</h2><ul class="promises">' +
   [['No accounts for families, no names', 'The app makes a random install code for itself. The service keeps only a one-way hash of it, and only once you share something.'],
     ['Never a watch history', 'What your child watches is not sent to us. When you share a block, the channel or video ID, a category and the app version are sent with the install code.'],
-    ['Your words stay on your TV', 'A blocked word is never sent. Sharing is off until you switch it on, and you can switch it off again at any time.']]
+    ['Your words stay on your device', 'A blocked word is never sent. Sharing is off until you switch it on, and you can switch it off again at any time.']]
     .map(([t, p]) => '<li>' + svg('tick', '0 0 24 24', '<circle class="f-keep" cx="12" cy="12" r="11"/><path class="s-on" d="M7 12.5l3.2 3.2L17 9" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>') +
       '<span><strong>' + t + '</strong><span class="why">' + p + '</span></span></li>').join('') +
-  '</ul><p class="note"><a href="/privacy">Read exactly what leaves the TV, and when</a></p></div>';
+  '</ul><p class="note"><a href="/privacy">Read exactly what leaves the device, and when</a></p></div>';
 
 // What one entry on the shared list looks like.
 export const listCard = (category) => '<figure class="mock" aria-label="Example of an entry on the shared list"><div class="entry">' +
