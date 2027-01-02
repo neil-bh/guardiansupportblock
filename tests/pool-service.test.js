@@ -289,7 +289,7 @@ test('public pages carry strict headers, no external assets; browse and dump are
     assert.equal(res.status, 200, path);
     assert.match(res.headers.get('content-security-policy'), /default-src 'none'; script-src 'self'/);
     assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
-    assert.doesNotMatch(body, /<(iframe|video)\b|<img\b|(src|href)="(https?:)?\/\/(?!pool\.test\/|guardiantube\.onedev-uk\.workers\.dev\/|github\.com\/neil-bh\/guardiansupportblock|creativecommons\.org\/|report\.iwf\.org\.uk\/|www\.ceop\.police\.uk\/)|<script>| style=/);
+    assert.doesNotMatch(body, /<(iframe|video)\b|<img\b(?![^>]* src="\/assets\/i\/)|(src|href)="(https?:)?\/\/(?!pool\.test\/|guardiantube\.onedev-uk\.workers\.dev\/|github\.com\/neil-bh\/guardiansupportblock|creativecommons\.org\/|report\.iwf\.org\.uk\/|www\.ceop\.police\.uk\/)|<script>| style=/);
     assert.doesNotMatch(body, /sponsorblock/i);
     assert.doesNotMatch(body, /href="\/browse"/);
   }
@@ -982,7 +982,7 @@ test('every page has a Sign in in the header and the plain-language pages are th
   for (const path of PAGES) assert.match(await (await call(e, 'GET', path)).text(), /id="signin"[^>]*>[^<]*[Ss]ign in<\/a>/, path);
   assert.match(await (await call(e, 'GET', '/faq')).text(), /<details><summary>Do I need an account\?/);
   const how = await (await call(e, 'GET', '/how-it-works')).text();
-  assert.match(how, /class="flow"/); assert.doesNotMatch(how, /tvbox|tv-frame|<img/);
+  assert.match(how, /class="flow"/); assert.doesNotMatch(how, /tvbox|tv-frame|<img(?![^>]* src="\/assets\/i\/)/);
   // The app's pages live on the GuardianTube site, not here.
   for (const path of ['/parents', '/start', '/install', '/using', '/reset']) assert.equal((await call(e, 'GET', path)).status, 404, path);
   assert.equal((await call(e, 'GET', '/assets/tv-frame.png')).status, 404);

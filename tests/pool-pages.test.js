@@ -77,7 +77,7 @@ for (const [label, vars] of [['empty', {}], ['set', SET], ['disputes open', { ..
       let last = 1;
       for (const m of body.matchAll(/<h([1-6])[\s>]/g)) { const n = Number(m[1]); assert.ok(n <= last + 1, path + ' heading h' + n + ' after h' + last); last = n; }
       // Assets come from this site only; links go to routed paths, mailto, or the short list above.
-      for (const src of attrs(body, 'src')) assert.match(src, /^\/assets\/[a-z.-]+$/, path + ' src ' + src);
+      for (const src of attrs(body, 'src')) assert.match(src, /^\/assets\/(i\/)?[a-z.-]+$/, path + ' src ' + src);
       for (const href of attrs(body, 'href')) {
         if (href.startsWith('#')) { assert.ok(body.includes(' id="' + href.slice(1) + '"'), path + ' anchor ' + href); continue; }
         if (href === ORIGIN + path) continue;
@@ -116,7 +116,10 @@ test('the footer is short: the tagline, one row of links with the GitHub mark, t
     for (const name of ['Privacy', 'Security', 'Guidelines', 'Transparency', 'Stats', 'Status', 'API', 'Contact']) assert.ok(foot.includes('>' + name + '</a>'), path + ' ' + name);
     assert.match(foot, /Version \d+\.\d+\.\d+/, path + ' footer shows the service version');
     assert.ok(foot.includes('Not affiliated with YouTube or Google.'), path);
-    assert.ok(foot.replace(/<[^>]+>/g, '').length < 400, path + ' footer is short');
+    const credit = (foot.match(/<p class="foot-small foot-credit">[\s\S]*?<\/p>/) || [''])[0];
+    assert.match(credit, /trademark of Google LLC.*GitHub, OpenAPI and Creative Commons logos.*Phosphor<\/a> \(MIT licence\)\. Photographs made with Google Gemini/, path + ' credits the logos and pictures');
+    assert.ok(credit.replace(/<[^>]+>/g, '').length < 260, path + ' credit is short');
+    assert.ok(foot.replace(credit, '').replace(/<[^>]+>/g, '').length < 400, path + ' footer is short');
   }
 });
 
@@ -306,7 +309,7 @@ test('accessibility in the stylesheet: borders reach 3:1 in both themes, nothing
   const themes = [...css.matchAll(/--bg: (#[0-9a-f]{6}); --surface: (#[0-9a-f]{6}); --raised: (#[0-9a-f]{6});\s*--text: #[0-9a-f]{6}; --muted: #[0-9a-f]{6}; --border: #[0-9a-f]{6}; --edge: (#[0-9a-f]{6});/g)];
   assert.equal(themes.length, 2, 'light and dark');
   for (const [, bg, surface, raised, edge] of themes) for (const under of [bg, surface, raised]) assert.ok(ratio(edge, under) >= 3, edge + ' on ' + under + ' is ' + ratio(edge, under).toFixed(2));
-  for (const rule of [/(^|\n)input, select, textarea \{[^}]*border: 1px solid var\(--edge\)/, /(^|\n)\.card \{[^}]*border: 1px solid var\(--edge\)/, /(^|\n)\.panel \{[^}]*border: 1px solid var\(--edge\)/]) assert.match(css, rule);
+  for (const rule of [/(^|\n)input, select, textarea \{[^}]*border: 1px solid var\(--edge\)/, /\.btn\.ghost \{[^}]*var\(--accent\)/]) assert.match(css, rule);
   const own = css.replace(/\/\* SPONSOR-PAGE START \*\/[\s\S]*?\/\* SPONSOR-PAGE END \*\//, '');
   const sp = css.match(/\/\* SPONSOR-PAGE START \*\/[\s\S]*?\/\* SPONSOR-PAGE END \*\//)[0];
   assert.match(sp, /@media \(prefers-reduced-motion: reduce\)[^\n]*animation: none/, 'the sponsor page animation stops for reduced motion');
@@ -334,8 +337,21 @@ test('the stylesheet carries the shared One Development base, marked, with only 
   assert.match(css, /--accent: #5b3fd1/);
 });
 
+test('the photographs are served by the service itself, with the licence of the icons, and every one a page shows exists', async () => {
+  const e = env(), { PUBLIC_PATHS } = await pagesModule(), { PICTURES } = await import('../src/pictures.mjs'), used = new Set();
+  for (const p of PUBLIC_PATHS) for (const m of (await (await get(e, p)).text()).matchAll(/<img\b[^>]* src="([^"]+)"[^>]*>/g)) { assert.match(m[1], /^\/assets\/i\/[a-z]+\.webp$/, p); assert.match(m[0], / alt=""/, p); used.add(m[1]); }
+  assert.equal(used.size, PICTURES.length);
+  for (const src of used) {
+    const res = await get(e, src), bytes = Buffer.from(await res.arrayBuffer());
+    assert.equal(res.status, 200, src); assert.equal(res.headers.get('content-type'), 'image/webp', src);
+    assert.equal(bytes.toString('latin1', 0, 4) + bytes.toString('latin1', 8, 12), 'RIFFWEBP', src);
+  }
+  for (const bad of ['nothing', 'constructor', 'toString']) assert.equal((await get(e, '/assets/i/' + bad + '.webp')).status, 404, bad);
+  assert.match(await (await get(e, '/assets/i/LICENSE.txt')).text(), /MIT License[\s\S]*Phosphor Icons/);
+});
+
 test('the base is byte-identical to the one in the GuardianTube repository (skipped when that checkout is not next to this one)', async (t) => {
-  const other = require('node:path').join(__dirname, '..', '..', 'guardiantube', 'site', 'src', 'style.css');
+  const other = require('node:path').join(process.env.GT_APP_DIR || __dirname + '/../../guardiantube', 'site', 'src', 'style.css');
   if (!fs.existsSync(other)) return t.skip('no ../guardiantube checkout');
   const css = await (await get(env(), '/assets/style.css')).text();
   const mine = css.match(BASE_RE), theirs = fs.readFileSync(other, 'utf8').match(BASE_RE);
@@ -388,7 +404,7 @@ test('the README: its local images exist and its SVGs are self-contained, titled
   assert.ok(svgs.length >= 5);
   for (const f of svgs) {
     const svg = fs.readFileSync(root + 'docs/images/' + f, 'utf8');
-    assert.doesNotMatch(svg, /<script|\son[a-z]+=|<foreignObject|<image|@import/i, f);
+    assert.doesNotMatch(svg, /<script|\son[a-z]+=|<foreignObject|<image(?![^>]* href="data:image\/webp;base64,)|@import/i, f);
     assert.doesNotMatch(svg.replace('xmlns="http://www.w3.org/2000/svg"', ''), /https?:\/\//, f + ' references nothing outside itself');
     assert.match(svg, /<title id="t">[^<]+<\/title><desc id="d">[^<]{20,}<\/desc>/, f + ' has a title and a description');
     assert.ok(Buffer.byteLength(svg) < 150000, f + ' stays small');

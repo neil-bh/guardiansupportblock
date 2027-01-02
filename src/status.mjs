@@ -195,7 +195,7 @@ export const STATUS_STYLE = String.raw`
 .legend { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; margin: .6rem 0 1rem; padding: 0; list-style: none; color: var(--muted); font-size: .9rem; }
 .legend li { display: inline-flex; align-items: center; gap: .4rem; }
 .cell { display: inline-block; width: .8rem; height: .8rem; border-radius: 2px; background: var(--raised); }
-.st-up { background: var(--keep); } .st-degraded { background: var(--warn); } .st-down { background: var(--block-solid); } .st-maintenance { background: var(--accent); } .st-nodata { background: var(--raised); outline: 1px solid var(--border); outline-offset: -1px; }
+.st-up { background: var(--keep); } .st-degraded { background: var(--warn); } .st-down { background: var(--block-solid); } .st-maintenance { background: var(--accent); } .st-nodata { background: var(--border); outline: 1px solid var(--border); outline-offset: -1px; }
 .component { margin: 1rem 0; padding: .9rem 1rem; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); }
 .c-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem 1rem; }
 .c-head h3 { margin: 0; flex: 1 1 auto; }

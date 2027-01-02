@@ -7,10 +7,11 @@
 import { cachedList } from './list.mjs';
 import { CATEGORIES, CATEGORY_NAMES, CORS, adminBudgets, budgets, fallbackOn, json, plural, sourceOf } from './common.mjs';
 import { REASONS, VERSION_INFO, cachedTransparency, openapi } from './public.mjs';
+import { pic, picture, PICTURE_LICENCE } from './pictures.mjs';
 import { STYLE, DISPUTE_JS, SITE_JS, CONTINUE_JS } from './assets.mjs';
 import { MODERATE_JS, MODERATE_STYLE, moderateMain } from './moderate.mjs';
 import { CHANNEL_EVIDENCE, CHANNEL_NOTE_MIN, MOD_LIMITS } from './admin.mjs';
-import { mark, githubMark, blocks, flow, promises, listCard } from './art.mjs';
+import { mark, githubMark, desk, openRow, flow, promises, listCard } from './art.mjs';
 import { cachedExtras, rounded, YEAR_WEEKS, MIN_DECIDERS } from './stats.mjs';
 import { LIMITS as REPORT_LIMITS, MAX_REPORT_BYTES, MAX_DISPUTE_BYTES } from './report.mjs';
 import { BACKUP_LIMITS } from './backup.mjs';
@@ -103,7 +104,7 @@ function shell(c, title, main, { script, cache, kind, here, heading = true, fram
     '<meta property="og:title" content="' + esc(head || title) + '"><meta property="og:description" content="' + esc(desc || '') + '">' +
     '<meta property="og:type" content="website"><meta property="og:site_name" content="GuardianSupportBlock">' +
     (url ? '<meta property="og:url" content="' + esc(url) + '">' : '') +
-    '<meta name="theme-color" content="#f7f5fd" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#100e18" media="(prefers-color-scheme: dark)">' +
+    '<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#101216" media="(prefers-color-scheme: dark)">' +
     '<link rel="icon" href="/favicon.svg" type="image/svg+xml">';
   const flinks = [['/privacy', 'Privacy'], ['/security', 'Security'], ['/guidelines', 'Guidelines'], ['/transparency', 'Transparency'], ['/stats', 'Stats'], ['/status', 'Status'], ['/api-docs', 'API']]
     .map(([h, n]) => '<a href="' + h + '">' + n + '</a>');
@@ -113,7 +114,8 @@ function shell(c, title, main, { script, cache, kind, here, heading = true, fram
   const foot = '<p class="foot-tag">GuardianSupportBlock is a community-driven block-list service that apps can use.</p>' +
     '<nav class="foot-links" aria-label="Footer">' + flinks.join('<span aria-hidden="true"> · </span>') + '</nav>' +
     '<p class="foot-small">&copy; ' + esc(operatorOf(env)) + '' + (serviceVersion ? ' · Version ' + esc(serviceVersion) : '') +
-    ' · Last updated ' + UPDATED + ' · Not affiliated with YouTube or Google.</p>';
+    ' · Last updated ' + UPDATED + ' · Not affiliated with YouTube or Google.</p>' +
+    '<p class="foot-small foot-credit">YouTube is a trademark of Google LLC. The GitHub, OpenAPI and Creative Commons logos belong to their owners and only show what the service uses. Icons: <a href="/assets/i/LICENSE.txt">Phosphor</a> (MIT licence). Photographs made with Google Gemini.</p>';
   return text('<!doctype html><html lang="en-GB"><head><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width, initial-scale=1">' +
     '<title>' + esc(full) + '</title>' + meta + '<link rel="stylesheet" href="/assets/style.css">' +
@@ -149,20 +151,19 @@ async function home(c) {
   const n = await counts(c);
   return shell(c, 'GuardianSupportBlock', '<div class="hero"><div class="hero-text"><h1>A shared block list for YouTube apps, built by the community</h1>' +
   '<p class="lead">GuardianSupportBlock is a free, community-driven service: parents report channels and videos that are not right for young children, volunteer reviewers check each report against public guidelines, and any app can use the resulting list.</p>' +
-  '<p><a class="btn" href="/how-it-works">How it works</a><a class="btn ghost" href="/api-docs">For developers</a><a class="btn ghost" href="/apply">Become a reviewer</a></p></div>' + blocks() + '</div>' +
+  '<p><a class="btn" href="/how-it-works">How it works</a><a class="btn ghost" href="/api-docs">For developers</a><a class="btn ghost" href="/apply">Become a reviewer</a></p></div>' + desk() + '</div>' + openRow() +
   '<h2>The short answers</h2>' +
-  '<div class="grid"><div class="card"><h3>What is it?</h3><p>A small web service and an open list of YouTube channel and video IDs, each with a category. Apps download the list and hide what is on it, if their user wants that.</p></div>' +
-  '<div class="card"><h3>Who decides?</h3><p>A person. Reports only join a queue. Nothing is listed until a volunteer reviewer has checked it against the <a href="/guidelines">guidelines</a>, and the <a href="/transparency">transparency page</a> shows what they did.</p></div>' +
-  '<div class="card"><h3>What does it cost?</h3><p>Nothing. No charge, no adverts, no tracking, and no account for families. The list is open data under CC BY-SA 4.0.</p></div>' +
-  '<div class="card"><h3>Which apps use it?</h3><p>GuardianTube today. The <a href="/api-docs">API</a> is open, so any other app can use the list.</p></div></div>' +
+  '<div class="grid"><div class="card">' + pic('list') + '<h3>What is it?</h3><p>A small web service and an open list of YouTube channel and video IDs, each with a category. Apps download the list and hide what is on it, if their user wants that.</p></div>' +
+  '<div class="card">' + pic('reviewer') + '<h3>Who decides?</h3><p>A person. Reports only join a queue. Nothing is listed until a volunteer reviewer has checked it against the <a href="/guidelines">guidelines</a>, and the <a href="/transparency">transparency page</a> shows what they did.</p></div>' +
+  '<div class="card">' + pic('free') + '<h3>What does it cost?</h3><p>Nothing. No charge, no adverts, no tracking, and no account for families. The list is open data under CC BY-SA 4.0.</p></div>' +
+  '<div class="card">' + pic('puzzle') + '<h3>Which apps use it?</h3><p>GuardianTube today. The <a href="/api-docs">API</a> is open, so any other app can use the list.</p></div></div>' +
   '<h2>How a block gets onto the list</h2><p>A parent blocks a channel in an app and, only if they choose, shares that block. A reviewer checks it. If it fits a category it joins the list, and apps that use the list hide it. <a href="/how-it-works">The four steps in pictures</a>.</p>' +
   '<h2>A growing community</h2><p class="early">The list grows with the families who share and the reviewers who check. ' + sizeLine(n) + ' ' +
   'Your input helps everyone get the most from it: <a href="/apply">become a reviewer</a>, build an app on the <a href="/api-docs">API</a>, or tell us what would help. <a href="/transparency">See what the reviewers have done</a>.</p>' +
-  '<h2>What next</h2><ul><li><a href="/guidelines">Guidelines</a>: what can be listed, and what cannot.</li>' +
-  '<li><a href="/apply">Become a reviewer</a>, or read the <a href="/moderators/handbook">reviewer handbook</a> first.</li>' +
-  '<li><a href="/api-docs">For developers</a>: the open API, the <a href="/data">list as open data</a> and how to help.</li>' +
-  '<li><a href="/about">About</a>: why this exists and who runs it.</li>' +
-  '</ul>',
+  '<h2>What next</h2><div class="grid">' + [['/guidelines', 'rules', 'Guidelines', 'What can be listed, and what cannot.'], ['/apply', 'share', 'Become a reviewer', 'Help to check what parents report.'],
+    ['/api-docs', 'code', 'For developers', 'The open API, the list as open data, and how to help.'], ['/about', 'heart', 'About', 'Why this exists and who runs it.']]
+    .map(([h, i, t, d]) => '<a class="card" href="' + h + '">' + pic(i) + '<h3>' + t + '</h3><p>' + d + '</p></a>').join('') + '</div>' +
+  '<p class="note">Thinking of reviewing? Read the <a href="/moderators/handbook">reviewer handbook</a> first. To use the list in something of your own, take the <a href="/data">open data</a>.</p>',
   { here: '/', heading: false, head: 'A community-driven block list for YouTube apps',
     desc: 'GuardianSupportBlock is a free, community-driven service: a shared list of YouTube channels and videos that volunteer reviewers have checked, which apps such as GuardianTube can use.' });
 }
@@ -1028,6 +1029,9 @@ async function dump(env, now) {
 }
 
 export async function page(env, path, now, origin, ctx, request) {
+  const art = path.match(/^\/assets\/i\/([a-z]+)\.webp$/), bytes = art && picture(art[1]);
+  if (bytes) return new Response(bytes, { headers: { 'content-type': 'image/webp', 'cache-control': 'public, max-age=86400' } });
+  if (path === '/assets/i/LICENSE.txt') return text(PICTURE_LICENCE, 'text/plain', 'public, max-age=86400');
   if (path === '/assets/style.css') return text(STYLE + MODERATE_STYLE + ACCOUNTS_STYLE + NOTES_STYLE + DOCS_STYLE + STATUS_STYLE + USAGE_STYLE, 'text/css', 'no-cache');
   if (path === '/assets/site.js') return text(SITE_JS, 'text/javascript');
   if (path === '/assets/accounts.js') return text(ACCOUNTS_JS, 'text/javascript', 'no-cache');

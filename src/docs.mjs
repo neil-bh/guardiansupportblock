@@ -233,7 +233,7 @@ export const DOCS_STYLE = String.raw`
 .audience li { margin: 0; padding: .85rem 1rem; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); font-size: .95rem; line-height: 1.5; }
 .audience strong { display: block; margin-bottom: .15rem; font-size: 1rem; }
 /* contents */
-.docs-nav ~ .toc { padding: .9rem 1.2rem; border-color: var(--border); background: var(--accent-tint); }
+.docs-nav ~ .toc { padding: .9rem 1.2rem; border-color: var(--border); background: var(--raised); }
 .docs-nav ~ .toc h2 { margin: 0 0 .4rem; font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .docs-nav ~ .toc ol { columns: 2; column-gap: 2rem; }
 .docs-nav ~ .toc li::marker { color: var(--muted); }
@@ -261,7 +261,7 @@ export const DOCS_STYLE = String.raw`
 .docs-nav ~ .scroll { margin: .8rem 0; border: 1px solid var(--border); border-radius: var(--radius); overflow-x: auto; background: var(--surface); }
 .docs-nav ~ .scroll:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .docs-nav ~ .endpoint .scroll { margin: .5rem 0; border: 1px solid var(--border); border-radius: var(--radius); overflow-x: auto; }
-table.data tbody tr:nth-child(even) { background: color-mix(in srgb, var(--accent) 4%, var(--surface)); }
+table.data tbody tr:nth-child(even) { background: color-mix(in srgb, var(--raised) 55%, var(--surface)); }
 table.data tbody tr:hover { background: var(--accent-tint); }
 table.data tbody th, table.data tbody td { border-top: 1px solid var(--border); vertical-align: top; text-align: left; }
 table.data td.n, table.data th.n { text-align: right; }

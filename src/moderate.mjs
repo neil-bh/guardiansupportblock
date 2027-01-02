@@ -95,7 +95,7 @@ export const MODERATE_STYLE = String.raw`
 body.mod { padding-bottom: 7rem; }
 .mod .ico { width: 1.1rem; height: 1.1rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .mod button, .mod select, .mod input:not([type=checkbox]), .mod textarea { font: inherit; font-size: .95rem; }
-.mod button:not(.nav-open) { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 2.75rem; margin: 0; padding: 0 1rem; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font-weight: 600; cursor: pointer; white-space: nowrap; }
+.mod button:not(.nav-open) { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 2.75rem; margin: 0; padding: 0 1rem; border: 1px solid var(--edge); border-radius: 10px; background: var(--surface); color: var(--ink); font-weight: 600; cursor: pointer; white-space: nowrap; }
 .mod button:hover:not(:disabled) { background: var(--raised); }
 .mod button:disabled { opacity: .45; cursor: default; }
 .mod button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
@@ -105,7 +105,7 @@ body.mod { padding-bottom: 7rem; }
 .mod button.keep { color: var(--keep); border-color: color-mix(in srgb, var(--keep) 55%, var(--line)); }
 .mod button.soft { background: none; color: var(--muted); }
 .mod button.wide { width: 100%; }
-.mod input:not([type=checkbox]), .mod select, .mod textarea { min-height: 2.75rem; width: 100%; padding: 0 .75rem; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); }
+.mod input:not([type=checkbox]), .mod select, .mod textarea { min-height: 2.75rem; width: 100%; padding: 0 .75rem; border: 1px solid var(--edge); border-radius: 10px; background: var(--surface); color: var(--ink); }
 .mod textarea { padding: .6rem .75rem; min-height: 8rem; }
 .mod [aria-invalid="true"] { border-color: var(--block); outline: 2px solid var(--block); }
 
@@ -165,7 +165,7 @@ body.mod { padding-bottom: 7rem; }
 .mod .kind-ico.k-channel, .mod .legend .k-channel { --k: #6b3fc4; }
 @media (prefers-color-scheme: dark) { .mod .kind-ico.k-video, .mod .legend .k-video { --k: #ff8a7a; } .mod .kind-ico.k-channel, .mod .legend .k-channel { --k: #c3a6ff; } }
 .mod .keybox { position: relative; }
-.mod .keybox summary { list-style: none; display: inline-flex; align-items: center; gap: .4rem; min-height: 2.5rem; padding: 0 .8rem; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font-size: .95rem; font-weight: 600; cursor: pointer; }
+.mod .keybox summary { list-style: none; display: inline-flex; align-items: center; gap: .4rem; min-height: 2.5rem; padding: 0 .8rem; border: 1px solid var(--edge); border-radius: 10px; background: var(--surface); color: var(--ink); font-size: .95rem; font-weight: 600; cursor: pointer; }
 .mod .keybox summary::-webkit-details-marker { display: none; }
 .mod .keybox[open] summary { background: var(--raised); }
 .mod .keybox .legend { position: absolute; right: 0; top: calc(100% + .35rem); z-index: 15; display: grid; gap: .45rem; width: max-content; max-width: 80vw; padding: .7rem .9rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: var(--shadow); font-size: .85rem; color: var(--ink); }
@@ -293,7 +293,7 @@ body.mod { padding-bottom: 7rem; }
 .mod .notestrip p { flex: 1; min-width: 0; margin: 0; font-size: .93rem; overflow-wrap: anywhere; }
 .mod .notestrip a { white-space: nowrap; font-weight: 600; }
 .mod .notestrip button { min-height: 2.75rem; width: 2.75rem; padding: 0; flex: none; border: 0; background: none; }
-.mod .btnlink { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.5rem; padding: 0 .8rem; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font-size: .95rem; font-weight: 600; text-decoration: none; }
+.mod .btnlink { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.5rem; padding: 0 .8rem; border: 1px solid var(--edge); border-radius: 10px; background: var(--surface); color: var(--ink); font-size: .95rem; font-weight: 600; text-decoration: none; }
 .mod .btnlink:hover { background: var(--raised); }
 .mod .welcome { width: 100%; max-width: none; margin: .5rem 0 1rem; border-color: var(--accent); }
 .mod .welcome p { max-width: none; }

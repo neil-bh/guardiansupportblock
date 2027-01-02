@@ -90,6 +90,7 @@ proposals use the [issue forms](https://github.com/neil-bh/guardiansupportblock/
 ## Licence
 
 Code: **AGPL-3.0-only** (see [LICENSE](LICENSE)). The published list: CC BY-SA 4.0, so credit GuardianSupportBlock and share adaptations alike.
+The icons on the website and in this page are [Phosphor Icons](https://github.com/phosphor-icons/core), [MIT licence](docs/images/PICTURES-LICENSE.txt); the photographs were made with Google Gemini. Logos drawn from Simple Icons (CC0) belong to their owners.
 Not affiliated with YouTube or Google.
 
 © One Development · [Sponsor the project](https://guardiansupportblock.onedev-uk.workers.dev/sponsor)

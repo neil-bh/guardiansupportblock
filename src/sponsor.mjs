@@ -4,6 +4,7 @@
 // address set, the page says plainly that there is nothing to give yet and where help is useful.
 import { mark } from './mark.mjs';
 import { PAGE_MARK } from './art.mjs';
+import { pic } from './pictures.mjs';
 
 // The address when it is a plain https one (no credentials in it, no spaces), else ''. Used for EXTERNAL_STATUS_URL too.
 export function httpsUrl(value) {
@@ -23,22 +24,14 @@ const heartPath = (cx, cy, k) => {
   return 'M' + f(0, 4) + 'C' + f(-6, -1) + ' ' + f(-6, -6) + ' ' + f(-3, -6) + 'C' + f(-1.5, -6) + ' ' + f(0, -4.5) + ' ' + f(0, -4.5) +
     'C' + f(0, -4.5) + ' ' + f(1.5, -6) + ' ' + f(3, -6) + 'C' + f(6, -6) + ' ' + f(6, -1) + ' ' + f(0, 4) + 'Z';
 };
-const ICON = (d) => '<span class="sp-ico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + d + '</svg></span>';
-const ICONS = {
-  cloud: '<path d="M7 18a4 4 0 0 1-.6-7.95A6 6 0 0 1 18 9.5 4.3 4.3 0 0 1 17.5 18z"/>',
-  people: '<circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M16 5.3a3 3 0 0 1 0 5.4M17.5 14a5.5 5.5 0 0 1 3 5"/>',
-  code: '<path d="M8.5 7L3.5 12l5 5M15.5 7l5 5-5 5M13.5 5l-3 14"/>',
-  tick: '<path d="M4 12.5l5 5L20 6.5"/>',
-  chat: '<path d="M4 5h16v11H9l-5 4z"/>',
-  share: '<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/>',
-};
+const ICONS = { cloud: 'cloud', people: 'reviewer', code: 'code', tick: 'share', chat: 'chat', share: 'megaphone' };
 // Decorative picture: our mark with a heart at its corner, and small hearts rising. Moves only for visitors who have not asked for less motion.
 const art = () => '<svg class="sp-art" viewBox="0 0 240 240" aria-hidden="true" focusable="false">' +
   '<circle class="sp-ring" cx="120" cy="124" r="108"/>' +
   '<g class="sp-bob"><g transform="translate(36 36) scale(.382)">' + mark(PAGE_MARK) + '</g>' +
   '<path class="sp-hold" d="' + heartPath(184, 176, 5) + '"/></g>' +
   '<g class="sp-hearts">' + [[48, 190, .8], [190, 200, 1], [30, 120, .6], [205, 130, .7], [150, 215, .6]].map(([x, y, k]) => '<path class="sp-float" d="' + heartPath(x, y, k) + '"/>').join('') + '</g></svg>';
-const card = (icon, title, text, href) => (href ? '<a class="sp-card" href="' + href + '">' : '<div class="sp-card">') + ICON(ICONS[icon]) + '<h3>' + title + '</h3><p>' + text + '</p>' + (href ? '</a>' : '</div>');
+const card = (icon, title, text, href) => (href ? '<a class="sp-card" href="' + href + '">' : '<div class="sp-card">') + pic(ICONS[icon], 'sp-ico') + '<h3>' + title + '</h3><p>' + text + '</p>' + (href ? '</a>' : '</div>');
 
 const HEART_SVG = '<svg class="sp-heart" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 14.5C-4 7 2.5-.5 8 4.2 13.5-.5 20 7 8 14.5z"/></svg>';
 const STAR_SVG = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 1l2.1 4.4 4.9.7-3.5 3.4.8 4.8L8 12l-4.3 2.3.8-4.8L1 6.1l4.9-.7z"/></svg>';
