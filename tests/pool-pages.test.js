@@ -419,14 +419,13 @@ test('the logo is one drawing: every picture and page that shows it matches src/
   const image = (f) => fs.readFileSync(__dirname + '/../docs/images/' + f + '.svg', 'utf8');
   const name = (c) => word(0, 0, 100, c.first, c.second).match(/<path .*<\/g>$/)[0];
   const still = (s) => s.replace(/class="n" style="--d:[.\d]+s" /g, '');
-  for (const [f, c, n] of [['logo', M.ON_LIGHT, LIGHT], ['logo-dark', M.ON_DARK, DARK], ['banner', M.ON_LIGHT, LIGHT], ['banner-dark', M.ON_DARK, DARK], ['social-preview', M.ON_DARK, { ...DARK, first: '#ffffff' }]]) {
+  for (const [f, c, n] of [['logo', M.ON_LIGHT, LIGHT], ['logo-dark', M.ON_DARK, DARK], ['banner', M.ON_LIGHT, LIGHT], ['banner-dark', M.ON_DARK, DARK], ['social-preview', M.ON_LIGHT, LIGHT]]) {
     const svg = image(f);
     assert.ok(still(svg).includes(M.mark(c)), f + '.svg shows an old logo: run tools/make-art');
     assert.ok(svg.includes(name(n)), f + '.svg shows an old name: run tools/make-art');
   }
   assert.doesNotMatch(M.mark(M.ON_DARK) + M.small(M.ON_DARK) + name(DARK), /undefined|NaN/);
   const social = image('social-preview');
-  assert.ok(social.includes(M.small(M.ON_DARK)), 'social-preview.svg shows an old small logo: run tools/make-art');
   assert.ok(fs.readFileSync(__dirname + '/../docs/images/social-preview.png').includes(require('node:crypto').createHash('sha256').update(social).digest('hex')),
     'social-preview.png was not drawn from social-preview.svg: run tools/make-art');
   assert.ok((await (await get(env(), '/favicon.svg')).text()).includes(M.small(M.ON_LIGHT)));

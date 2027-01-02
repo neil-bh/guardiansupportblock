@@ -11,6 +11,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Dates are Europe/London
 ### Changed
 - A calmer, neutral look for the website and the README pictures, with violet kept for buttons, links and the logo; photographs and coloured icons
   (Phosphor Icons, MIT) in place of the line drawings, served by the service itself; GitHub, OpenAPI and Creative Commons logos, credited in the footer.
+- The social preview picture is redrawn in the same look.
 - New logo: a violet hexagon holding three linked rings and a tick. The website, the browser-tab icon, the README banner and the social
   preview all draw it from `src/mark.mjs`; `tools/make-art` redraws the pictures.
 - The review queue shows more of each title, on up to two lines (three on a phone): Watch, Block, Don't block and Skip are icons
