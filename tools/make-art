@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Redraws every picture that shows the GuardianSupportBlock logo, from src/mark.mjs and tools/wordmark.mjs:
 //   docs/images/logo.svg, logo-dark.svg (mark, name and tagline); the README banners and how-it-works
-//   pictures; the parts between <!--mark--> and <!--/mark--> in the social preview, and its PNG.
+//   pictures; the social preview and its PNG.
 // The website draws its own from src/mark.mjs. Usage: tools/make-art. Needs rsvg-convert and Pillow.
 'use strict';
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
@@ -19,13 +19,6 @@ const hues = (names) => names.map((n) => '<linearGradient id="h-' + n + '" x1="0
 const blob = (x, y, r, colour, c) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="url(#b-' + colour + ')" opacity="' + c.glow + '"/>';
 const BLOBS = [['a', '#7dd3fc'], ['b', '#fda4c4'], ['c', '#fde047']].map(([n, v]) => '<radialGradient id="b-' + n + '"><stop offset="0" stop-color="' + v + '"/><stop offset="1" stop-color="' + v + '" stop-opacity="0"/></radialGradient>').join('');
 const say = (x, y, size, colour, words, more) => '<text x="' + x + '" y="' + y + '"' + FONT + ' font-size="' + size + '" fill="' + colour + '"' + (more || '') + '>' + words + '</text>';
-
-function between(file, parts) { // each part replaces the next <!--mark-->...<!--/mark-->
-  let n = 0;
-  const text = fs.readFileSync(at(file), 'utf8').replace(/<!--mark-->[\s\S]*?<!--\/mark-->/g, () => '<!--mark-->' + parts[n++] + '<!--/mark-->');
-  if (n !== parts.length) throw new Error(file + ': expected ' + parts.length + ' marked parts, found ' + n);
-  return text;
-}
 
 async function main() {
   const { BOX, ON_LIGHT, ON_DARK, mark, small } = await import('../src/mark.mjs');
@@ -58,13 +51,33 @@ async function main() {
   };
   const PULSE = ['0s', '.4s', '.8s'].map((d) => 'class="n" style="--d:' + d + '" ');
 
-  // The social preview, first: if a tool is missing, nothing has been written yet. Its foot (with the maker's picture) is not
-  // in the SVG: it is kept from the PNG already there. The PNG carries the SVG's hash, so a test can tell when it is out of date.
-  const social = between('social-preview.svg', [place(68, 90, 176, mark(ON_DARK)), word(80, 330, 600, '#ffffff', DARK.second), place(759, 124, 37, small(ON_DARK))]);
+  // The social preview, first: if a tool is missing, nothing has been written yet. It is the home page's picture with the name
+  // beside it. The maker's round picture is not in the SVG: it is kept from the PNG already there. The PNG carries the SVG's hash,
+  // so a test can tell when it is out of date.
+  const data = (name) => 'data:image/webp;base64,' + Buffer.from(picture(name)).toString('base64');
+  const socialPreview = (s, c) => {
+    const X = 540, W = 867, H = 584, left = X + .156 * W, top = .115 * H, wide = .652 * W, high = .547 * H; // the blank screen in the photograph
+    const row = (i, art, name, why, colour, state, w) => { const x = left + 22, y = top + 58 + i * 82, end = left + wide - 22;
+      return '<rect x="' + x + '" y="' + y + '" width="' + (end - x) + '" height="72" rx="12" fill="#ffffff" stroke="#dfe3e9" stroke-width="2"/>' + photo(art, x + 9, y + 9, 82, 54) + say(x + 106, y + 32, 19, '#15171c', name, ' font-weight="700"') + say(x + 106, y + 55, 15, '#555b66', why) +
+        '<rect x="' + (end - 12 - w) + '" y="' + (y + 22) + '" width="' + w + '" height="28" rx="14" fill="' + colour + '"/>' + say(end - 12 - w / 2, y + 41, 15, '#ffffff', state, ' text-anchor="middle" font-weight="700"'); };
+    let px = 64;
+    const pill = (w, words) => { const x = px; px += w + 10; return '<rect x="' + x + '" y="478" width="' + w + '" height="44" rx="22" fill="' + s.card + '" stroke="' + s.line + '" stroke-width="2"/>' + say(x + w / 2, 507, 18, s.ink, words, ' text-anchor="middle" font-weight="600"'); };
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-labelledby="t d">\n' +
+      '<title id="t">GuardianSupportBlock</title><desc id="d">GuardianSupportBlock, a shared block list for YouTube apps: a violet hexagon holding three linked rings and a tick, beside a desk with a screen that shows three made-up reports. One is listed, one is not listed and one is being checked.</desc>\n' +
+      '<defs><clipPath id="r"><rect width="82" height="54" rx="8"/></clipPath><linearGradient id="f"><stop offset="0" stop-color="' + s.page + '"/><stop offset="1" stop-color="' + s.page + '" stop-opacity="0"/></linearGradient></defs>\n' +
+      '<rect width="1280" height="640" fill="' + s.page + '"/><image x="' + X + '" y="0" width="' + W + '" height="' + H + '" preserveAspectRatio="xMidYMid slice" href="' + data('desk') + '"/><rect x="' + X + '" y="0" width="60" height="' + H + '" fill="url(#f)"/>\n' +
+      '<rect x="' + left + '" y="' + top + '" width="' + wide + '" height="' + high + '" fill="#f4f5f7"/>' + say(left + 22, top + 39, 21, '#15171c', 'A person checks every report', ' font-weight="700"') +
+      row(0, 'corridor', 'Scary stories at midnight', 'Violence and horror', '#b91c1c', 'Listed', 72) + row(1, 'fox', 'Foxes in the snow', 'Nothing wrong with it', '#166534', 'Not listed', 98) + row(2, 'pancakes', 'Kitchen dares', 'Reported by a parent', '#8a4b00', 'Being checked', 134) + '\n' +
+      place(56, 64, 150, mark(ON_LIGHT)) + word(64, 282, 450, c.first, c.second) + say(66, 340, 29, s.ink, 'A shared block list', ' font-weight="600"') + say(66, 378, 29, s.ink, 'for YouTube apps', ' font-weight="600"') + say(66, 424, 25, s.soft, 'Built by the community.') + '\n' +
+      pill(212, 'Reviewed by people') + pill(116, 'Open data') + pill(128, 'No tracking') + '\n' +
+      '<rect y="584" width="1280" height="56" fill="' + s.card + '"/><rect y="584" width="1280" height="1" fill="' + s.line + '"/><circle cx="83" cy="612" r="18.5" fill="#15171c" stroke="' + s.line + '" stroke-width="3"/>' +
+      say(116, 618, 17, s.ink, 'A One Development project', ' font-weight="600"') + say(1216, 618, 17, s.soft, 'guardiansupportblock.onedev-uk.workers.dev', ' text-anchor="end"') + '\n</svg>\n';
+  };
+  const social = socialPreview(SKIN[''], LIGHT).split(FONT).join(' font-family="Nimbus Sans,Helvetica,Arial,sans-serif"'); // a font this computer has
   const drawn = execFileSync('rsvg-convert', [], { input: social, maxBuffer: 1 << 26 });
-  const png = execFileSync('python3', ['-I', '-c', 'import io, sys; from PIL import Image, PngImagePlugin\nnew = Image.open(io.BytesIO(sys.stdin.buffer.read())).convert("RGB"); old = Image.open(sys.argv[1]).convert("RGB")\n' +
-    'note = PngImagePlugin.PngInfo(); note.add_text("source-sha256", sys.argv[2])\n' +
-    'new.paste(old.crop((0, 585, 1280, 640)), (0, 585)); out = io.BytesIO(); new.save(out, "PNG", optimize=True, pnginfo=note); sys.stdout.buffer.write(out.getvalue())',
+  const png = execFileSync('python3', ['-I', '-c', 'import io, sys; from PIL import Image, ImageDraw, PngImagePlugin\nnew = Image.open(io.BytesIO(sys.stdin.buffer.read())).convert("RGB"); old = Image.open(sys.argv[1]).convert("RGB")\n' +
+    'note = PngImagePlugin.PngInfo(); note.add_text("source-sha256", sys.argv[2])\nring = Image.new("L", new.size, 0); ImageDraw.Draw(ring).ellipse((67, 596, 99, 628), fill=255)\n' +
+    'new.paste(old, (0, 0), ring); out = io.BytesIO(); new.save(out, "PNG", optimize=True, pnginfo=note); sys.stdout.buffer.write(out.getvalue())',
   at('social-preview.png'), crypto.createHash('sha256').update(social).digest('hex')], { input: drawn, maxBuffer: 1 << 26 });
   put('social-preview.svg', social);
   put('social-preview.png', png);
