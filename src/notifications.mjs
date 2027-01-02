@@ -225,7 +225,7 @@ export const NOTES_STYLE = String.raw`
 .newtag { display: inline-block; margin-left: .3rem; padding: 0 .45rem; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: .7rem; font-weight: 700; vertical-align: middle; }
 .note-more { margin: .4rem 0; font-size: .9rem; } .note-more summary { cursor: pointer; min-height: 2rem; }
 .note-act { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .4rem; }
-.note-act button, .notes-bar button { min-height: 2.5rem; margin: 0; padding: 0 .8rem; font-size: .88rem; font-weight: 600; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); cursor: pointer; }
+.note-act button, .notes-bar button { min-height: 2.5rem; margin: 0; padding: 0 .8rem; font-size: .88rem; font-weight: 600; border: 1px solid var(--edge); border-radius: 10px; background: var(--surface); cursor: pointer; }
 .note-act button:hover:not(:disabled), .notes-bar button:hover:not(:disabled) { background: var(--raised); }
 .notes-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
 .notes-bar button:disabled { opacity: .45; cursor: default; }
